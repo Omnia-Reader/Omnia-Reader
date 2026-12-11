@@ -142,6 +142,7 @@ assert_ok_probe() {
   local path="$2"
   bounded_curl --fail "${origin}${path}" |
     node "${contract}" probe ok
+  printf 'Gateway probe %s passed: status=ok\n' "${path}"
 }
 
 wait_for_readiness() {
@@ -193,6 +194,7 @@ assert_graceful_shutdown() {
     --format '{"running":{{json .State.Running}},"oomKilled":{{json .State.OOMKilled}},"exitCode":{{json .State.ExitCode}}}' \
     "${container_id}" |
     node "${contract}" shutdown
+  echo 'Gateway shutdown passed: running=false, oomKilled=false, exitCode=0'
 }
 
 declare -a up_arguments=(up --detach --wait)

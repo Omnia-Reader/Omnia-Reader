@@ -482,6 +482,13 @@ experimental until the final candidate evidence is accepted.
 
 ## Assumptions
 
+Sprint #11 adds the deterministic container scenario to ordinary `Verify`.
+It must bind the built web/gateway images to the checked-out revision, compare
+their immutable image IDs with the running containers, retain successful
+readiness and graceful-shutdown results, and clean up its isolated Compose
+project on success or failure. This gate does not establish public HTTPS,
+real Redis outage/recovery, credentialed provider, signing, or promotion evidence.
+
 - GitHub and Git LFS are the supported priority synchronization provider for
   this milestone; MEGA remains available only with an experimental maturity
   label until a later promotion decision.

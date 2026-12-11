@@ -320,6 +320,71 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  container-smoke:
+    name: Deterministic container smoke
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      COMPOSE_PROJECT_NAME: omnia-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      OMNIA_VERSION: ci-${{ github.run_id }}-${{ github.run_attempt }}
+      OMNIA_REVISION: ${{ github.sha }}
+      OMNIA_SMOKE_VERSION: ci-${{ github.run_id }}-${{ github.run_attempt }}
+      OMNIA_SMOKE_REVISION: ${{ github.sha }}
+      OMNIA_SMOKE_BUILD: '0'
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check the container smoke contract
+        run: npm run container:smoke:test
+
+      - name: Build exact-revision smoke images
+        run: |
+          mkdir -p dist/container-smoke
+          docker compose --file deployment/compose.yaml build --parallel 2>&1 |
+            tee dist/container-smoke/build.log
+
+      - name: Record and validate immutable image identities
+        run: |
+          for service in web sync-gateway; do
+            docker image inspect \
+              --format '{"imageId":{{json .Id}},"version":{{json (index .Config.Labels "org.opencontainers.image.version")}},"revision":{{json (index .Config.Labels "org.opencontainers.image.revision")}}}' \
+              "omnia-reader-${service}:${OMNIA_VERSION}" > "dist/container-smoke/${service}-image.json"
+            node deployment/smoke-contract.mjs image \
+              "$OMNIA_VERSION" "$OMNIA_REVISION" < "dist/container-smoke/${service}-image.json"
+          done
+          web_image_id="$(docker image inspect --format '{{.Id}}' "omnia-reader-web:${OMNIA_VERSION}")"
+          gateway_image_id="$(docker image inspect --format '{{.Id}}' "omnia-reader-sync-gateway:${OMNIA_VERSION}")"
+          printf 'OMNIA_SMOKE_EXPECTED_WEB_IMAGE_ID=%s\n' "$web_image_id" >> "$GITHUB_ENV"
+          printf 'OMNIA_SMOKE_EXPECTED_GATEWAY_IMAGE_ID=%s\n' "$gateway_image_id" >> "$GITHUB_ENV"
+
+      - name: Verify container security, readiness, and shutdown
+        run: npm run container:smoke 2>&1 | tee dist/container-smoke/smoke.log
+
+      - name: Clean up the isolated smoke project
+        if: always()
+        run: docker compose --file deployment/compose.yaml down --remove-orphans
+
+      - name: Retain container verification evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: container-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/container-smoke/
+          if-no-files-found: warn
+          retention-days: 14
+
   desktop:
     name: Desktop bundle (${{ matrix.platform }})
     needs: web

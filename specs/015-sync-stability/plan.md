@@ -296,3 +296,20 @@ dependency, service-worker, or bundle composition changes.
 No exceptions. The additional native boundary is narrower than a generic HTTP
 plugin and exists to preserve, rather than relax, the credential contract on
 packaged origins.
+# Sprint #11 deterministic container CI
+
+Complete T053/T089 with an independent Ubuntu `Verify` job after the web gate.
+Use the existing pinned Dockerfiles, Node runtime, checkout/upload actions,
+and `container:smoke` contract. Give each run/attempt its own Compose project
+and image tags. Record only image IDs and version/revision labels; compare
+those expected IDs against the running containers in the existing smoke.
+Retain build/smoke logs and image metadata on failure as well as success.
+
+Add explicit success lines after the smoke's existing sanitized readiness and
+shutdown assertions. This is CI wiring and evidence output, not a new provider
+or persistence behavior; run the existing contract tests plus the actual
+isolated container scenario instead of adding tests that mirror YAML strings.
+Verify shell/YAML syntax and require a hosted run of the new job before marking
+T053/T089 complete. Local validation must use a clean source archive, a unique
+Compose project/tag, and only that project's cleanup, preserving existing Docker
+workloads. No live credentials are required or copied into the archive.
