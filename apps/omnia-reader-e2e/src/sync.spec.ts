@@ -96,7 +96,7 @@ test('keeps synchronization status and setup one click from the app toolbar', as
   const syncStatus = page.getByTestId('global-sync-status');
   await expect(syncStatus).toHaveAttribute(
     'aria-label',
-    'Set up sync. View sync details.',
+    /Set up sync\..*View sync details\./,
   );
   await expect(syncStatus).toHaveAttribute(
     'title',
@@ -403,6 +403,10 @@ test('offers reconnection when GitHub authorization is revoked', async ({
   await expect(
     page.getByRole('button', { name: '2. Authorize GitHub account' }),
   ).toBeEnabled();
+  await expect(page.getByTestId('global-sync-status')).toHaveAttribute(
+    'aria-label',
+    /Connect GitHub\..*remain queued/,
+  );
 });
 
 test('backs off safely when GitHub rate limits repository access', async ({
@@ -458,7 +462,7 @@ test('cancels an automatic publication upload without losing queued local work',
     const globalSyncStatus = page.getByTestId('global-sync-status');
     await expect(globalSyncStatus).toHaveAttribute(
       'aria-label',
-      /MEGA: Syncing(?: \d+%)?\. View sync details\./,
+      /MEGA: Syncing(?: \d+%)?\..*View sync details\./,
     );
 
     await page.getByRole('link', { name: 'Settings' }).click();
@@ -491,7 +495,7 @@ test('cancels an automatic publication upload without losing queued local work',
     );
     await expect(globalSyncStatus).toHaveAttribute(
       'aria-label',
-      'MEGA: Sync cancelled. View sync details.',
+      /MEGA: Sync cancelled\..*Destination: \/Omnia Reader\..*remain queued.*Resume sync/,
     );
     await expect(
       page.getByText(/\d+ changes? waiting to sync\./),
@@ -499,9 +503,44 @@ test('cancels an automatic publication upload without losing queued local work',
     await expect(
       page.getByRole('button', { name: 'Sync books and progress' }),
     ).toBeEnabled();
+    await automaticStatus
+      .getByRole('button', { name: 'Resume sync', exact: true })
+      .click();
+    await expect.poll(() => gateway.objectPaths()).toHaveLength(1);
+    await expect(globalSyncStatus).toHaveAttribute(
+      'aria-label',
+      /MEGA: Synced\./,
+    );
+    await expect(page.getByText(/\d+ changes? waiting to sync\./)).toHaveCount(
+      0,
+    );
   } finally {
     gateway.releaseObjectUpload();
   }
+});
+
+test('identifies the sync destination and automatic recovery while offline', async ({
+  context,
+  page,
+}) => {
+  const gateway = new SimulatedSyncGateway('mega');
+  await gateway.install(context);
+  await page.goto('/settings/sync');
+  await selectSyncProvider(page, /^MEGA/);
+  await expect(
+    page.getByRole('button', { name: 'Sync books and progress' }),
+  ).toBeEnabled();
+  await context.setOffline(true);
+  const toolbar = page.getByTestId('global-sync-status');
+  await expect(toolbar).toHaveAttribute(
+    'aria-label',
+    /MEGA: Sync paused\..*Destination: \/Omnia Reader\..*remain queued.*when connectivity returns/,
+  );
+  await expect(page.getByTestId('automatic-sync-status')).toContainText(
+    'will retry when connectivity returns',
+  );
+  await context.setOffline(false);
+  await expect(toolbar).not.toHaveAttribute('aria-label', /Sync paused/);
 });
 
 test('retries an interrupted exact synchronized-source recovery without losing local state', async ({

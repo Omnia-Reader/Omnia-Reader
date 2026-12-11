@@ -90,7 +90,7 @@ export class NavigationComponent implements OnDestroy {
   }
 
   get syncStatusAriaLabel(): string {
-    return `${this.syncProviderStatus}. View sync details.`;
+    return `${this.syncProviderStatus}. ${this.syncStatusDescription} View sync details.`;
   }
 
   get syncStatusTitle(): string {
@@ -159,7 +159,7 @@ export class NavigationComponent implements OnDestroy {
       return `${connection.providerLabel ?? 'The synchronization provider'} is not configured on this gateway.`;
     }
     if (connection.state === 'authorization-required') {
-      return `Connect ${connection.providerLabel ?? 'your provider'} to continue synchronization.`;
+      return `Connect ${connection.providerLabel ?? 'your provider'} to continue synchronization. Any pending book and reading changes remain queued.`;
     }
     if (connection.state === 'destination-required') {
       return connection.accountLabel
@@ -169,17 +169,27 @@ export class NavigationComponent implements OnDestroy {
 
     const providerName = connection.providerLabel ?? 'Library';
     const status = this.automaticSyncStatus;
+    const destination = connection.destinationLabel
+      ? `Destination: ${connection.destinationLabel}. `
+      : '';
+    const queued = 'Any pending book and reading changes remain queued.';
+    if (status.phase === 'syncing') {
+      return `${destination}Synchronizing books and reading activity.`;
+    }
+    if (status.phase === 'cancelling') {
+      return `${destination}Stopping the current transfer. ${queued}`;
+    }
     if (status.phase === 'error') {
-      return (
-        status.errorMessage ??
-        `${providerName} synchronization needs your attention.`
-      );
+      return `${destination}${status.errorMessage ?? `${providerName} synchronization needs your attention.`} ${queued} Open sync settings to retry or reconnect.`;
     }
     if (status.phase === 'offline') {
-      return 'You are offline. Local changes are safe and will sync later.';
+      return `${destination}You are offline. ${queued} Synchronization resumes when connectivity returns.`;
+    }
+    if (status.phase === 'cancelled') {
+      return `${destination}${queued} Choose Resume sync in sync settings to continue.`;
     }
     if (status.phase === 'scheduled' && status.errorMessage) {
-      return status.errorMessage;
+      return `${destination}${status.errorMessage} ${queued}`;
     }
     if (status.lastSuccessAt) {
       return `${providerName} ${connection.accountLabel ?? ''} · ${connection.destinationLabel ?? ''}. Last synchronized ${formatSyncDate(status.lastSuccessAt)}.`;

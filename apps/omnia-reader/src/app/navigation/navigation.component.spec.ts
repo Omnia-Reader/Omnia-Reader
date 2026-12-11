@@ -146,9 +146,10 @@ describe('NavigationComponent', () => {
     expect(statusLink.textContent).not.toContain('Experimental');
     expect(statusLink.getAttribute('title')).toContain('reader/library');
     expect(statusLink.querySelector('[data-provider-icon="git"]')).toBeTruthy();
-    expect(statusLink.getAttribute('aria-label')).toBe(
-      'GitHub: Sync ready. View sync details.',
+    expect(statusLink.getAttribute('aria-label')).toContain(
+      'GitHub: Sync ready.',
     );
+    expect(statusLink.getAttribute('aria-label')).toContain('reader/library');
   });
 
   it('reports live transfer progress and actionable failures globally', () => {
@@ -171,9 +172,11 @@ describe('NavigationComponent', () => {
       '[data-testid="global-sync-status"]',
     );
     expect(statusLink.textContent).toContain('Syncing 25%');
-    expect(statusLink.getAttribute('aria-label')).toBe(
-      'GitHub: Syncing 25%. View sync details.',
+    expect(statusLink.getAttribute('aria-label')).toContain(
+      'GitHub: Syncing 25%.',
     );
+    expect(statusLink.getAttribute('aria-label')).toContain('reader/library');
+    expect(statusLink.getAttribute('aria-label')).not.toContain('is ready');
 
     syncStatusListener({
       phase: 'error',
@@ -182,8 +185,8 @@ describe('NavigationComponent', () => {
     fixture.detectChanges();
 
     expect(statusLink.textContent).toContain('Sync needs attention');
-    expect(statusLink.getAttribute('title')).toBe(
-      'GitHub: Sync needs attention. Reconnect GitHub to continue synchronization.',
+    expect(statusLink.getAttribute('title')).toContain(
+      'Reconnect GitHub to continue synchronization.',
     );
 
     syncStatusListener({
@@ -195,6 +198,28 @@ describe('NavigationComponent', () => {
     expect(statusLink.textContent).not.toContain('Experimental');
   });
 
+  it.each(['offline', 'cancelled', 'error'] as const)(
+    'explains the destination and queued work accessibly when sync is %s',
+    (phase) => {
+      syncStatusListener?.({
+        phase,
+        lastSuccessAt: '2026-09-12T12:00:00.000Z',
+      });
+      fixture.detectChanges();
+      const link: HTMLAnchorElement = fixture.nativeElement.querySelector(
+        '[data-testid="global-sync-status"]',
+      );
+      for (const attribute of ['aria-label', 'title']) {
+        expect(link.getAttribute(attribute)).toContain('reader/library');
+        expect(link.getAttribute(attribute)).toContain('remain queued');
+      }
+      if (phase === 'cancelled') {
+        expect(link.getAttribute('aria-label')).toContain('Resume sync');
+        expect(link.getAttribute('title')).not.toContain('Last synchronized');
+      }
+    },
+  );
+
   it('uses the selected MEGA icon and an accessible offline state', () => {
     connection.set({ state: 'ready', provider: 'mega', providerLabel: 'MEGA' });
     syncStatusListener?.({ phase: 'offline' });
@@ -204,8 +229,9 @@ describe('NavigationComponent', () => {
     );
     expect(link.querySelector('[data-provider-icon="mega"]')).toBeTruthy();
     expect(link.querySelector('[data-provider-icon="git"]')).toBeNull();
-    expect(link.getAttribute('aria-label')).toBe(
-      'MEGA: Sync paused. View sync details.',
+    expect(link.getAttribute('aria-label')).toContain('MEGA: Sync paused.');
+    expect(link.getAttribute('aria-label')).toContain(
+      'when connectivity returns',
     );
   });
 

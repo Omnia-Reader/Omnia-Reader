@@ -682,6 +682,7 @@ export class SyncSettingsPageComponent implements OnInit {
       }
       this.errorMessage =
         'Your provider session expired. Connect again to sync.';
+      void this.syncConnection.refresh(true);
       return;
     }
     this.errorMessage =

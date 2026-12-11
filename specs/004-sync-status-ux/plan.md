@@ -93,16 +93,16 @@ apps/omnia-reader-e2e/src/sync.spec.ts
 
 ## Verification Plan
 
-| Requirement/story | Evidence | Command or environment | Required locally? |
-| ----------------- | -------- | ---------------------- | ----------------- |
-| FR-001 / US1 | Wrapped pagination and URL preservation regression | `npx nx test sync-gateway --skip-nx-cache` | Yes |
-| FR-006–FR-010 / US1 | Remember, restore, reject, clear client preference | `npx nx test sync-git --skip-nx-cache` | Yes |
-| FR-002–FR-005 / US2 | Readiness service and navigation/settings state matrix | Focused `npx nx test omnia-reader --skip-nx-cache --include=...` | Yes |
-| US1–US3 | Browser-visible recovery and consistent labels | `npx nx run omnia-reader-e2e:e2e -- --project=chromium apps/omnia-reader-e2e/src/sync.spec.ts` | Yes |
-| TypeScript boundaries | Affected lint | `npx nx lint sync-gateway --skip-nx-cache`; `npx nx lint sync-git --skip-nx-cache`; `npx nx lint omnia-reader --skip-nx-cache` | Yes |
-| Bundle/runtime | Production builds | `npx nx build sync-gateway --configuration production --skip-nx-cache`; `npx nx build omnia-reader --configuration production --skip-nx-cache` | Yes |
-| Live provider | Current configured GitHub App repository discovery | Browser/gateway live probe | When credentialed session is available |
-| Formatting | Whitespace and formatting | Prettier intentional paths; `git diff --check` | Yes |
+| Requirement/story     | Evidence                                               | Command or environment                                                                                                                         | Required locally?                      |
+| --------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| FR-001 / US1          | Wrapped pagination and URL preservation regression     | `npx nx test sync-gateway --skip-nx-cache`                                                                                                     | Yes                                    |
+| FR-006–FR-010 / US1   | Remember, restore, reject, clear client preference     | `npx nx test sync-git --skip-nx-cache`                                                                                                         | Yes                                    |
+| FR-002–FR-005 / US2   | Readiness service and navigation/settings state matrix | Focused `npx nx test omnia-reader --skip-nx-cache --include=...`                                                                               | Yes                                    |
+| US1–US3               | Browser-visible recovery and consistent labels         | `npx nx run omnia-reader-e2e:e2e -- --project=chromium apps/omnia-reader-e2e/src/sync.spec.ts`                                                 | Yes                                    |
+| TypeScript boundaries | Affected lint                                          | `npx nx lint sync-gateway --skip-nx-cache`; `npx nx lint sync-git --skip-nx-cache`; `npx nx lint omnia-reader --skip-nx-cache`                 | Yes                                    |
+| Bundle/runtime        | Production builds                                      | `npx nx build sync-gateway --configuration production --skip-nx-cache`; `npx nx build omnia-reader --configuration production --skip-nx-cache` | Yes                                    |
+| Live provider         | Current configured GitHub App repository discovery     | Browser/gateway live probe                                                                                                                     | When credentialed session is available |
+| Formatting            | Whitespace and formatting                              | Prettier intentional paths; `git diff --check`                                                                                                 | Yes                                    |
 
 ## Delivery and Documentation
 
@@ -114,3 +114,19 @@ apps/omnia-reader-e2e/src/sync.spec.ts
 ## Complexity and Exceptions
 
 No constitution exception is required.
+
+# Sprint #8 interruption follow-up
+
+Keep the change in app presentation. Reuse the current connection snapshot and
+scheduler status; do not change provider sessions, journals, or retry timing.
+Include known destinations and queued-work guidance in interrupted toolbar
+descriptions, expose the description to assistive technology, and reuse the
+existing immediate retry handler for an explicit cancelled-sync Resume action.
+First add navigation/settings regressions; then verify those suites, app/E2E
+lint, production build, and the deterministic real-browser sync recovery
+journeys. Live provider and Android acceptance remain separate.
+
+The strengthened revoked-session browser assertion exposed a missing shared
+readiness refresh after settings handles HTTP 401. Force the existing guarded
+refresh at that boundary; verify that an initially ready snapshot becomes
+authorization-required. No new session state or provider API is introduced.

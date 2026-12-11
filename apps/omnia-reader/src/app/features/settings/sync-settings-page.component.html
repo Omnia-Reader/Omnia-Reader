@@ -104,6 +104,16 @@
           Automatic synchronization cancelled. Local changes are safe and remain
           queued.
         </p>
+        @if (configuredDestination) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="busy || automaticSyncBusy"
+            (click)="retrySynchronization()"
+          >
+            Resume sync
+          </button>
+        }
       }
       @case ('offline') {
         <p class="mb-0 text-amber-800">

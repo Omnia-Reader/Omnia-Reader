@@ -20,6 +20,7 @@ import {
 import { MEGA_GATEWAY, MegaGateway } from '@omnia-reader/sync/mega';
 import { vi } from 'vitest';
 import { SyncSettingsPageComponent } from './sync-settings-page.component';
+import { SyncConnectionStatusService } from '../../sync-connection-status.service';
 
 describe('SyncSettingsPageComponent', () => {
   const installationUrl =
@@ -459,9 +460,20 @@ describe('SyncSettingsPageComponent', () => {
         canPush: true,
       },
     });
-    vi.mocked(git.repositories).mockRejectedValue(
-      new GitHubGatewayError(401, 'Provider-controlled revocation detail'),
-    );
+    const connection = TestBed.inject(SyncConnectionStatusService);
+    await connection.refresh();
+    expect(connection.snapshot().state).toBe('ready');
+    vi.mocked(git.repositories).mockImplementation(async () => {
+      vi.mocked(git.session).mockResolvedValue({
+        configured: true,
+        authenticated: false,
+        installationUrl,
+      });
+      throw new GitHubGatewayError(
+        401,
+        'Provider-controlled revocation detail',
+      );
+    });
     const fixture = TestBed.createComponent(SyncSettingsPageComponent);
     fixture.detectChanges();
     await vi.waitFor(() =>
@@ -482,6 +494,9 @@ describe('SyncSettingsPageComponent', () => {
       'Your provider session expired. Connect again to sync.',
     );
     expect(alert?.textContent).not.toContain('Provider-controlled');
+    await vi.waitFor(() =>
+      expect(connection.snapshot().state).toBe('authorization-required'),
+    );
     expect(fixture.componentInstance.gitSession).toEqual({
       configured: true,
       authenticated: false,
@@ -1209,6 +1224,26 @@ describe('SyncSettingsPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain(
       'Local changes are safe and remain queued',
     );
+  });
+
+  it('offers an explicit resume action after cancellation while retaining the queued count', async () => {
+    pending.mockResolvedValue([{}, {}]);
+    const fixture = TestBed.createComponent(SyncSettingsPageComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.loading).toBe(false),
+    );
+    autoSyncListener?.({ phase: 'cancelled', reason: 'book-change' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      '2 changes waiting to sync',
+    );
+    const resume = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((button) => button.textContent?.trim() === 'Resume sync');
+    expect(resume).toBeDefined();
+    resume?.click();
+    expect(autoSync.requestImmediate).toHaveBeenCalledWith('online');
   });
 
   it('does not expose remote backup management in sync settings', async () => {

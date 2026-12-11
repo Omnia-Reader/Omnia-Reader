@@ -1,5 +1,18 @@
 # Feature Specification: Truthful Sync Status and Recovery
 
+## Sprint #8 interruption follow-up
+
+For offline, cancelled, and failed synchronization with a known destination,
+the toolbar's accessible name and tooltip identify that destination, explain
+that pending book and reading changes remain queued, and direct the reader to
+the appropriate recovery step. Cancellation must not fall through to a stale
+last-success description. Sync settings retain the pending count and provide
+an explicit Resume sync action after cancellation. Disconnected sessions must
+request reconnection without claiming that the destination is ready.
+When a provider operation reports an expired session, refresh the shared
+readiness snapshot so the toolbar cannot retain the previous ready destination
+while settings requests reconnection.
+
 **Feature Directory**: `004-sync-status-ux`
 
 **Created**: 2026-08-02

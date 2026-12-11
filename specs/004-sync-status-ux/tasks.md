@@ -135,3 +135,11 @@ description: 'Test-first task list for truthful synchronization status and recov
 - `git diff --check`: passed.
 - Review resolved stale-success readiness, repository-list failure classification, same-provider refresh coalescing with forced post-mutation refresh, duplicate onboarding during gateway failure, and publication-before-membership ordering.
 - Live credentialed GitHub authorization was not repeated during deterministic validation; the already-running local gateway had previously reproduced the Octokit pagination failure. Native, emulator, physical-device, and PWA-offline gates are out of scope for this provider UX change.
+
+# Sprint #8 follow-up tasks
+
+- [x] T032 Reproduce missing destination/queued-work descriptions and cancelled-sync resume action.
+- [x] T033 Fix toolbar descriptions and explicit resume action without changing scheduler/provider behavior.
+- [x] T034 Verify focused unit, browser recovery, lint, and production build evidence.
+
+Sprint #8 commands, initial failures, and boundaries: [follow-up evidence](sprint-022-evidence.md).
