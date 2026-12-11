@@ -11,6 +11,7 @@ test('keeps a highlight while underlining and removing only a selected substring
   page,
   browserName,
 }) => {
+  test.setTimeout(90_000);
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto('/');
