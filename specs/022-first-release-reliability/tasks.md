@@ -295,13 +295,13 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T019 — Stretch
 
-- [ ] T019 Investigate the initial bundle warning with production chunk attribution. Apply one measured reduction and rerun reader startup checks.
+- [x] T019 Investigate the initial bundle warning with production chunk attribution. Apply one measured reduction and rerun reader startup checks.
 
 User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
 
 Acceptance criteria:
 
-- Investigate the initial bundle warning with production chunk attribution. Apply one measured reduction and rerun reader startup checks. [Recorded bundle baseline](https://github.com/Omnia-Reader/Omnia-Reader/blob/upgrade/web-gateway-dependencies/specs/021-dependency-refresh/plan.md#L70)
+- Investigate the initial bundle warning with production chunk attribution. Apply one measured reduction and rerun reader startup checks. [Bundle measurements and verification](../021-dependency-refresh/bundle-verification.md)
 - Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
 
 Prerequisites: [T001](#t001--sprint-commitment)
