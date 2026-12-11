@@ -26,3 +26,13 @@ after the card was loaded, attempting to open it must expose those same
 recovery actions without a page reload. A rejected wrong-edition replacement
 must leave reading data intact and explain the mismatch. Successful, rejected,
 and cancelled replacement returns keyboard focus to the format badge.
+
+## Per-file import results (sprint #21)
+
+The library shows a row for each file in the latest completed import batch,
+including added files, duplicates, and failures with the reason. Keep selection
+order and distinguish files with the same name by their row position. A failed
+row can open a picker for one replacement file. Cancelling leaves the result
+intact. Retrying updates only that row and leaves the other outcomes and
+committed books intact. Return focus to the row after the retry or cancellation.
+The picker, desktop drop, and native intake share the same outcome model.

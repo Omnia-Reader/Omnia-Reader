@@ -47,29 +47,44 @@
       {{ errorMessage }}
     </p>
   }
-  @if (importFailures.length > 0) {
-    <div class="my-4 flex flex-wrap items-center gap-3">
-      <button
-        mat-stroked-button
-        type="button"
-        [disabled]="importing"
-        (click)="importBooks()"
-      >
-        Choose files to retry
-      </button>
-      @if (importFailures.length > 3) {
-        <details>
-          <summary class="cursor-pointer">
-            All {{ importFailures.length }} failed files
-          </summary>
-          <ul>
-            @for (failure of importFailures; track $index) {
-              <li>{{ failure.sourceName }}: {{ failure.message }}</li>
-            }
-          </ul>
-        </details>
-      }
-    </div>
+  @if (importOutcomes(); as outcomes) {
+    @if (outcomes.length > 0) {
+      <section class="my-4" aria-labelledby="import-results-heading">
+        <h2 id="import-results-heading" class="text-base font-semibold">
+          Import results
+        </h2>
+        <ul class="list-disc space-y-2 pl-5 text-sm">
+          @for (outcome of outcomes; track $index) {
+            <li #row tabindex="-1" class="wrap-anywhere">
+              <strong>{{ outcome.sourceName }}</strong>
+              @switch (outcome.status) {
+                @case ('added') {
+                  <span> · Added</span>
+                }
+                @case ('duplicate') {
+                  <span> · Already in library</span>
+                }
+                @case ('failed') {
+                  <span> · Failed. {{ outcome.message }}</span>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="mt-1"
+                    [attr.aria-label]="
+                      'Choose replacement for ' + outcome.sourceName
+                    "
+                    [disabled]="importing"
+                    (click)="retryImport($index, row)"
+                  >
+                    Choose replacement
+                  </button>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
   }
 
   @if (statusMessage) {

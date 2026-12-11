@@ -61,6 +61,7 @@ describe('LibraryPageComponent', () => {
   };
   const publicationImports = {
     progress: () => null,
+    outcomes: () => [],
     onImported: vi.fn(),
     importPublications: vi.fn(),
     removePublication: vi.fn(),

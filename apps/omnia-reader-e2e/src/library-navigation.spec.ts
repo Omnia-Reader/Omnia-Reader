@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createPdfFixture } from './publication-fixtures';
+import { createEpubFixture, createPdfFixture } from './publication-fixtures';
 
 test('keeps focus in the mobile navigation and returns it on dismissal', async ({
   page,
@@ -83,4 +83,57 @@ test('keeps format actions usable at narrow widths and returns focus after Escap
   expect(
     (bounds?.x ?? Infinity) + (bounds?.width ?? Infinity),
   ).toBeLessThanOrEqual(720);
+});
+
+test('shows each mixed import outcome and lets a keyboard user replace one failed file', async ({
+  page,
+}) => {
+  await page.goto('/library');
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import books' }).click();
+  const pdf = { mimeType: 'application/pdf', buffer: createPdfFixture() };
+  await (
+    await picker
+  ).setFiles([
+    { ...pdf, name: 'new.pdf' },
+    { ...pdf, name: 'duplicate.pdf' },
+    { ...pdf, name: 'broken.pdf', buffer: Buffer.from('not a PDF') },
+  ]);
+
+  const results = page.getByRole('region', { name: 'Import results' });
+  const rows = results.getByRole('listitem');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText(/new\.pdf.*Added/s);
+  await expect(rows.nth(1)).toContainText(
+    /duplicate\.pdf.*Already in library/s,
+  );
+  await expect(rows.nth(2)).toContainText(/broken\.pdf.*Failed.+PDF/is);
+
+  const retry = results.getByRole('button', {
+    name: 'Choose replacement for broken.pdf',
+  });
+  await retry.focus();
+  const cancelled = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  await (await cancelled).setFiles([]);
+  await expect(rows.nth(2)).toBeFocused();
+  await expect(rows.nth(2)).toContainText('Failed');
+
+  await retry.focus();
+  const replacement = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  await (
+    await replacement
+  ).setFiles({
+    name: 'replacement.epub',
+    mimeType: 'application/epub+zip',
+    buffer: await createEpubFixture(),
+  });
+  await expect(rows.nth(2)).toContainText(/replacement\.epub.*Added/s);
+  await expect(rows.nth(2)).toBeFocused();
+  await expect(rows.nth(0)).toContainText(/new\.pdf.*Added/s);
+  await expect(rows.nth(1)).toContainText(
+    /duplicate\.pdf.*Already in library/s,
+  );
+  await expect(page.getByTestId('library-book')).toHaveCount(2);
 });

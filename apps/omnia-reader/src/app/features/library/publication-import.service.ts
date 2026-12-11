@@ -27,6 +27,15 @@ export interface PublicationImportFailure {
   message: string;
 }
 
+export type PublicationImportOutcome =
+  | { sourceName: string; status: 'added' | 'duplicate' }
+  | (PublicationImportFailure & { status: 'failed' });
+
+interface PublicationImportRetry {
+  batch: readonly PublicationImportOutcome[];
+  index: number;
+}
+
 export interface PublicationImportProgress {
   completed: number;
   total: number;
@@ -64,26 +73,59 @@ export class PublicationImportService {
   private readonly progressState = signal<PublicationImportProgress | null>(
     null,
   );
+  private readonly outcomesState = signal<readonly PublicationImportOutcome[]>(
+    [],
+  );
   private pendingBatch: Promise<unknown> = Promise.resolve();
 
   readonly error = this.errorState.asReadonly();
   readonly progress = this.progressState.asReadonly();
+  readonly outcomes = this.outcomesState.asReadonly();
 
   importPublications(
     sources: readonly BookSource[],
     onProgress?: (progress: PublicationImportProgress) => void,
   ): Promise<PublicationImportResult> {
+    return this.enqueueBatch(sources, onProgress);
+  }
+
+  retryPublication(
+    batch: readonly PublicationImportOutcome[],
+    index: number,
+    source: BookSource,
+  ): Promise<PublicationImportResult> {
+    return this.enqueueBatch([source], undefined, { batch, index });
+  }
+
+  private enqueueBatch(
+    sources: readonly BookSource[],
+    onProgress?: (progress: PublicationImportProgress) => void,
+    retry?: PublicationImportRetry,
+  ): Promise<PublicationImportResult> {
     const batch = [...sources];
     const result = this.pendingBatch.then(async () => {
+      if (
+        retry &&
+        (this.outcomesState() !== retry.batch ||
+          retry.batch[retry.index]?.status !== 'failed')
+      ) {
+        throw new Error(
+          'The import results changed. Choose a file to retry from the current results.',
+        );
+      }
       try {
-        return await this.runBatch(batch, (progress) => {
-          this.progressState.set(progress);
-          try {
-            onProgress?.(progress);
-          } catch {
-            // Progress reporting cannot invalidate a completed import.
-          }
-        });
+        return await this.runBatch(
+          batch,
+          (progress) => {
+            this.progressState.set(progress);
+            try {
+              onProgress?.(progress);
+            } catch {
+              // Progress reporting cannot invalidate a completed import.
+            }
+          },
+          retry,
+        );
       } finally {
         this.progressState.set(null);
       }
@@ -95,11 +137,13 @@ export class PublicationImportService {
   private async runBatch(
     sources: readonly BookSource[],
     reportProgress: (progress: PublicationImportProgress) => void,
+    retry?: PublicationImportRetry,
   ): Promise<PublicationImportResult> {
     const books: BookRecord[] = [];
     const added: BookRecord[] = [];
     const duplicates: BookRecord[] = [];
     const failures: PublicationImportFailure[] = [];
+    const outcomes: PublicationImportOutcome[] = [];
     if (sources.length === 0) return { books, added, duplicates, failures };
     const visibleBookIds = new Set(
       (await this.repository.listLogicalBooks()).flatMap((logicalBook) =>
@@ -120,9 +164,6 @@ export class PublicationImportService {
         imported = await this.repository.importBook(source);
         wasVisible = visibleBookIds.has(imported.id);
         const book = await this.enrichment.validateAndEnrich(imported);
-        books.push(book);
-        (wasVisible ? duplicates : added).push(book);
-        visibleBookIds.add(book.id);
         if (!wasVisible) {
           this.syncExclusions.include(book.id);
           await this.appendJournalEntry({
@@ -165,6 +206,13 @@ export class PublicationImportService {
             });
           }
         }
+        books.push(book);
+        (wasVisible ? duplicates : added).push(book);
+        outcomes.push({
+          sourceName: source.name,
+          status: wasVisible ? 'duplicate' : 'added',
+        });
+        visibleBookIds.add(book.id);
       } catch (error) {
         if (imported && !wasVisible) {
           try {
@@ -174,15 +222,24 @@ export class PublicationImportService {
             // quarantine any incomplete record left by failed cleanup.
           }
         }
-        failures.push({
+        const failure = {
           sourceName: source.name,
           message:
             error instanceof Error
               ? error.message
               : 'The publication could not be imported',
-        });
+        };
+        failures.push(failure);
+        outcomes.push({ ...failure, status: 'failed' });
       }
     }
+    this.outcomesState.set(
+      retry
+        ? retry.batch.map((outcome, index) =>
+            index === retry.index ? outcomes[0] : outcome,
+          )
+        : outcomes,
+    );
     reportProgress({
       completed: sources.length,
       total: sources.length,

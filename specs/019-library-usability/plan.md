@@ -17,3 +17,10 @@ removed or reloaded cards from being changed. Add a component regression before
 the fix and browser focus assertions to the existing cancellation, mismatch,
 and success journeys. No persistence contract, dependency, or reader engine
 change is required.
+
+For sprint #21, record ordered file outcomes at the existing serialized import
+service boundary. Render the latest batch in the library and reuse the picker
+and validation path for one replacement. Keep result state in memory and guard
+replacement against a newer batch. Add a browser regression for a mixed batch,
+keyboard activation, picker cancellation, and recovery. No repository schema
+or platform API change is required.

@@ -7,3 +7,6 @@
 - [x] T005 Run affected unit, lint, production, browser and offline gates and record evidence.
 - [x] T006 Reproduce and fix missing synchronized recovery when bytes become unavailable after library load (sprint #7).
 - [x] T007 Verify local replacement cancellation, wrong-edition feedback, focus return, and preserved reading data in real browsers.
+- [x] T008 Reproduce missing per-file import results and recovery in a keyboard-driven mixed batch regression (sprint #21).
+- [x] T009 Show ordered results for each file and retry failed rows without replaying successful imports.
+- [ ] T010 Verify import, retry, focus, and existing library behavior. Record the candidate and results.

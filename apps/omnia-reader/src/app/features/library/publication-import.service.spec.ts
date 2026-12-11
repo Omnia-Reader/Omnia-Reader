@@ -174,6 +174,36 @@ describe('PublicationImportService', () => {
     });
   });
 
+  it('updates only the selected failed row when two files have the same name', async () => {
+    const service = TestBed.inject(PublicationImportService);
+    const unreadable = { ...source };
+    repository.importBook.mockRejectedValueOnce(new Error('Read failed'));
+    await service.importPublications([unreadable, source]);
+    const batch = service.outcomes();
+    expect(batch).toEqual([
+      { sourceName: source.name, status: 'failed', message: 'Read failed' },
+      { sourceName: source.name, status: 'added' },
+    ]);
+
+    repository.listLogicalBooks.mockResolvedValue([
+      logicalBookFromVariant(book),
+    ]);
+    const replacement = { ...source, name: 'replacement.pdf' };
+    await service.retryPublication(batch, 0, replacement);
+    expect(service.outcomes()).toEqual([
+      { sourceName: replacement.name, status: 'duplicate' },
+      { sourceName: source.name, status: 'added' },
+    ]);
+    await expect(
+      service.retryPublication(batch, 0, unreadable),
+    ).rejects.toThrow('The import results changed.');
+    expect(repository.importBook.mock.calls.map(([file]) => file)).toEqual([
+      unreadable,
+      source,
+      replacement,
+    ]);
+  });
+
   it('keeps validated local books when sync metadata lookup fails', async () => {
     repository.findLogicalBookByVariant.mockRejectedValueOnce(
       new Error('storage interrupted'),

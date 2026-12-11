@@ -1085,7 +1085,11 @@ test('reports exact-edition duplicate and mixed publication imports', async ({
   );
   await expect(page.getByTestId('library-book')).toHaveCount(2);
   chooserPromise = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose files to retry' }).click();
+  await page
+    .getByRole('button', {
+      name: 'Choose replacement for broken-publication.pdf',
+    })
+    .click();
   await (
     await chooserPromise
   ).setFiles({

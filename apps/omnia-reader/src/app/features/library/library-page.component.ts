@@ -43,7 +43,6 @@ import { PublicationAssociationService } from './publication-association.service
 import { PublicationExportService } from './publication-export.service';
 import {
   describePublicationImportFailures,
-  PublicationImportFailure,
   PublicationImportResult,
   PublicationImportService,
 } from './publication-import.service';
@@ -113,7 +112,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   resultSummary = '0 books';
   loading = true;
   importing = false;
-  importFailures: readonly PublicationImportFailure[] = [];
+  readonly importOutcomes = this.publicationImports.outcomes;
   get importProgress() {
     return this.publicationImports.progress();
   }
@@ -152,7 +151,6 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   async importBooks(): Promise<void> {
     if (this.importing) return;
     this.importing = true;
-    this.importFailures = [];
     this.errorMessage = null;
     this.statusMessage = null;
     this.changeDetector.markForCheck();
@@ -163,13 +161,46 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       await this.reload();
       this.statusMessage = importStatusMessage(result);
       this.errorMessage = describePublicationImportFailures(result);
-      this.importFailures = result.failures;
     } catch (error) {
       this.errorMessage =
         error instanceof Error ? error.message : 'The import failed';
     } finally {
       this.importing = false;
       this.changeDetector.markForCheck();
+    }
+  }
+
+  async retryImport(index: number, row: HTMLElement): Promise<void> {
+    if (this.importing) return;
+    const batch = this.importOutcomes();
+    if (batch[index]?.status !== 'failed') return;
+
+    this.importing = true;
+    this.errorMessage = null;
+    this.statusMessage = null;
+    this.changeDetector.markForCheck();
+    try {
+      const sources = await this.platform.pickPublications();
+      if (sources.length === 0) return;
+      if (sources.length !== 1) {
+        this.errorMessage = 'Choose one replacement file at a time.';
+        return;
+      }
+      const result = await this.publicationImports.retryPublication(
+        batch,
+        index,
+        sources[0],
+      );
+      await this.reload();
+      this.statusMessage = importStatusMessage(result);
+      this.errorMessage = describePublicationImportFailures(result);
+    } catch (error) {
+      this.errorMessage =
+        error instanceof Error ? error.message : 'The import failed';
+    } finally {
+      this.importing = false;
+      this.changeDetector.markForCheck();
+      row.focus();
     }
   }
 
