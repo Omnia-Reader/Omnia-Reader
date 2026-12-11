@@ -310,7 +310,7 @@ Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-
 
 ## T020 — Stretch
 
-- [ ] T020 Review available stable dependency updates in compatibility groups. Start with lint and test tooling, and evaluate renderer upgrades in separate changes with their own acceptance gates
+- [x] T020 Review available stable dependency updates in compatibility groups. Start with lint and test tooling, and evaluate renderer upgrades in separate changes with their own acceptance gates
 
 User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
 
@@ -321,7 +321,7 @@ Acceptance criteria:
 
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
-Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+Existing scope/evidence: [Compatibility review and acceptance gates](../021-dependency-refresh/compatibility-review.md).
 
 ## T021 — Backlog
 
