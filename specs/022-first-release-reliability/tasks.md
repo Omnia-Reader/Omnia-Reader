@@ -325,7 +325,7 @@ Existing scope/evidence: [Compatibility review and acceptance gates](../021-depe
 
 ## T021 — Backlog
 
-- [ ] T021 Make mixed import results actionable per file with status, reason, and retry where applicable
+- [x] T021 Make mixed import results actionable per file with status, reason, and retry where applicable
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -337,7 +337,7 @@ Acceptance criteria:
 
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
-Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+Existing scope/evidence: [Mixed import verification](../019-library-usability/mixed-import-verification.md).
 
 ## T022 — Backlog
 
