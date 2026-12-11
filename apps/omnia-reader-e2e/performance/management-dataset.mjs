@@ -5,7 +5,6 @@ import { assertManagementWorkload } from './management-workload.mjs';
 
 const IMPORTED_AT = '2026-08-20T00:00:00.000Z';
 const LIBRARY_DATABASE = 'omnia-reader';
-const LIBRARY_VERSION = 10;
 const SYNC_DATABASE = 'omnia-reader-sync';
 const SYNC_VERSION = 1;
 const BRANCH_SAMPLES = 20;
@@ -151,9 +150,9 @@ export async function prepareManagementBranchDataset(page, workloadInput) {
   }
 
   await page.evaluate(
-    async ({ databaseName, databaseVersion, importedAt, fixtures }) => {
+    async ({ databaseName, importedAt, fixtures }) => {
       const database = await new Promise((resolve, reject) => {
-        const request = indexedDB.open(databaseName, databaseVersion);
+        const request = indexedDB.open(databaseName);
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
@@ -260,7 +259,6 @@ export async function prepareManagementBranchDataset(page, workloadInput) {
     },
     {
       databaseName: LIBRARY_DATABASE,
-      databaseVersion: LIBRARY_VERSION,
       importedAt: IMPORTED_AT,
       fixtures: Object.fromEntries(
         Object.entries(fixtures).map(([branchId, entries]) => [
@@ -460,7 +458,7 @@ function pdfString(value) {
 
 async function assertSeedDatabases(page) {
   await page.evaluate(
-    async ({ libraryName, libraryVersion, syncName, syncVersion }) => {
+    async ({ libraryName, syncName, syncVersion }) => {
       const open = (name, version, allowCreate) =>
         new Promise((resolve, reject) => {
           const request = indexedDB.open(name, version);
@@ -496,7 +494,7 @@ async function assertSeedDatabases(page) {
           request.addEventListener('success', () => resolve(request.result));
           request.addEventListener('error', () => reject(request.error));
         });
-      const library = await open(libraryName, libraryVersion, false);
+      const library = await open(libraryName, undefined, false);
       const sync = await open(syncName, syncVersion, true);
       try {
         for (const storeName of [
@@ -534,7 +532,6 @@ async function assertSeedDatabases(page) {
     },
     {
       libraryName: LIBRARY_DATABASE,
-      libraryVersion: LIBRARY_VERSION,
       syncName: SYNC_DATABASE,
       syncVersion: SYNC_VERSION,
     },
@@ -543,7 +540,7 @@ async function assertSeedDatabases(page) {
 
 async function writeSeedBatch(page, batch) {
   await page.evaluate(
-    async ({ libraryName, libraryVersion, syncName, syncVersion, batch }) => {
+    async ({ libraryName, syncName, syncVersion, batch }) => {
       const open = (name, version) =>
         new Promise((resolve, reject) => {
           const request = indexedDB.open(name, version);
@@ -568,7 +565,7 @@ async function writeSeedBatch(page, batch) {
         }
         return bytes.buffer;
       };
-      const library = await open(libraryName, libraryVersion);
+      const library = await open(libraryName);
       const sync = await open(syncName, syncVersion);
       try {
         const libraryTransaction = library.transaction(
@@ -607,7 +604,6 @@ async function writeSeedBatch(page, batch) {
     },
     {
       libraryName: LIBRARY_DATABASE,
-      libraryVersion: LIBRARY_VERSION,
       syncName: SYNC_DATABASE,
       syncVersion: SYNC_VERSION,
       batch,
@@ -617,13 +613,7 @@ async function writeSeedBatch(page, batch) {
 
 async function readSeedSummary(page, workloadDigest) {
   return page.evaluate(
-    async ({
-      libraryName,
-      libraryVersion,
-      syncName,
-      syncVersion,
-      workloadDigest,
-    }) => {
+    async ({ libraryName, syncName, syncVersion, workloadDigest }) => {
       const open = (name, version) =>
         new Promise((resolve, reject) => {
           const request = indexedDB.open(name, version);
@@ -639,7 +629,7 @@ async function readSeedSummary(page, workloadDigest) {
           request.addEventListener('success', () => resolve(request.result));
           request.addEventListener('error', () => reject(request.error));
         });
-      const library = await open(libraryName, libraryVersion);
+      const library = await open(libraryName);
       const sync = await open(syncName, syncVersion);
       try {
         const [logicalBooks, exactVariants, logicalChangeHistory] =
@@ -661,7 +651,6 @@ async function readSeedSummary(page, workloadDigest) {
     },
     {
       libraryName: LIBRARY_DATABASE,
-      libraryVersion: LIBRARY_VERSION,
       syncName: SYNC_DATABASE,
       syncVersion: SYNC_VERSION,
       workloadDigest,

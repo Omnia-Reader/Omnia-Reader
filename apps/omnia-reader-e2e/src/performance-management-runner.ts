@@ -6,6 +6,7 @@ import {
 } from '../performance/management-dataset.mjs';
 import { isPageMeasurementError } from '../performance/page-measurement.mjs';
 import { runPrimaryManagementMeasurement } from '../performance/primary-management-run.mjs';
+import { isExpectedSandboxEnforcementMessage } from './browser-failure-helpers';
 import {
   createManagementRestoreBackup,
   runManagementBranchSample,
@@ -35,7 +36,12 @@ export async function runPerformanceManagementWorkload({
   let missingAcknowledgements = 0;
   let wrongResults = 0;
   page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    if (
+      message.type() === 'error' &&
+      !isExpectedSandboxEnforcementMessage(message.text())
+    ) {
+      consoleErrors.push(message.text());
+    }
   });
   page.on('pageerror', (error) => consoleErrors.push(error.message));
   await installOverlapCounter(page);

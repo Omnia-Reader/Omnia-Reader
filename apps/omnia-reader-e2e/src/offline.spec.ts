@@ -198,7 +198,9 @@ test('cold-starts an offline non-last deletion with canonical state intact', asy
         '“Omnia PDF Fixture” removed',
       );
       await expect(page.getByTestId('library-book')).toHaveCount(1);
-      await expect(card.getByRole('button', { name: /^PDF\b/ })).toHaveCount(0);
+      await expect(
+        card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+      ).toHaveCount(0);
     },
     expectAfterRestart: expectRemainingEpubReadable,
   });
@@ -222,7 +224,7 @@ test('cold-starts an offline preferred-format change with canonical state intact
         await associateOfflineFormats(page);
         await page
           .getByTestId('library-book')
-          .getByRole('button', { name: /^PDF\b/ })
+          .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
           .click();
         await expectPdfFirstPage(page);
         await page.getByRole('link', { name: 'Library', exact: true }).click();
@@ -289,7 +291,7 @@ test('cold-starts an offline exact-source replacement with canonical state intac
     expectAfterRestart: async (page) => {
       await page
         .getByTestId('library-book')
-        .getByRole('button', { name: /^PDF\b/ })
+        .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
         .click();
       await expectPdfFirstPage(page);
     },
@@ -379,10 +381,10 @@ async function associateOfflineFormats(page: Page): Promise<void> {
   await dialog.getByRole('button', { name: 'Associate books' }).click();
   await expect(page.getByTestId('library-book')).toHaveCount(1);
   await expect(
-    destination.getByRole('button', { name: /^EPUB\b/ }),
+    destination.getByRole('button', { name: /^(?:(?:Read|Resume) )?EPUB\b/ }),
   ).toBeVisible();
   await expect(
-    destination.getByRole('button', { name: /^PDF\b/ }),
+    destination.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
   ).toBeVisible();
 }
 
@@ -392,7 +394,7 @@ async function expectAssociatedFormatsReadable(page: Page): Promise<void> {
   await openEpubAndReturnToLibrary(page, card);
   await page
     .getByTestId('library-book')
-    .getByRole('button', { name: /^PDF\b/ })
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
     .click();
   await expectPdfFirstPage(page);
 }
@@ -406,7 +408,7 @@ async function expectDetachedFormatsReadable(page: Page): Promise<void> {
   await page
     .getByTestId('library-book')
     .filter({ hasText: 'Omnia PDF Fixture' })
-    .getByRole('button', { name: /^PDF\b/ })
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
     .click();
   await expectPdfFirstPage(page);
 }
@@ -414,8 +416,12 @@ async function expectDetachedFormatsReadable(page: Page): Promise<void> {
 async function expectRemainingEpubReadable(page: Page): Promise<void> {
   const card = page.getByTestId('library-book');
   await expect(card).toHaveCount(1);
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toHaveCount(0);
-  await card.getByRole('button', { name: /^EPUB\b/ }).click();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toHaveCount(0);
+  await card
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?EPUB\b/ })
+    .click();
   await expectEpubChapter(page, 'Chapter One');
 }
 
@@ -423,7 +429,9 @@ async function openEpubAndReturnToLibrary(
   page: Page,
   card: Locator,
 ): Promise<void> {
-  await card.getByRole('button', { name: /^EPUB\b/ }).click();
+  await card
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?EPUB\b/ })
+    .click();
   await expectEpubChapter(page, 'Chapter One');
   await page.getByRole('link', { name: 'Library', exact: true }).click();
 }
@@ -500,7 +508,9 @@ async function openScenarioFormat(
     .filter({ hasText: scenario.title });
   await card
     .getByRole('button', {
-      name: new RegExp(`^${scenario.format.toUpperCase()}\\b`),
+      name: new RegExp(
+        `^(?:(?:Read|Resume) )?${scenario.format.toUpperCase()}\\b`,
+      ),
     })
     .click();
 }

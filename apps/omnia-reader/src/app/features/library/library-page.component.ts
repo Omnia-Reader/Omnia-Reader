@@ -327,6 +327,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   formatBadgeLabel(
     card: LogicalLibraryCard,
     format: PublicationFormat,
+    progressPercent: number | null,
   ): string {
     const displayLabel = format.toUpperCase();
     if (!card.variants[format]) return `Add ${displayLabel}`;
@@ -335,7 +336,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       return `${displayLabel} (Checking)`;
     }
     if (availability.status === 'healthy') {
-      return `${displayLabel} (open)`;
+      return `${progressPercent ? 'Resume' : 'Read'} ${displayLabel}`;
     }
     const state =
       availability.status === 'unavailable' ? 'Unavailable' : 'Quarantined';

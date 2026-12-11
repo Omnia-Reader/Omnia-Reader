@@ -140,7 +140,7 @@ async function addLocal(
         },
         finalState: {
           selector: success
-            ? `${cardSelector(fixture.logicalBookId)} [data-format-badge="pdf"][aria-label^="PDF (open)"]`
+            ? `${cardSelector(fixture.logicalBookId)} [data-format-badge="pdf"]:is([aria-label^="Read "], [aria-label^="Resume "])`
             : '[data-testid="library-error"]',
         },
         timeoutMs: 20_000,
@@ -173,7 +173,9 @@ async function addLocal(
   }
   if (success) {
     await expect(
-      card(page, fixture).getByRole('button', { name: /^PDF \(open\)/ }),
+      card(page, fixture).getByRole('button', {
+        name: /^(?:Read|Resume) PDF\b/,
+      }),
     ).toBeVisible();
   } else {
     await expect(page.getByTestId('library-error')).toBeVisible();
@@ -217,7 +219,7 @@ async function associate(
         },
         finalState: {
           selector: success
-            ? `${cardSelector(fixture.logicalBookId)} [data-format-badge="pdf"][aria-label^="PDF (open)"]`
+            ? `${cardSelector(fixture.logicalBookId)} [data-format-badge="pdf"]:is([aria-label^="Read "], [aria-label^="Resume "])`
             : '[data-testid="library-error"]',
         },
         timeoutMs: 20_000,
@@ -226,7 +228,9 @@ async function associate(
     );
     if (success) {
       await expect(
-        card(page, fixture).getByRole('button', { name: /^PDF \(open\)/ }),
+        card(page, fixture).getByRole('button', {
+          name: /^(?:Read|Resume) PDF\b/,
+        }),
       ).toBeVisible();
     } else {
       await expect(page.getByTestId('library-error')).toContainText(
@@ -325,7 +329,9 @@ async function remove(page: Page, fixture: RequiredFixture, success: boolean) {
     if (success) {
       await expect(page.getByTestId('library-status')).toContainText('removed');
       await expect(
-        card(page, fixture).getByRole('button', { name: /^PDF\b/ }),
+        card(page, fixture).getByRole('button', {
+          name: /^(?:(?:Read|Resume) )?PDF\b/,
+        }),
       ).toHaveCount(0);
     } else {
       await expect(page.getByTestId('library-error')).toBeVisible();
@@ -551,7 +557,7 @@ async function branchDiagnostic(
         document.querySelector(query)?.textContent?.trim().slice(0, 512) ??
         null;
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('omnia-reader', 10);
+        const request = indexedDB.open('omnia-reader');
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
@@ -617,7 +623,7 @@ async function storedRecordExists(
   return page.evaluate(
     async ({ storeName, key }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('omnia-reader', 10);
+        const request = indexedDB.open('omnia-reader');
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
@@ -660,7 +666,7 @@ async function removeLogicalBook(
 
     function openLibraryDatabase(): Promise<IDBDatabase> {
       return new Promise((resolve, reject) => {
-        const request = indexedDB.open('omnia-reader', 10);
+        const request = indexedDB.open('omnia-reader');
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
@@ -687,7 +693,7 @@ async function removeLogicalBook(
   return () =>
     page.evaluate(async (value) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('omnia-reader', 10);
+        const request = indexedDB.open('omnia-reader');
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
@@ -773,7 +779,7 @@ async function updateReconciliationStatus(
   await page.evaluate(
     async ({ conflictId, status }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('omnia-reader', 10);
+        const request = indexedDB.open('omnia-reader');
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
@@ -826,7 +832,7 @@ async function reconciliationReviewIndex(
 ): Promise<number> {
   return page.evaluate(async (targetConflictId) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('omnia-reader', 10);
+      const request = indexedDB.open('omnia-reader');
       request.addEventListener('success', () => resolve(request.result));
       request.addEventListener('error', () => reject(request.error));
     });

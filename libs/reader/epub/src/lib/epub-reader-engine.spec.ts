@@ -1039,7 +1039,7 @@ describe('EpubReaderEngine publication compatibility', () => {
       viewport,
       expect.objectContaining({
         layout: 'pre-paginated',
-        method: 'blobUrl',
+        method: 'srcdoc',
         flow: 'paginated',
         spread: 'none',
         direction: 'rtl',

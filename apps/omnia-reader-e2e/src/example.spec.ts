@@ -223,10 +223,10 @@ test('associates EPUB and PDF entries into one format-selectable book', async ({
   await expect(cards.first()).toContainText('EPUB');
   await expect(cards.first()).toContainText('PDF');
   await expect(
-    cards.first().getByRole('button', { name: /^EPUB\b/ }),
+    cards.first().getByRole('button', { name: /^(?:(?:Read|Resume) )?EPUB\b/ }),
   ).toBeVisible();
   await expect(
-    cards.first().getByRole('button', { name: /^PDF\b/ }),
+    cards.first().getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
   ).toBeVisible();
 
   const separatePdf = await libraryFormatAction(
@@ -318,7 +318,9 @@ test('adds a PDF format to an existing EPUB card', async ({ page }) => {
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('EPUB');
   await expect(card).toContainText('PDF');
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible({
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible({
     timeout: 20_000,
   });
 });
@@ -1391,8 +1393,8 @@ test('imports, reads, and resumes a PDF', async ({ page }) => {
     })
     .click();
   const downloadedPdfAnnotations = await pdfAnnotationDownload;
-  expect(downloadedPdfAnnotations.suggestedFilename()).toBe(
-    'Omnia PDF Fixture-highlights-and-notes.md',
+  expect(downloadedPdfAnnotations.suggestedFilename()).toMatch(
+    /^Omnia(?: PDF Fixture|_PDF_Fixture)-highlights-and-notes\.md$/,
   );
   const downloadedPdfAnnotationPath = await downloadedPdfAnnotations.path();
   expect(downloadedPdfAnnotationPath).not.toBeNull();
@@ -1759,7 +1761,9 @@ test('reports an occupied-format backup conflict without partial mutation and re
     mimeType: 'application/pdf',
     buffer: originalPdf,
   });
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
 
   await page.getByRole('link', { name: 'Settings' }).click();
   await page.evaluate(() => {
@@ -1791,7 +1795,9 @@ test('reports an occupied-format backup conflict without partial mutation and re
     mimeType: 'application/pdf',
     buffer: replacementPdf,
   });
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
 
   await page.getByRole('link', { name: 'Settings' }).click();
   const backupInput = page.locator('#backup-archive-input');
@@ -1809,7 +1815,9 @@ test('reports an occupied-format backup conflict without partial mutation and re
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'Library', exact: true }).click();
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
   await removeLibraryFormat(page, 'Omnia EPUB Fixture', 'pdf');
   await page.getByRole('link', { name: 'Settings' }).click();
   await backupInput.setInputFiles({
@@ -1819,10 +1827,12 @@ test('reports an occupied-format backup conflict without partial mutation and re
   });
   await expect(page.getByText(/Backup restored:/)).toBeVisible();
   await page.getByRole('link', { name: 'Library', exact: true }).click();
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
 });
 
-test('loads EPUB chapters from a blob-backed sandbox document', async ({
+test('loads EPUB chapters from a sandboxed inline document', async ({
   page,
 }) => {
   await importPublication(
@@ -1841,9 +1851,8 @@ test('loads EPUB chapters from a blob-backed sandbox document', async ({
       .getByText('Chapter One'),
   ).toBeVisible({ timeout: 20_000 });
   const iframe = page.getByTestId('publication-viewport').locator('iframe');
-  await expect(iframe).toHaveAttribute('src', /^blob:/);
-  await expect(iframe).toHaveAttribute('sandbox', /allow-same-origin/);
-  await expect(iframe).not.toHaveAttribute('sandbox', /allow-scripts/);
+  await expect(iframe).toHaveAttribute('srcdoc', /Chapter One/);
+  await expect(iframe).toHaveAttribute('sandbox', 'allow-same-origin');
 
   const highlightsButton = page.getByRole('button', {
     name: 'Toggle highlights and notes',
@@ -2357,8 +2366,9 @@ test('imports an EPUB, navigates chapters, and blocks publication scripts', asyn
     })
     .click();
   const downloadedEpubAnnotations = await epubAnnotationDownload;
-  expect(downloadedEpubAnnotations.suggestedFilename()).toBe(
-    'Omnia EPUB Fixture-highlights-and-notes.md',
+  // WebKit can replace spaces in the browser's suggested download filename.
+  expect(downloadedEpubAnnotations.suggestedFilename()).toMatch(
+    /^Omnia(?: EPUB Fixture|_EPUB_Fixture)-highlights-and-notes\.md$/,
   );
   const downloadedEpubAnnotationPath = await downloadedEpubAnnotations.path();
   expect(downloadedEpubAnnotationPath).not.toBeNull();
@@ -3232,7 +3242,7 @@ function libraryFormatButton(
 ): Locator {
   const card = page.getByTestId('library-book').filter({ hasText: title });
   return card.getByRole('button', {
-    name: new RegExp(`^${format.toUpperCase()}\\b`),
+    name: new RegExp(`^(?:(?:Read|Resume) )?${format.toUpperCase()}\\b`),
   });
 }
 

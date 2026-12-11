@@ -256,7 +256,7 @@ function libraryFormatButton(
 ): Locator {
   const card = page.getByTestId('library-book').filter({ hasText: title });
   return card.getByRole('button', {
-    name: new RegExp(`^${format.toUpperCase()}\\b`),
+    name: new RegExp(`^(?:(?:Read|Resume) )?${format.toUpperCase()}\\b`),
   });
 }
 

@@ -614,7 +614,7 @@ async function verifySynchronizedRecoveryRetry(
   await page
     .getByTestId('library-book')
     .filter({ hasText: 'Omnia PDF Fixture' })
-    .getByRole('button', { name: /^PDF\b/ })
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
     .click();
   await expect(
     page.locator('.pdfViewer .page[data-page-number="1"] canvas'),

@@ -402,6 +402,8 @@
                     @let variant = book.variants[format];
                     @let progressPercent =
                       formatBadgePercentValue(book, format);
+                    @let badgeLabel =
+                      formatBadgeLabel(book, format, progressPercent);
                     @if (variant) {
                       <div [class]="formatRowClass">
                         <button
@@ -416,7 +418,7 @@
                             formatBadgeDisabled(book, format) ? 'true' : null
                           "
                           [attr.aria-label]="
-                            formatBadgeLabel(book, format) +
+                            badgeLabel +
                             (progressPercent
                               ? ' · ' + progressPercent + '% read'
                               : '')
@@ -430,12 +432,7 @@
                             {{ formatBadgeGlyph(format) }}
                           </mat-icon>
                           <span class="min-w-0">
-                            @if (formatBadgeDisabled(book, format)) {
-                              {{ formatBadgeLabel(book, format) }}
-                            } @else {
-                              {{ progressPercent ? 'Resume' : 'Read' }}
-                              {{ format.toUpperCase() }}
-                            }
+                            {{ badgeLabel }}
                           </span>
                           @if (progressPercent) {
                             <span
@@ -485,7 +482,7 @@
                                 "
                                 (click)="replaceVariantLocally(variant)"
                               >
-                                Replace from this device
+                                Replace {{ format.toUpperCase() }}
                               </button>
                               @if (canRecoverFromSynchronization(variant)) {
                                 <button
@@ -502,7 +499,8 @@
                                     recoverVariantFromSynchronization(variant)
                                   "
                                 >
-                                  Download synchronized copy
+                                  Download synchronized
+                                  {{ format.toUpperCase() }}
                                 </button>
                               }
                             } @else {
@@ -518,7 +516,7 @@
                                 "
                                 (click)="exportBook(variant)"
                               >
-                                Export file
+                                Export {{ format.toUpperCase() }}
                               </button>
                             }
                             @if (hasMultipleVariants(book)) {
@@ -540,7 +538,7 @@
                                   )
                                 "
                               >
-                                Separate format
+                                Separate {{ format.toUpperCase() }}
                               </button>
                             }
                             <button
@@ -557,7 +555,7 @@
                                 requestBookRemoval(variant, formatActions)
                               "
                             >
-                              Remove publication
+                              Remove {{ format.toUpperCase() }}
                             </button>
                           </ng-template>
                         </mat-menu>

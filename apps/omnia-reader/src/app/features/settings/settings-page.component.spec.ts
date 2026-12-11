@@ -136,7 +136,7 @@ describe('SettingsPageComponent', () => {
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener noreferrer');
     expect(link.getAttribute('aria-label')).toBe(
-      'Open the Omnia Reader repository on GitHub in a new tab',
+      'Open GitHub repository in a new tab',
     );
   });
 

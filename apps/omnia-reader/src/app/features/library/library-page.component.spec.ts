@@ -471,7 +471,7 @@ describe('LibraryPageComponent', () => {
       fixture.nativeElement.querySelectorAll('[data-format-badge]'),
     ) as HTMLElement[];
     expect(badges).toHaveLength(2);
-    expect(badges[0].getAttribute('aria-label')).toBe('EPUB (open) · 42% read');
+    expect(badges[0].getAttribute('aria-label')).toBe('Resume EPUB · 42% read');
     expect(badges[1].getAttribute('aria-label')).toContain('PDF');
     const formatRow = badges[0].parentElement;
     expect(formatRow?.className).toContain('flex');
@@ -1008,7 +1008,7 @@ describe('LibraryPageComponent', () => {
 
   it.each([
     [{ status: 'checking' }, 'Checking'],
-    [{ status: 'healthy' }, '(open)'],
+    [{ status: 'healthy' }, 'Read EPUB'],
     [{ status: 'unavailable', cause: 'missing' }, 'Unavailable: missing'],
     [{ status: 'unavailable', cause: 'evicted' }, 'Unavailable: evicted'],
     [
@@ -1083,7 +1083,7 @@ describe('LibraryPageComponent', () => {
       'button[id$="-epub"]',
     ) as HTMLButtonElement;
     expect(badge.getAttribute('aria-disabled')).toBeNull();
-    expect(badge.getAttribute('aria-label')).toContain('(open)');
+    expect(badge.getAttribute('aria-label')).toContain('Read EPUB');
   });
 
   it('prioritizes filtered checking variants ahead of background verification', async () => {
@@ -1259,7 +1259,7 @@ describe('LibraryPageComponent', () => {
     );
     const pendingReload = fixture.componentInstance['reload']();
     fixture.detectChanges();
-    expect(badge.getAttribute('aria-label')).toContain('(open)');
+    expect(badge.getAttribute('aria-label')).toBe('Resume EPUB · 42% read');
     expect(document.activeElement).toBe(badge);
 
     resolveProgress([
@@ -1294,7 +1294,9 @@ describe('LibraryPageComponent', () => {
     const refreshedBadge = fixture.nativeElement.querySelector(
       'button[id$="-epub"]',
     ) as HTMLButtonElement;
-    expect(refreshedBadge.getAttribute('aria-label')).toContain('(open)');
+    expect(refreshedBadge.getAttribute('aria-label')).toBe(
+      'Resume EPUB · 60% read',
+    );
     expect(document.activeElement).toBe(refreshedBadge);
 
     repository.listProgress.mockRejectedValueOnce(new Error('offline'));

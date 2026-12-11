@@ -13,6 +13,7 @@ import {
 } from './canonical-recovery-inventory';
 import { createEpubFixture, createPdfFixture } from './publication-fixtures';
 import {
+  activateControlWithKeyboard,
   createEpubHighlight,
   createPdfHighlight,
   expectReaderRoute,
@@ -111,6 +112,9 @@ const publicationScenarios: readonly PublicationScenario[] = [
       await ensureTableOfContentsOpen(page);
       await page.getByRole('button', { name: /^\d+\s+Chapter Two$/ }).click();
       await expectEpubChapter(page, 'Chapter Two');
+      await expect(
+        page.getByRole('complementary', { name: 'Table of contents' }),
+      ).toBeHidden();
       await expect
         .poll(() => storedProgressHref(page), { timeout: 20_000 })
         .toContain('chapter-2.xhtml');
@@ -127,6 +131,9 @@ const publicationScenarios: readonly PublicationScenario[] = [
       await ensureTableOfContentsOpen(page);
       await page.getByRole('button', { name: /^\d+\s+Chapter One$/ }).click();
       await expectEpubChapter(page, 'Chapter One');
+      await expect(
+        page.getByRole('complementary', { name: 'Table of contents' }),
+      ).toBeHidden();
       await expect
         .poll(() => storedProgressHref(page), { timeout: 20_000 })
         .toContain('chapter-1.xhtml');
@@ -289,6 +296,7 @@ async function synchronizeBetweenTwoDevices(
     );
     await openLibraryPublication(firstDevice.page, scenario.title, {
       navigateToLibrary: false,
+      keyboard: true,
     });
     await expectInitialReaderLocation(firstDevice.page, scenario);
     await scenario.navigate(firstDevice.page);
@@ -301,7 +309,7 @@ async function synchronizeBetweenTwoDevices(
     });
 
     await scenario.prepareSuccessfulSync(firstDevice.page, gateway);
-    await syncButton.click();
+    await activateControlWithKeyboard(syncButton);
     await expect(firstDevice.page.getByRole('status')).toContainText(
       'Sync complete:',
       { timeout: 30_000 },
@@ -336,15 +344,19 @@ async function synchronizeBetweenTwoDevices(
     try {
       await secondDevice.page.goto('/settings/sync');
       await selectSyncProvider(secondDevice.page, scenario.providerButtonName);
-      await secondDevice.page
-        .getByRole('button', { name: 'Sync books and progress' })
-        .click();
+      await activateControlWithKeyboard(
+        secondDevice.page.getByRole('button', {
+          name: 'Sync books and progress',
+        }),
+      );
       await expect(secondDevice.page.getByRole('status')).toContainText(
         'Sync complete:',
         { timeout: 30_000 },
       );
 
-      await openLibraryPublication(secondDevice.page, scenario.title);
+      await openLibraryPublication(secondDevice.page, scenario.title, {
+        keyboard: true,
+      });
       await expect(
         secondDevice.page.getByText(scenario.title, { exact: true }),
       ).toBeVisible();
@@ -353,7 +365,7 @@ async function synchronizeBetweenTwoDevices(
       await scenario.navigateToSecondDeviceState(secondDevice.page);
       await createSecondDeviceReaderState(secondDevice.page, scenario);
 
-      await synchronizeConfiguredDevice(secondDevice.page, scenario);
+      await synchronizeConfiguredDevice(secondDevice.page);
       expect(
         gateway.documentPaths().filter((path) => path.includes('/progress/')),
       ).toHaveLength(2);
@@ -366,21 +378,30 @@ async function synchronizeBetweenTwoDevices(
           .filter((path) => path.includes('/annotations/')),
       ).toHaveLength(2);
 
-      await synchronizeConfiguredDevice(firstDevice.page, scenario);
-      await openLibraryPublication(firstDevice.page, scenario.title);
+      await synchronizeConfiguredDevice(firstDevice.page);
+      await openLibraryPublication(firstDevice.page, scenario.title, {
+        keyboard: true,
+      });
       await expectConvergedReaderState(firstDevice.page, scenario);
-      await openLibraryPublication(secondDevice.page, scenario.title);
+      await secondDevice.page.bringToFront();
+      await openLibraryPublication(secondDevice.page, scenario.title, {
+        keyboard: true,
+      });
       await expectConvergedReaderState(secondDevice.page, scenario);
 
+      await firstDevice.page.bringToFront();
       const concurrentUpdateNote = await updateSecondDeviceContribution(
         firstDevice.page,
         scenario,
       );
+      await secondDevice.page.bringToFront();
       await deleteSecondDeviceContributions(secondDevice.page, scenario);
-      await synchronizeConfiguredDevice(firstDevice.page, scenario);
-      await synchronizeConfiguredDevice(secondDevice.page, scenario);
-      await synchronizeConfiguredDevice(firstDevice.page, scenario);
-      await openLibraryPublication(firstDevice.page, scenario.title);
+      await synchronizeConfiguredDevice(firstDevice.page);
+      await synchronizeConfiguredDevice(secondDevice.page);
+      await synchronizeConfiguredDevice(firstDevice.page);
+      await openLibraryPublication(firstDevice.page, scenario.title, {
+        keyboard: true,
+      });
       await expectTombstonedReaderState(
         firstDevice.page,
         scenario,
@@ -513,9 +534,11 @@ async function verifyCleanReplacementDevice(
   try {
     await replacement.page.goto('/settings/sync');
     await selectSyncProvider(replacement.page, scenario.providerButtonName);
-    await replacement.page
-      .getByRole('button', { name: 'Sync books and progress' })
-      .click();
+    await activateControlWithKeyboard(
+      replacement.page.getByRole('button', {
+        name: 'Sync books and progress',
+      }),
+    );
     await expect(replacement.page.getByRole('status')).toContainText(
       'Sync complete:',
       { timeout: 30_000 },
@@ -536,7 +559,9 @@ async function verifyCleanReplacementDevice(
       },
     ]);
 
-    await openLibraryPublication(replacement.page, scenario.title);
+    await openLibraryPublication(replacement.page, scenario.title, {
+      keyboard: true,
+    });
     await expectTombstonedReaderState(
       replacement.page,
       scenario,
@@ -768,7 +793,9 @@ async function expectConvergedReaderPreferences(
 }
 
 async function openReaderSettings(page: Page) {
-  await page.getByRole('button', { name: 'Open reader settings' }).click();
+  await activateControlWithKeyboard(
+    page.getByRole('button', { name: 'Open reader settings' }),
+  );
   const settings = page.getByRole('complementary', {
     name: 'Reader settings',
   });
@@ -777,26 +804,29 @@ async function openReaderSettings(page: Page) {
 }
 
 async function closeReaderSettings(settings: Locator): Promise<void> {
-  await settings.getByRole('button', { name: 'Close reader settings' }).click();
+  await activateControlWithKeyboard(
+    settings.getByRole('button', { name: 'Close reader settings' }),
+  );
   await expect(settings).toBeHidden();
 }
 
 async function expectBookmarkCount(page: Page, count: number): Promise<void> {
-  await page.getByRole('button', { name: 'Toggle bookmarks' }).click();
+  const toggle = page.getByRole('button', { name: 'Toggle bookmarks' });
+  await activateControlWithKeyboard(toggle);
   const bookmarks = page.getByRole('complementary', { name: 'Bookmarks' });
   await expect(
     bookmarks.getByRole('button', { name: /^Delete bookmark / }),
   ).toHaveCount(count);
-  await page.getByRole('button', { name: 'Toggle bookmarks' }).click();
+  await activateControlWithKeyboard(toggle);
 }
 
-async function synchronizeConfiguredDevice(
-  page: Page,
-  scenario: SyncScenario,
-): Promise<void> {
-  await page.goto('/settings/sync');
-  await selectSyncProvider(page, scenario.providerButtonName);
-  await page.getByRole('button', { name: 'Sync books and progress' }).click();
+async function synchronizeConfiguredDevice(page: Page): Promise<void> {
+  await page.bringToFront();
+  await activateControlWithKeyboard(page.getByTestId('global-sync-status'));
+  await expect(page).toHaveURL(/\/settings\/sync$/);
+  await activateControlWithKeyboard(
+    page.getByRole('button', { name: 'Sync books and progress' }),
+  );
   await expect(page.getByRole('status')).toContainText('Sync complete:', {
     timeout: 30_000,
   });
@@ -836,7 +866,9 @@ async function createDevice(
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   await gateway.install(context);
-  return { context, page: await context.newPage() };
+  const page = await context.newPage();
+  await page.bringToFront();
+  return { context, page };
 }
 
 async function expectInitialReaderLocation(

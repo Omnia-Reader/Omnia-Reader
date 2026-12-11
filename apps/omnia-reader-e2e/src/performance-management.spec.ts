@@ -16,6 +16,7 @@ import {
 } from '../performance/performance-contract.mjs';
 import { captureSamplingIdentity } from '../performance/sampling-identity.mjs';
 import { createManagementWorkload } from '../performance/management-workload.mjs';
+import { isExpectedSandboxEnforcementMessage } from './browser-failure-helpers';
 import {
   createManagementRestoreBackup,
   runManagementBranchSample,
@@ -42,7 +43,12 @@ test('measures labelled management feedback and unpooled open/switch states', as
 
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    if (
+      message.type() === 'error' &&
+      !isExpectedSandboxEnforcementMessage(message.text())
+    ) {
+      consoleErrors.push(message.text());
+    }
   });
   page.on('pageerror', (error) => consoleErrors.push(error.message));
 
@@ -99,7 +105,8 @@ test('measures labelled management feedback and unpooled open/switch states', as
           'button[aria-label="Add PDF for Omnia EPUB Fixture"]:disabled',
       },
       finalState: {
-        selector: '[data-format-badge="pdf"][aria-label^="PDF (open)"]',
+        selector:
+          '[data-format-badge="pdf"]:is([aria-label^="Read "], [aria-label^="Resume "])',
       },
       timeoutMs: 20_000,
     },
@@ -142,7 +149,8 @@ test('measures labelled management feedback and unpooled open/switch states', as
     {
       activation: {
         event: 'click',
-        selector: 'button[aria-label^="EPUB (open)"]',
+        selector:
+          'button[data-format-badge="epub"]:is([aria-label^="Read "], [aria-label^="Resume "])',
       },
       acknowledgement: {
         selector: '[aria-live="polite"] .mat-mdc-progress-spinner',
@@ -155,7 +163,7 @@ test('measures labelled management feedback and unpooled open/switch states', as
     () =>
       page
         .getByTestId('library-book')
-        .getByRole('button', { name: /^EPUB\b/ })
+        .getByRole('button', { name: /^(?:(?:Read|Resume) )?EPUB\b/ })
         .click(),
   );
   expect(openEpub.finalResultMs).toBeGreaterThanOrEqual(
@@ -174,7 +182,7 @@ test('measures labelled management feedback and unpooled open/switch states', as
     () =>
       page
         .getByRole('group', { name: 'Reading format' })
-        .getByRole('button', { name: /^PDF\b/ })
+        .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
         .click(),
   );
   expect(switchToPdf.finalResultMs).toBeGreaterThanOrEqual(
@@ -193,7 +201,7 @@ test('measures labelled management feedback and unpooled open/switch states', as
     () =>
       page
         .getByRole('group', { name: 'Reading format' })
-        .getByRole('button', { name: /^EPUB\b/ })
+        .getByRole('button', { name: /^(?:(?:Read|Resume) )?EPUB\b/ })
         .click(),
   );
   expect(switchToEpub.finalResultMs).toBeGreaterThanOrEqual(
@@ -225,7 +233,12 @@ test('loads the exact full-cardinality dataset through repository validation', a
 
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    if (
+      message.type() === 'error' &&
+      !isExpectedSandboxEnforcementMessage(message.text())
+    ) {
+      consoleErrors.push(message.text());
+    }
   });
   page.on('pageerror', (error) => consoleErrors.push(error.message));
 
@@ -252,12 +265,14 @@ test('loads the exact full-cardinality dataset through repository validation', a
     }),
   });
   await expect(
-    firstCard.getByRole('button', { name: /^EPUB \(open\)/ }),
+    firstCard.getByRole('button', { name: /^(?:Read|Resume) EPUB\b/ }),
   ).toBeVisible({ timeout: 60_000 });
   await expect(
-    firstCard.getByRole('button', { name: /^PDF \(open\)/ }),
+    firstCard.getByRole('button', { name: /^(?:Read|Resume) PDF\b/ }),
   ).toBeVisible({ timeout: 60_000 });
-  await firstCard.getByRole('button', { name: /^EPUB \(open\)/ }).click();
+  await firstCard
+    .getByRole('button', { name: /^(?:Read|Resume) EPUB\b/ })
+    .click();
   await expect(
     page
       .getByTestId('publication-viewport')
@@ -266,7 +281,7 @@ test('loads the exact full-cardinality dataset through repository validation', a
   ).toBeVisible({ timeout: 20_000 });
   await page
     .getByRole('group', { name: 'Reading format' })
-    .getByRole('button', { name: /^PDF\b/ })
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
     .click();
   await expect(
     page.locator('.pdfViewer .page[data-page-number="1"] canvas'),
@@ -294,7 +309,12 @@ test('exercises every management branch through labelled product controls', asyn
 
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    if (
+      message.type() === 'error' &&
+      !isExpectedSandboxEnforcementMessage(message.text())
+    ) {
+      consoleErrors.push(message.text());
+    }
   });
   page.on('pageerror', (error) => consoleErrors.push(error.message));
 

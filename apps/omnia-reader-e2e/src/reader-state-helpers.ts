@@ -15,15 +15,27 @@ export function preferredPublicationOpenButton(
 export async function openLibraryPublication(
   page: Page,
   title: string,
-  options: { navigateToLibrary?: boolean } = {},
+  options: { navigateToLibrary?: boolean; keyboard?: boolean } = {},
 ): Promise<void> {
   if (options.navigateToLibrary !== false) {
     await page.goto('/');
   }
   const openButton = preferredPublicationOpenButton(page, title);
-  await expect(openButton).toBeVisible({ timeout: 20_000 });
-  await openButton.click();
+  if (options.keyboard) {
+    await activateControlWithKeyboard(openButton);
+  } else {
+    await expect(openButton).toBeVisible({ timeout: 20_000 });
+    await openButton.click();
+  }
   await expectReaderRoute(page);
+}
+
+export async function activateControlWithKeyboard(
+  control: Locator,
+): Promise<void> {
+  await expect(control).toBeVisible();
+  await expect(control).toBeEnabled();
+  await control.press('Enter');
 }
 
 export async function expectReaderRoute(page: Page): Promise<void> {

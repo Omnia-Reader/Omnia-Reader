@@ -203,7 +203,7 @@ async function openLibraryFormat(
     .getByTestId('library-book')
     .filter({ hasText: title })
     .getByRole('button', {
-      name: new RegExp(`^${format.toUpperCase()}\\b`),
+      name: new RegExp(`^(?:(?:Read|Resume) )?${format.toUpperCase()}\\b`),
     })
     .click();
 }

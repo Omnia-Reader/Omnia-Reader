@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { isExpectedPublicationSecurityConsoleMessage } from './browser-failure-helpers';
+import { activateControlWithKeyboard } from './reader-state-helpers';
 
 export async function selectSyncProvider(
   page: Page,
@@ -16,9 +17,11 @@ export async function selectSyncProvider(
     (await settings.isVisible()) &&
     (await settings.getAttribute('aria-expanded')) === 'false'
   ) {
-    await settings.click();
+    await activateControlWithKeyboard(settings);
   }
-  await page.getByRole('button', { name: providerButtonName }).click();
+  await activateControlWithKeyboard(
+    page.getByRole('button', { name: providerButtonName }),
+  );
   await expect(
     page.getByRole('button', { name: 'Sync books and progress' }),
   ).toBeEnabled();
@@ -32,7 +35,9 @@ export async function importSyncPublication(
   expectedTitle: string,
 ): Promise<void> {
   const chooserPromise = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Import books' }).click();
+  await activateControlWithKeyboard(
+    page.getByRole('button', { name: 'Import books' }),
+  );
   const chooser = await chooserPromise;
   await chooser.setFiles({ name, mimeType, buffer });
   await expect(page.getByText(expectedTitle, { exact: true })).toBeVisible({

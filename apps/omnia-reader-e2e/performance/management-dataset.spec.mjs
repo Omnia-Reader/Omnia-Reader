@@ -105,7 +105,7 @@ test('prepares twenty isolated fixtures for every management branch in one trans
     }),
   );
   await fixturePage.goto('http://omnia-branches.test/');
-  await initializeTestDatabases(fixturePage);
+  await initializeTestDatabases(fixturePage, 11);
   const workload = createManagementWorkload();
   await seedManagementDataset(fixturePage, workload);
   assert.equal((await databaseCounts(fixturePage)).binaries, 2_000);
@@ -165,10 +165,10 @@ test('prepares twenty isolated fixtures for every management branch in one trans
   await fixturePage.close();
 });
 
-async function initializeTestDatabases(targetPage) {
-  await targetPage.evaluate(async () => {
+async function initializeTestDatabases(targetPage, libraryVersion = 10) {
+  await targetPage.evaluate(async (version) => {
     await new Promise((resolve, reject) => {
-      const request = indexedDB.open('omnia-reader', 10);
+      const request = indexedDB.open('omnia-reader', version);
       request.addEventListener('upgradeneeded', () => {
         const database = request.result;
         database.createObjectStore('books', { keyPath: 'id' });
@@ -209,7 +209,7 @@ async function initializeTestDatabases(targetPage) {
       });
       request.addEventListener('error', () => reject(request.error));
     });
-  });
+  }, libraryVersion);
 }
 
 async function databaseCounts(targetPage) {
@@ -229,7 +229,7 @@ async function databaseCounts(targetPage) {
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
-    const library = await open('omnia-reader', 10);
+    const library = await open('omnia-reader');
     const sync = await open('omnia-reader-sync', 1);
     try {
       const [
@@ -268,7 +268,7 @@ async function databaseCounts(targetPage) {
 async function storedBinaryPresence(targetPage, bookIds) {
   return targetPage.evaluate(async (ids) => {
     const database = await new Promise((resolve, reject) => {
-      const request = indexedDB.open('omnia-reader', 10);
+      const request = indexedDB.open('omnia-reader');
       request.addEventListener('success', () => resolve(request.result));
       request.addEventListener('error', () => reject(request.error));
     });
@@ -297,7 +297,7 @@ async function storedBinaryPresence(targetPage, bookIds) {
 async function storedBinaryKeys(targetPage) {
   return targetPage.evaluate(async () => {
     const database = await new Promise((resolve, reject) => {
-      const request = indexedDB.open('omnia-reader', 10);
+      const request = indexedDB.open('omnia-reader');
       request.addEventListener('success', () => resolve(request.result));
       request.addEventListener('error', () => reject(request.error));
     });

@@ -26,7 +26,9 @@ test('keeps PDF document JavaScript inert while rendering the publication', asyn
     .getByTestId('library-book')
     .filter({ hasText: 'Omnia Script Action PDF Fixture' });
   await expect(card).toBeVisible();
-  await card.getByRole('button', { name: /^PDF\b/ }).click();
+  await card
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
+    .click();
   await expect(
     page.locator('.pdfViewer .page[data-page-number="1"] canvas'),
   ).toBeVisible();

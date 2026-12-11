@@ -152,3 +152,86 @@ restricts them to the main window.
 - OSV-Scanner 2.7.1 reported 34 package and advisory matches in the Rust
   lockfile, down from 39 in the Rust-only commit. It reported no new
   package and advisory matches.
+
+## Browser tooling and sync reliability
+
+Refresh Playwright and its Chromium, Firefox, and WebKit binaries together.
+Refresh the axe Playwright integration and run the accessibility suite on all
+three engines. Keep every two-device Git and MEGA journey for EPUB and PDF,
+including an interrupted Git upload, a conflicting manifest write, tombstone
+propagation, and clean replacement-device recovery.
+
+Reproduce the WebKit failure against the refreshed browser before changing the
+app or harness. Use failure traces to distinguish browser interaction time
+from gateway and reader failures. Acceptance requires all four WebKit journeys
+with one worker, zero retries, and the existing 120-second deadline. Rerun the
+convergence matrix on Chromium and Firefox and the production PWA offline
+suite on Chromium.
+
+Playwright 1.66.0's WebKit applies the application shell's frame-ancestor
+policy to blob-backed EPUB chapters. A local comparison reproduced that
+failure with the same headers and showed that a sandboxed inline frame could
+load the chapter. Verify the inline frame through the existing EPUB security,
+embedded resources, navigation, and exact-resume journeys. Keep scripts and
+popups disabled and retain the application's frame-ancestor policy.
+
+Axe 4.14.1 also reports a mismatch between visible text and the accessible
+names of library format actions, the repository link, and an annotation
+control. Verify that voice-control labels match visible text while preserving
+format context, progress, and keyboard focus.
+
+The convergence test foregrounds the device receiving input and drives
+repeated native buttons with the keyboard. Earlier WebKit traces spent up to
+18 seconds waiting for a visible control to become stable before dispatching
+a click. Retain the pointer-driven transfer, selection and annotation checks,
+the gateway assertions, and the 120-second convergence deadline.
+After a chapter change, the EPUB scenario waits for the table of contents to
+close before opening reader settings. The engine can persist the relocated
+chapter before the navigation action finishes closing the panel. Configured
+devices open sync through the toolbar link and keep their selected providers.
+New devices still establish their connection and replacement devices still
+verify exact bytes, annotations, and progress from a clean profile.
+
+The management benchmarks reopen the library schema that the application
+initialized and continue to validate required stores and an empty database
+before seeding. The old tooling requested schema version 10 after the
+application had already opened version 11.
+
+### Browser refresh verification
+
+- On Node 26.15.0, an isolated `npm ci --no-audit --no-fund` passed. The
+  lockfile resolves Playwright Test and Playwright core to 1.66.0 and axe to
+  4.14.1. `npm audit --omit=dev --json` reported zero affected entries.
+- `nx build omnia-reader --configuration production --outputPath=dist/apps/omnia-reader-pw166 --skip-nx-cache`
+  passed. `nx run-many -t test -p omnia-reader reader-epub --skip-nx-cache --parallel=1`
+  passed 228 tests. Lint passed for the app, EPUB engine, and E2E project.
+- Playwright ran the production build with one worker and zero retries.
+  The corpus, convergence, and accessibility files passed 15 cases each in
+  Chromium and Firefox. Chromium also ran the offline inventory check.
+- With `PWA_E2E=1`, all seven Chromium offline cases passed against the
+  production service worker. WebKit passed the EPUB script-blocking and
+  production-header checks, plus the fixed-layout EPUB RTL and navigation case.
+- With both management smoke flags enabled, four Chromium cases passed,
+  including library focus, timing instrumentation, and all labelled management
+  branches. The Chromium-backed dataset test passed three cases, including
+  seeding the version 10 and version 11 fixture databases.
+- The final corpus and convergence run passed all nine cases on each of
+  Chromium, Firefox, and WebKit, including all four two-device journeys on
+  every engine. WebKit took six minutes. Each run used the Playwright 1.66.0
+  binaries and the original 120-second deadline for each two-device test:
+
+  ```sh
+  FIREFOX_E2E=1 REMOTE_SYNC_E2E=1 npx playwright test \
+    -c apps/omnia-reader-e2e/playwright.config.ts --project=webkit \
+    --workers=1 --retries=0 --trace=retain-on-failure \
+    sync-convergence.spec.ts sync-compatibility-corpus.spec.ts
+  ```
+
+- `npm run tauri -- build --debug --no-bundle --features native-e2e -- --locked`
+  rebuilt the Linux desktop test binary against the production frontend using
+  the pinned Rust toolchain. Running
+  `dbus-run-session -- node apps/omnia-reader-e2e/src/native/run-native-e2e.mjs`
+  on a private Xvfb display passed PDF startup, single-instance EPUB
+  forwarding, exact-edition deep links, and exact PDF resume after a hard
+  process restart. Windows and macOS packaging, Android runtime, and live
+  providers remain unverified for this refresh.

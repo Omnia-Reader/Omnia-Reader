@@ -63,7 +63,7 @@ async function openPublication(
   const measurement = await measurePageAction(page, openSpec(format), () =>
     fixtureCard(page, fixture)
       .getByRole('button', {
-        name: new RegExp(`^${format.toUpperCase()} \\(open\\)`),
+        name: new RegExp(`^(?:Read|Resume) ${format.toUpperCase()}\\b`),
       })
       .click(),
   );
@@ -94,7 +94,7 @@ async function ensureReaderFormat(
     await showFixture(page, fixture, true);
     await fixtureCard(page, fixture)
       .getByRole('button', {
-        name: new RegExp(`^${format.toUpperCase()} \\(open\\)`),
+        name: new RegExp(`^(?:Read|Resume) ${format.toUpperCase()}\\b`),
       })
       .click();
     await assertReaderResult(page, format);
@@ -133,7 +133,7 @@ function openSpec(format: 'epub' | 'pdf') {
   return {
     activation: {
       event: 'click' as const,
-      selector: `button[aria-label^="${format.toUpperCase()} (open)"]`,
+      selector: `button[data-format-badge="${format}"]:is([aria-label^="Read "], [aria-label^="Resume "])`,
     },
     acknowledgement: {
       selector: '[aria-live="polite"] .mat-mdc-progress-spinner',
@@ -192,7 +192,9 @@ async function assertReaderResult(page: Page, format: 'epub' | 'pdf') {
 function formatControl(page: Page, format: 'epub' | 'pdf') {
   return page
     .getByRole('group', { name: 'Reading format' })
-    .getByRole('button', { name: new RegExp(`^${format.toUpperCase()}\\b`) });
+    .getByRole('button', {
+      name: new RegExp(`^(?:(?:Read|Resume) )?${format.toUpperCase()}\\b`),
+    });
 }
 
 function fixtureCard(page: Page, fixture: SampleFixture) {

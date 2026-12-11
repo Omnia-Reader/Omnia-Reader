@@ -97,7 +97,9 @@ test('REC-add-post-commit-pre-journal keeps durable outbox work across reload', 
     mimeType: 'application/pdf',
     buffer: await createPdfFixture(),
   });
-  await expect(page.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
   await expectDurableOutboxChange(page, 'add-variant');
 });
 
@@ -185,7 +187,9 @@ test('REC-delete-non-last-post-commit-pre-journal keeps durable outbox work acro
   await expect(page.getByTestId('library-status')).toContainText(
     '“Omnia PDF Fixture” removed',
   );
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toHaveCount(0);
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toHaveCount(0);
   await expectDurableOutboxChange(page, 'delete-variant');
 });
 
@@ -194,7 +198,9 @@ test('REC-preference-change-post-commit-pre-journal keeps durable outbox work ac
 }) => {
   const card = await prepareTwoFormatBook(page);
   await interruptNextLogicalJournalHandoff(page);
-  await card.getByRole('button', { name: /^PDF\b/ }).click();
+  await card
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
+    .click();
   await expect(
     page.locator('.pdfViewer .page[data-page-number="1"] canvas'),
   ).toBeVisible();
@@ -382,7 +388,7 @@ test('rejects a stale add when another page fills the format slot without canoni
     buffer: acceptedPdf,
   });
   await expect(
-    competingPage.getByRole('button', { name: /^PDF\b/ }),
+    competingPage.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
   ).toBeVisible();
   const inventoryBeforeRejection =
     await canonicalRecoveryInventory(competingPage);
@@ -455,7 +461,9 @@ test('cancels separating a format without changing canonical inventory', async (
   });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
 
   const inventoryAfterCancellation = await canonicalRecoveryInventory(page);
   expect(inventoryAfterCancellation).toEqual(inventoryBeforeCancellation);
@@ -481,7 +489,9 @@ test('cancels removing a non-last format without changing canonical inventory', 
   });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
 
   const inventoryAfterCancellation = await canonicalRecoveryInventory(page);
   expect(inventoryAfterCancellation).toEqual(inventoryBeforeCancellation);
@@ -624,7 +634,9 @@ async function prepareTwoFormatBook(page: Page): Promise<Locator> {
     mimeType: 'application/pdf',
     buffer: await createPdfFixture(),
   });
-  await expect(card.getByRole('button', { name: /^PDF\b/ })).toBeVisible();
+  await expect(
+    card.getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
+  ).toBeVisible();
   return card;
 }
 

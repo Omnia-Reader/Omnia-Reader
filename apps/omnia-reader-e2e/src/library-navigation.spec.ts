@@ -50,7 +50,7 @@ test('keeps format actions usable at narrow widths and returns focus after Escap
   const card = page.getByTestId('library-book');
   for (const view of ['Grid view', 'List view']) {
     await page.getByRole('button', { name: view }).click();
-    const read = card.getByRole('button', { name: 'PDF (open)' });
+    const read = card.getByRole('button', { name: 'Read PDF' });
     const menu = card.getByRole('button', {
       name: 'Actions for PDF of Omnia PDF Fixture',
     });
