@@ -296,6 +296,7 @@ dependency, service-worker, or bundle composition changes.
 No exceptions. The additional native boundary is narrower than a generic HTTP
 plugin and exists to preserve, rather than relax, the credential contract on
 packaged origins.
+
 # Sprint #11 deterministic container CI
 
 Complete T053/T089 with an independent Ubuntu `Verify` job after the web gate.
@@ -313,3 +314,15 @@ Verify shell/YAML syntax and require a hosted run of the new job before marking
 T053/T089 complete. Local validation must use a clean source archive, a unique
 Compose project/tag, and only that project's cleanup, preserving existing Docker
 workloads. No live credentials are required or copied into the archive.
+
+## Sprint T018 backup rehearsal
+
+Add a dedicated Playwright journey using the existing publication fixtures,
+UI import/association, annotation helper, real download, and recovery inventory.
+Use two independent browser contexts; close the source before restore and prove
+the receiver is empty. Compare canonical durable records before opening the
+restored reader, since opening updates progress. Then assert PDF page two,
+visible note, and non-default PDF preferences. Run all three desktop engines
+with zero retries, lint, and retain exported archive hashes and exact results.
+This adds acceptance coverage; it does not change archive schemas or restore
+semantics. Existing same-profile and corrupt/conflict restore tests remain.

@@ -289,3 +289,8 @@ weakening existing synchronization semantics.
 - T093 requires T092 and a fully green `dev` Verify run. T094 requires T085 and
   T093. T074 still requires T094; T095 follows T074 and binds qualification to
   the exact supported distributable commit.
+
+## Sprint T018 backup rehearsal
+
+- [ ] T102 Add real exported-archive restore in an empty replacement context with exact editions, association, reading records and preference assertions.
+- [ ] T103 Run the rehearsal on Chromium, Firefox and WebKit without retries; retain archive/inventory evidence and commands, and review the test boundary.

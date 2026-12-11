@@ -707,3 +707,14 @@ minimal-view case). Desktop and 360px mobile screenshots were inspected. Command
 
 Provider browser tests use simulated accounts; live provider, full convergence,
 Firefox/WebKit, and native checks were not run for this presentation change.
+
+## Sprint T018 clean-profile backup rehearsal
+
+Exercise the production archive exporter and restorer with one logical book
+containing exact EPUB and PDF editions, PDF reading progress and an annotation,
+and non-default reader preferences. Download the real exported archive, close
+the source context, and restore into a newly created empty browser context.
+Assert independent byte hashes/sizes, logical association, exact reading records,
+and restored preference controls. Retain the archive and inventory as test
+artifacts. No direct storage writes or hand-built backup may substitute for this
+journey; storage reads are permitted for independent integrity assertions.
