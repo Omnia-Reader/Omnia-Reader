@@ -222,7 +222,8 @@ directories that own the change.
 - Isolate long convergence tests in a dedicated job/file so ordinary browser
   shards do not duplicate them. Pull requests run one complete matrix pass;
   release candidates run three consecutive passes per browser and preserve
-  traces on failure.
+  traces on failure. The convergence target explicitly sets `--retries=0`,
+  overriding the Nx preset retry default in CI; a retried pass is not acceptance.
 - The native broker streams bounded chunks/events across IPC, emits monotonic
   progress, supports cancellation, retains no completed response bodies, bounds
   concurrency and queues, and clears sensitive in-memory state on disconnect.
@@ -296,6 +297,7 @@ dependency, service-worker, or bundle composition changes.
 No exceptions. The additional native boundary is narrower than a generic HTTP
 plugin and exists to preserve, rather than relax, the credential contract on
 packaged origins.
+
 # Sprint #11 deterministic container CI
 
 Complete T053/T089 with an independent Ubuntu `Verify` job after the web gate.

@@ -289,3 +289,8 @@ weakening existing synchronization semantics.
 - T093 requires T092 and a fully green `dev` Verify run. T094 requires T085 and
   T093. T074 still requires T094; T095 follows T074 and binds qualification to
   the exact supported distributable commit.
+
+### Sprint 022 convergence gate correction
+
+- [x] T100 Explicitly disable Playwright retries in the convergence target and inspect resolved CI configuration for all three browsers.
+- [ ] T101 Resolve the retained Firefox convergence failure and obtain three consecutive zero-retry passes per browser on the corrected candidate.
