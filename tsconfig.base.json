@@ -26,7 +26,10 @@
       "@omnia-reader/sync/core": ["libs/sync/core/src/index.ts"],
       "@omnia-reader/sync/git": ["libs/sync/git/src/index.ts"],
       "@omnia-reader/sync/mega": ["libs/sync/mega/src/index.ts"],
-      "@omnia-reader/sync/native": ["libs/sync/native/src/index.ts"]
+      "@omnia-reader/sync/native": ["libs/sync/native/src/index.ts"],
+      "@omnia-reader/library/data-access/backup": [
+        "libs/library/data-access/src/backup/index.ts"
+      ]
     },
     "strict": false,
     "noUncheckedSideEffectImports": false,

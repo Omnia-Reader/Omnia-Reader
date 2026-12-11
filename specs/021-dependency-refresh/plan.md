@@ -294,3 +294,21 @@ job rerun was requested after the workflow completed. Linux's first failure
 is retained at `/tmp/omnia-align-linux-hosted.log`. Neither initial failure
 is counted as a passing gate. Shared branches remain unchanged until the
 corrected candidate's required verification passes.
+
+## Sprint T019 measured initial-bundle reduction
+
+Baseline production attribution on the dependency/container application source
+reports a 650.65 kB initial bundle (593,766 bytes JavaScript plus global CSS).
+The settings-only backup module contributes 26,105 bytes to the initial main
+chunk because it shares the eagerly imported data-access barrel.
+
+Keep the backup implementation and ownership in library/data-access, but expose
+it through a dedicated public `@omnia-reader/library/data-access/backup`
+entrypoint and remove its runtime re-export from the eager repository entrypoint.
+Update both Settings consumers (component and test); do not change backup
+schemas, validation, injection lifetime, or archive behavior. Measure the same
+production configuration again and retain compiler attribution, not just output
+file size. Keep the existing warning/error budgets unchanged. Validate app and
+data-access tests/lint, EPUB/PDF startup, the real clean-profile backup rehearsal,
+and PWA offline behavior. The backup rehearsal from #18 is the base of this
+change. Native/provider/runtime gates remain separate.

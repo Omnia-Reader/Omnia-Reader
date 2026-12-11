@@ -12,15 +12,17 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import {
-  LIBRARY_BACKUP_MEDIA_TYPE,
   LIBRARY_QUARANTINE_REPOSITORY,
+  LibraryQuarantineService,
+  QuarantinedLibraryRecord,
+} from '@omnia-reader/library/data-access';
+import {
+  LIBRARY_BACKUP_MEDIA_TYPE,
   LibraryBackupService,
   LibraryBackupExportProgress,
   LibraryBackupRestoreConflict,
   LibraryBackupRestoreConflictError,
-  LibraryQuarantineService,
-  QuarantinedLibraryRecord,
-} from '@omnia-reader/library/data-access';
+} from '@omnia-reader/library/data-access/backup';
 import { PLATFORM_PORT } from '@omnia-reader/platform';
 import { PlatformStorageStatus } from '@omnia-reader/reader/domain';
 import { SyncConnectionStatusService } from '../../sync-connection-status.service';

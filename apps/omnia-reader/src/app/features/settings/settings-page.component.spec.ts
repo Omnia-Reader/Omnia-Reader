@@ -1,11 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { LIBRARY_QUARANTINE_REPOSITORY } from '@omnia-reader/library/data-access';
 import {
-  LIBRARY_QUARANTINE_REPOSITORY,
   LibraryBackupService,
   LibraryBackupRestoreConflictError,
-} from '@omnia-reader/library/data-access';
+} from '@omnia-reader/library/data-access/backup';
 import { PLATFORM_PORT } from '@omnia-reader/platform';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
