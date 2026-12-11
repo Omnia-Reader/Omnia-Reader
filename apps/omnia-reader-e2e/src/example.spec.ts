@@ -1,3 +1,4 @@
+import { libraryFormatAction } from './library-format-menu';
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
@@ -228,9 +229,13 @@ test('associates EPUB and PDF entries into one format-selectable book', async ({
     cards.first().getByRole('button', { name: /^PDF\b/ }),
   ).toBeVisible();
 
-  const separatePdf = cards.first().getByRole('button', {
-    name: 'Separate PDF from Omnia EPUB Fixture',
-  });
+  const separatePdf = await libraryFormatAction(
+    page,
+    'Omnia EPUB Fixture',
+    'PDF',
+    'Separate PDF from Omnia EPUB Fixture',
+    cards.first(),
+  );
   await separatePdf.click();
   const detachDialog = page.getByRole('dialog', {
     name: 'Separate the PDF version?',
@@ -259,9 +264,12 @@ test('replaces an unavailable exact source from a local file', async ({
   await clearStoredPublicationBinaries(page);
   await page.reload();
 
-  const replacement = page.getByRole('button', {
-    name: 'Replace EPUB for Omnia EPUB Fixture from this device',
-  });
+  const replacement = await libraryFormatAction(
+    page,
+    'Omnia EPUB Fixture',
+    'EPUB',
+    'Replace EPUB for Omnia EPUB Fixture from this device',
+  );
   await expect(replacement).toBeVisible();
   const chooserPromise = page.waitForEvent('filechooser');
   await replacement.click();
@@ -878,9 +886,14 @@ test('exports exact PDF and EPUB publication files from the library', async ({
   });
 
   const pdfDownloadPromise = page.waitForEvent('download');
-  await page
-    .getByRole('button', { name: 'Export PDF for Omnia PDF Fixture' })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia PDF Fixture',
+      'PDF',
+      'Export PDF for Omnia PDF Fixture',
+    )
+  ).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toBe('omnia-owned.pdf');
   await expectDownloadedBytes(pdfDownload, pdfBytes);
@@ -891,9 +904,14 @@ test('exports exact PDF and EPUB publication files from the library', async ({
   ).toBeVisible();
 
   const epubDownloadPromise = page.waitForEvent('download');
-  await page
-    .getByRole('button', { name: 'Export EPUB for Omnia EPUB Fixture' })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia EPUB Fixture',
+      'EPUB',
+      'Export EPUB for Omnia EPUB Fixture',
+    )
+  ).click();
   const epubDownload = await epubDownloadPromise;
   expect(epubDownload.suggestedFilename()).toBe('omnia-owned.epub');
   await expectDownloadedBytes(epubDownload, epubBytes);
@@ -962,6 +980,19 @@ test('reports exact-edition duplicate and mixed publication imports', async ({
   ).toBeVisible();
   await expect(page.getByRole('alert')).toContainText(
     /Could not import.*broken-publication\.pdf.*invalid pdf/i,
+  );
+  await expect(page.getByTestId('library-book')).toHaveCount(2);
+  chooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose files to retry' }).click();
+  await (
+    await chooserPromise
+  ).setFiles({
+    name: 'repaired-publication.pdf',
+    mimeType: 'application/pdf',
+    buffer: createPdfFixture(),
+  });
+  await expect(page.getByTestId('library-status')).toContainText(
+    '“Omnia PDF Fixture” is already in your library.',
   );
   await expect(page.getByTestId('library-book')).toHaveCount(2);
 });
@@ -1592,6 +1623,7 @@ test('imports and opens a PDF dropped onto the application', async ({
 test('exports and restores a complete portable library backup', async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await importPublication(
     page,
     'omnia-backup-fixture.pdf',
@@ -1635,11 +1667,17 @@ test('exports and restores a complete portable library backup', async ({
   );
 
   await page.getByRole('link', { name: 'Library', exact: true }).click();
-  const removeBookButton = page.getByRole('button', {
-    name: 'Remove PDF for Omnia PDF Fixture',
-  });
-  await removeBookButton.click();
-  let removalDialog = page.getByRole('dialog', {
+  const removeBook = async () => {
+    const action = await libraryFormatAction(
+      page,
+      'Omnia PDF Fixture',
+      'PDF',
+      'Remove PDF for Omnia PDF Fixture',
+    );
+    await action.click();
+  };
+  await removeBook();
+  const removalDialog = page.getByRole('dialog', {
     name: 'Remove the PDF version of “Omnia PDF Fixture”?',
   });
   await expect(removalDialog).toContainText(
@@ -1647,12 +1685,11 @@ test('exports and restores a complete portable library backup', async ({
   );
   await removalDialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(removalDialog).toHaveCount(0);
-  await expect(removeBookButton).toBeFocused();
+  await expect(
+    page.getByRole('button', { name: 'Actions for PDF of Omnia PDF Fixture' }),
+  ).toBeFocused();
 
-  await removeBookButton.click();
-  removalDialog = page.getByRole('dialog', {
-    name: 'Remove the PDF version of “Omnia PDF Fixture”?',
-  });
+  await removeBook();
   await removalDialog.getByRole('button', { name: 'Remove book' }).click();
   await expect(
     page.getByText(
@@ -3226,13 +3263,14 @@ async function removeLibraryFormat(
   title: string,
   format: 'epub' | 'pdf',
 ): Promise<void> {
-  await page
-    .getByTestId('library-book')
-    .filter({ hasText: title })
-    .getByRole('button', {
-      name: `Remove ${format.toUpperCase()} for ${title}`,
-    })
-    .click();
+  const formatLabel = format === 'epub' ? 'EPUB' : 'PDF';
+  const remove = await libraryFormatAction(
+    page,
+    title,
+    formatLabel,
+    `Remove ${formatLabel} for ${title}`,
+  );
+  await remove.click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Remove book' })

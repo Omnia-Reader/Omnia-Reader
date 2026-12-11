@@ -2,7 +2,9 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnDestroy,
+  ViewChild,
   inject,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
@@ -24,6 +26,14 @@ export class NavigationComponent implements OnDestroy {
   private readonly syncConnection = inject(SyncConnectionStatusService);
   private removeMenuBackHandler: (() => void) | null = null;
   private removeSyncStatusListener: (() => void) | null = null;
+  private readonly desktop = globalThis.matchMedia?.('(min-width: 48rem)');
+  private readonly onBreakpointChange = () => {
+    this.closeMenu();
+    this.changeDetector.markForCheck();
+  };
+  @ViewChild('navigationToggle')
+  private navigationToggle?: ElementRef<HTMLButtonElement>;
+  @ViewChild('drawerClose') private drawerClose?: ElementRef<HTMLButtonElement>;
 
   menuOpen = false;
   desktopMenuCollapsed = false;
@@ -32,6 +42,7 @@ export class NavigationComponent implements OnDestroy {
   };
 
   constructor() {
+    this.desktop?.addEventListener?.('change', this.onBreakpointChange);
     this.removeSyncStatusListener =
       this.autoSync?.subscribe((status) => {
         this.automaticSyncStatus = status;
@@ -41,9 +52,11 @@ export class NavigationComponent implements OnDestroy {
   }
 
   get mainSidenavExpanded(): boolean {
-    return globalThis.matchMedia?.('(min-width: 768px)').matches
-      ? !this.desktopMenuCollapsed
-      : this.menuOpen;
+    return this.desktop?.matches ? !this.desktopMenuCollapsed : this.menuOpen;
+  }
+
+  get mobileMenuOpen(): boolean {
+    return !this.desktop?.matches && this.menuOpen;
   }
 
   get syncSettingsRoute(): string {
@@ -228,7 +241,7 @@ export class NavigationComponent implements OnDestroy {
   }
 
   toggleMainSidenav(): void {
-    if (globalThis.matchMedia?.('(min-width: 768px)').matches) {
+    if (this.desktop?.matches) {
       this.desktopMenuCollapsed = !this.desktopMenuCollapsed;
       this.changeDetector.markForCheck();
       requestAnimationFrame(() =>
@@ -246,6 +259,10 @@ export class NavigationComponent implements OnDestroy {
     }
 
     this.menuOpen = true;
+    this.changeDetector.markForCheck();
+    requestAnimationFrame(() => {
+      if (this.mobileMenuOpen) this.drawerClose?.nativeElement.focus();
+    });
     this.removeMenuBackHandler = this.backNavigation.registerTransientHandler(
       () => {
         if (!this.menuOpen) {
@@ -257,6 +274,21 @@ export class NavigationComponent implements OnDestroy {
     );
   }
 
+  cycleDrawerFocus(event: KeyboardEvent): void {
+    if (!this.mobileMenuOpen || event.key !== 'Tab') return;
+    const drawer = event.currentTarget as HTMLElement;
+    const controls = Array.from(
+      drawer.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]'),
+    );
+    if (controls.length === 0) return;
+    const index = controls.indexOf(
+      drawer.ownerDocument.activeElement as HTMLElement,
+    );
+    const step = event.shiftKey ? -1 : 1;
+    event.preventDefault();
+    controls[(index + step + controls.length) % controls.length].focus();
+  }
+
   closeMenu(): void {
     if (!this.menuOpen && !this.removeMenuBackHandler) {
       return;
@@ -265,9 +297,13 @@ export class NavigationComponent implements OnDestroy {
     this.removeMenuBackHandler?.();
     this.removeMenuBackHandler = null;
     this.changeDetector.markForCheck();
+    requestAnimationFrame(() => {
+      if (!this.menuOpen) this.navigationToggle?.nativeElement.focus();
+    });
   }
 
   ngOnDestroy(): void {
+    this.desktop?.removeEventListener?.('change', this.onBreakpointChange);
     this.closeMenu();
     this.removeSyncStatusListener?.();
     this.removeSyncStatusListener = null;

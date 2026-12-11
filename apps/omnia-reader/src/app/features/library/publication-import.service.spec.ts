@@ -4,6 +4,7 @@ import {
   BookRecord,
   BookSource,
   LibraryRepository,
+  logicalBookFromVariant,
   SyncOperationJournal,
 } from '@omnia-reader/reader/domain';
 import { SYNC_OPERATION_JOURNAL } from '@omnia-reader/sync/git';
@@ -108,6 +109,57 @@ describe('PublicationImportService', () => {
       }),
     );
     expect(listener).toHaveBeenCalledWith([book]);
+  });
+
+  it('classifies overlapping imports against the committed result of the earlier batch', async () => {
+    const service = TestBed.inject(PublicationImportService);
+    let resolve!: (value: BookRecord) => void;
+    const validation = new Promise<BookRecord>((settle) => {
+      resolve = settle;
+    });
+    let committed = false;
+    repository.listLogicalBooks.mockImplementation(async () =>
+      committed ? [logicalBookFromVariant(book)] : [],
+    );
+    enrichment.validateAndEnrich.mockImplementationOnce(async () => {
+      const validated = await validation;
+      committed = true;
+      return validated;
+    });
+
+    const first = service.importPublications([source]);
+    const second = service.importPublications([source]);
+    await Promise.resolve();
+    resolve(book);
+
+    await expect(first).resolves.toMatchObject({
+      added: [book],
+      duplicates: [],
+    });
+    await expect(second).resolves.toMatchObject({
+      added: [],
+      duplicates: [book],
+    });
+  });
+
+  it('counts completed files across mixed outcomes without treating a failure as an addition', async () => {
+    const service = TestBed.inject(PublicationImportService);
+    const broken = { ...source, name: 'broken.pdf' };
+    repository.importBook.mockRejectedValueOnce(new Error('Read failed'));
+    const progress = vi.fn();
+
+    await expect(
+      service.importPublications([broken, source], progress),
+    ).resolves.toMatchObject({
+      added: [book],
+      failures: [{ sourceName: broken.name, message: 'Read failed' }],
+    });
+    expect(progress.mock.calls.map(([state]) => state)).toEqual([
+      { completed: 0, total: 2, currentFile: broken.name },
+      { completed: 1, total: 2, currentFile: source.name },
+      { completed: 2, total: 2, currentFile: null },
+    ]);
+    expect(service.progress()).toBeNull();
   });
 
   it('keeps a successful local import when the sync journal is unavailable', async () => {

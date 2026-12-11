@@ -1,3 +1,4 @@
+import { libraryFormatAction } from './library-format-menu';
 import { createHash } from 'node:crypto';
 import {
   expect,
@@ -102,7 +103,7 @@ test('proves real GitHub synchronization and recovery through the public applica
       await assertRemoteSafety(configuration);
       await assertLocalReadingAndMutationRemainUsable(first);
       await expect(
-        first.getByText(/local changes? (?:is|are) waiting to sync/),
+        first.getByText(/\d+ changes? waiting to sync\./),
       ).toBeVisible();
       await synchronize(first, 'interrupted-upload-retry');
       await assertRemotePublications(configuration, expectedPublications);
@@ -647,9 +648,14 @@ async function deletePdfAndCurrentEpubBookmark(page: Page): Promise<void> {
     .click();
   await page.getByRole('button', { name: 'Toggle bookmarks' }).click();
   await page.goto('/');
-  await page
-    .getByRole('button', { name: 'Remove PDF for Omnia PDF Fixture' })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia PDF Fixture',
+      'PDF',
+      'Remove PDF for Omnia PDF Fixture',
+    )
+  ).click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Remove book' })

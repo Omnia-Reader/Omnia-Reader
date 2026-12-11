@@ -29,25 +29,74 @@
     </button>
   </header>
 
+  @if (importProgress; as progress) {
+    <p class="mb-4 text-sm text-stone-700" role="status">
+      {{ progress.completed }} of {{ progress.total }} files processed.
+      @if (progress.currentFile) {
+        Importing {{ progress.currentFile }}…
+      }
+    </p>
+  }
+
   @if (errorMessage) {
     <p
-      class="mx-auto my-18 max-w-xl text-center text-red-700"
+      class="my-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
       role="alert"
       data-testid="library-error"
     >
       {{ errorMessage }}
     </p>
   }
+  @if (importFailures.length > 0) {
+    <div class="my-4 flex flex-wrap items-center gap-3">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="importing"
+        (click)="importBooks()"
+      >
+        Choose files to retry
+      </button>
+      @if (importFailures.length > 3) {
+        <details>
+          <summary class="cursor-pointer">
+            All {{ importFailures.length }} failed files
+          </summary>
+          <ul>
+            @for (failure of importFailures; track $index) {
+              <li>{{ failure.sourceName }}: {{ failure.message }}</li>
+            }
+          </ul>
+        </details>
+      }
+    </div>
+  }
 
   @if (statusMessage) {
     <p
-      class="mx-auto my-6 max-w-xl text-center text-emerald-800"
+      class="my-4 text-sm text-emerald-800"
       role="status"
       aria-live="polite"
       data-testid="library-status"
     >
       {{ statusMessage }}
     </p>
+  }
+
+  @if (loadErrorMessage) {
+    <section class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+      <p class="mt-0 text-red-900" role="alert">
+        {{
+          hasLoaded
+            ? 'Could not refresh the library.'
+            : 'Could not load the library.'
+        }}
+        {{ loadErrorMessage }}
+      </p>
+      <button mat-stroked-button type="button" (click)="retryLibraryLoad()">
+        Retry
+      </button>
+    </section>
   }
 
   @if (openReconciliations.length > 0) {
@@ -97,7 +146,7 @@
     <p class="mx-auto my-18 max-w-xl text-center" aria-live="polite">
       Loading your library…
     </p>
-  } @else if (logicalBooks.length === 0) {
+  } @else if (logicalBooks.length === 0 && !loadErrorMessage) {
     <section
       class="mx-auto my-18 max-w-xl rounded-3xl border border-dashed border-stone-400 bg-white p-12 text-center"
     >
@@ -106,11 +155,16 @@
       <p class="text-stone-600">
         Import an EPUB or PDF to start reading offline.
       </p>
-      <button mat-stroked-button type="button" (click)="importBooks()">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="importing"
+        (click)="importBooks()"
+      >
         Choose publications
       </button>
     </section>
-  } @else {
+  } @else if (logicalBooks.length > 0) {
     <section
       class="mb-7 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5"
       aria-label="Library controls"
@@ -138,7 +192,7 @@
               class="min-h-12 w-full rounded-xl border border-stone-300 bg-white py-2 pr-12 pl-11 text-base text-stone-950 outline-none placeholder:text-stone-500 focus:border-violet-600 focus:ring-3 focus:ring-violet-200"
               type="search"
               autocomplete="off"
-              placeholder="Title, author, publisher, or format"
+              placeholder="Title, author, or format"
               [value]="searchQuery"
               (input)="updateSearchQuery($event)"
             />
@@ -268,7 +322,7 @@
         [attr.aria-describedby]="'library-result-summary'"
         [class]="
           viewMode === 'grid'
-            ? 'grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-6'
+            ? 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-6'
             : 'flex flex-col gap-4'
         "
         aria-label="Books"
@@ -333,9 +387,9 @@
                 }
               </button>
 
-              <div [class]="viewMode === 'grid' ? 'p-2' : 'min-w-0 flex-1 p-2'">
+              <div [class]="viewMode === 'grid' ? 'p-3' : 'min-w-0 flex-1 p-3'">
                 <h2
-                  class="mt-0 mb-0 min-w-0 h-6 line-clamp-2 text-xs leading-none font-semibold"
+                  class="mt-0 mb-0 min-w-0 text-base leading-snug font-semibold break-words"
                 >
                   {{ book.title }}
                 </h2>
@@ -351,38 +405,23 @@
                     @if (variant) {
                       <div [class]="formatRowClass">
                         <button
-                          [class]="formatActionButtonClass"
+                          type="button"
+                          [class]="formatBadgeButtonClass"
+                          [id]="'format-eye-' + book.id + '-' + format"
+                          [attr.data-format-badge]="format"
                           [attr.data-preferred]="
                             isPreferredFormat(book, format) ? 'true' : null
                           "
-                          [class.ring-1]="isPreferredFormat(book, format)"
-                          [class.ring-inset]="isPreferredFormat(book, format)"
-                          [class.ring-violet-700]="
-                            isPreferredFormat(book, format)
-                          "
-                          type="button"
-                          [id]="'format-eye-' + book.id + '-' + format"
                           [attr.aria-disabled]="
                             formatBadgeDisabled(book, format) ? 'true' : null
                           "
-                          [attr.aria-label]="formatBadgeLabel(book, format)"
-                          (click)="
-                            $event.stopPropagation();
-                            activateFormatBadge(book, format)
-                          "
-                        >
-                          <mat-icon>visibility</mat-icon>
-                        </button>
-                        <div
-                          [class]="formatBadgeButtonClass"
-                          [id]="formatBadgeId(book, format)"
-                          [attr.data-format-badge]="format"
                           [attr.aria-label]="
                             formatBadgeLabel(book, format) +
-                            (progressPercent === null || progressPercent === 0
-                              ? ''
-                              : ' · ' + progressPercent + '% read')
+                            (progressPercent
+                              ? ' · ' + progressPercent + '% read'
+                              : '')
                           "
+                          (click)="activateFormatBadge(book, format)"
                         >
                           <mat-icon
                             [class]="formatBadgeGlyphClass"
@@ -390,142 +429,138 @@
                           >
                             {{ formatBadgeGlyph(format) }}
                           </mat-icon>
-                          <span [class]="formatBadgeLabelClass">
-                            {{ format.toUpperCase() }}
+                          <span class="min-w-0">
+                            @if (formatBadgeDisabled(book, format)) {
+                              {{ formatBadgeLabel(book, format) }}
+                            } @else {
+                              {{ progressPercent ? 'Resume' : 'Read' }}
+                              {{ format.toUpperCase() }}
+                            }
                           </span>
-                          @if (
-                            progressPercent !== null && progressPercent > 0
-                          ) {
-                            <span [class]="formatBadgeProgressClusterClass">
-                              <span
-                                [class]="formatBadgeProgressTrackClass"
-                                aria-hidden="true"
-                              >
-                                <span
-                                  [class]="formatBadgeProgressFillClass"
-                                  [style.min-width.px]="1"
-                                  [style.width.%]="progressPercent"
-                                  role="presentation"
-                                  aria-hidden="true"
-                                ></span>
-                                <span
-                                  [class]="formatBadgeProgressPercentClass"
-                                  [class.text-white]="progressPercent >= 55"
-                                  [class.text-emerald-950]="
-                                    progressPercent < 55
-                                  "
-                                >
-                                  {{ progressPercent }}%
-                                </span>
-                              </span>
+                          @if (progressPercent) {
+                            <span
+                              class="ml-auto shrink-0 tabular-nums"
+                              aria-hidden="true"
+                            >
+                              {{ progressPercent }}%
                             </span>
                           }
-                        </div>
-                        <span [class]="formatActionContainerClass">
-                          @if (formatBadgeDisabled(book, format)) {
-                            <button
-                              matIconButton
-                              [class]="formatActionButtonClass"
-                              type="button"
-                              [disabled]="isFormatActionDisabled()"
-                              [attr.aria-label]="
-                                formatActionAriaLabel(
-                                  format,
-                                  'replace',
-                                  book.title
-                                )
-                              "
-                              (click)="
-                                $event.stopPropagation();
-                                replaceVariantLocally(variant)
-                              "
-                            >
-                              <mat-icon>upload_file</mat-icon>
-                            </button>
-                            @if (canRecoverFromSynchronization(variant)) {
+                        </button>
+                        <button
+                          #formatActions="matMenuTrigger"
+                          matIconButton
+                          class="!size-11 !shrink-0"
+                          type="button"
+                          [matMenuTriggerFor]="formatMenu"
+                          [attr.aria-label]="
+                            'Actions for ' +
+                            format.toUpperCase() +
+                            ' of ' +
+                            book.title
+                          "
+                          [disabled]="isFormatActionDisabled()"
+                        >
+                          <mat-icon>more_vert</mat-icon>
+                        </button>
+                        <mat-menu
+                          #formatMenu="matMenu"
+                          [aria-label]="
+                            'Actions for ' +
+                            format.toUpperCase() +
+                            ' of ' +
+                            book.title
+                          "
+                        >
+                          <ng-template matMenuContent>
+                            @if (formatBadgeDisabled(book, format)) {
                               <button
-                                matIconButton
-                                [class]="formatActionButtonClass"
+                                mat-menu-item
                                 type="button"
-                                [disabled]="isFormatActionDisabled()"
                                 [attr.aria-label]="
                                   formatActionAriaLabel(
                                     format,
-                                    'download',
+                                    'replace',
+                                    book.title
+                                  )
+                                "
+                                (click)="replaceVariantLocally(variant)"
+                              >
+                                Replace from this device
+                              </button>
+                              @if (canRecoverFromSynchronization(variant)) {
+                                <button
+                                  mat-menu-item
+                                  type="button"
+                                  [attr.aria-label]="
+                                    formatActionAriaLabel(
+                                      format,
+                                      'download',
+                                      book.title
+                                    )
+                                  "
+                                  (click)="
+                                    recoverVariantFromSynchronization(variant)
+                                  "
+                                >
+                                  Download synchronized copy
+                                </button>
+                              }
+                            } @else {
+                              <button
+                                mat-menu-item
+                                type="button"
+                                [attr.aria-label]="
+                                  formatActionAriaLabel(
+                                    format,
+                                    'export',
+                                    book.title
+                                  )
+                                "
+                                (click)="exportBook(variant)"
+                              >
+                                Export file
+                              </button>
+                            }
+                            @if (hasMultipleVariants(book)) {
+                              <button
+                                mat-menu-item
+                                type="button"
+                                [attr.aria-label]="
+                                  formatActionAriaLabel(
+                                    format,
+                                    'detach',
                                     book.title
                                   )
                                 "
                                 (click)="
-                                  $event.stopPropagation();
-                                  recoverVariantFromSynchronization(variant)
+                                  requestVariantDetach(
+                                    book,
+                                    variant,
+                                    formatActions
+                                  )
                                 "
                               >
-                                <mat-icon>cloud_download</mat-icon>
+                                Separate format
                               </button>
                             }
-                          }
-                          <button
-                            matIconButton
-                            [class]="formatActionButtonClass"
-                            type="button"
-                            [disabled]="
-                              isFormatActionDisabled() ||
-                              formatBadgeDisabled(book, format)
-                            "
-                            [attr.aria-label]="
-                              formatActionAriaLabel(
-                                format,
-                                'export',
-                                book.title
-                              )
-                            "
-                            (click)="
-                              $event.stopPropagation(); exportBook(variant)
-                            "
-                          >
-                            <mat-icon>download</mat-icon>
-                          </button>
-                          @if (hasMultipleVariants(book)) {
                             <button
-                              matIconButton
-                              [class]="formatActionButtonClass"
+                              mat-menu-item
                               type="button"
-                              [disabled]="isFormatActionDisabled()"
                               [attr.aria-label]="
                                 formatActionAriaLabel(
                                   format,
-                                  'detach',
+                                  'remove',
                                   book.title
                                 )
                               "
                               (click)="
-                                $event.stopPropagation();
-                                requestVariantDetach(book, variant)
+                                requestBookRemoval(variant, formatActions)
                               "
                             >
-                              <mat-icon>call_split</mat-icon>
+                              Remove publication
                             </button>
-                          }
-                          <button
-                            matIconButton
-                            [class]="formatActionButtonClass"
-                            type="button"
-                            [disabled]="isFormatActionDisabled()"
-                            [attr.aria-label]="
-                              formatActionAriaLabel(
-                                format,
-                                'remove',
-                                book.title
-                              )
-                            "
-                            (click)="
-                              $event.stopPropagation();
-                              requestBookRemoval(variant)
-                            "
-                          >
-                            <mat-icon>delete</mat-icon>
-                          </button>
-                        </span>
+                          </ng-template>
+                        </mat-menu>
                         @if (
                           recoveringVariantId === variant.id &&
                           recoveryProgress(variant) !== null
@@ -541,41 +576,23 @@
                         }
                       </div>
                     } @else {
-                      <div [class]="formatRowClass">
-                        <button
-                          matIconButton
-                          [class]="formatActionButtonClass"
-                          type="button"
-                          [disabled]="isAddingLogicalBook()"
-                          [attr.aria-label]="
-                            formatActionAriaLabel(format, 'add', book.title)
-                          "
-                          (click)="
-                            $event.stopPropagation(); addFormat(book, format)
-                          "
+                      <button
+                        [class]="formatBadgeMissingClass"
+                        type="button"
+                        [disabled]="isAddingLogicalBook()"
+                        [attr.data-format-badge]="format"
+                        [attr.aria-label]="
+                          formatActionAriaLabel(format, 'add', book.title)
+                        "
+                        (click)="addFormat(book, format)"
+                      >
+                        <mat-icon
+                          [class]="formatBadgeGlyphClass"
+                          aria-hidden="true"
+                          >add</mat-icon
                         >
-                          <mat-icon>upload</mat-icon>
-                        </button>
-                        <div
-                          [class]="formatBadgeMissingClass"
-                          [class.opacity-60]="isAddingLogicalBook()"
-                          [id]="formatBadgeId(book, format)"
-                          [attr.data-format-badge]="format"
-                          [attr.aria-label]="
-                            formatActionAriaLabel(format, 'add', book.title)
-                          "
-                        >
-                          <mat-icon
-                            [class]="formatBadgeGlyphClass"
-                            aria-hidden="true"
-                          >
-                            {{ formatBadgeGlyph(format) }}
-                          </mat-icon>
-                          <span [class]="formatBadgeLabelClass">
-                            {{ format.toUpperCase() }}
-                          </span>
-                        </div>
-                      </div>
+                        Add {{ format.toUpperCase() }}
+                      </button>
                     }
                   }
                 </div>

@@ -10,6 +10,7 @@ import { DOCUMENT } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { LIBRARY_REPOSITORY } from '@omnia-reader/library/data-access';
 import { PLATFORM_PORT } from '@omnia-reader/platform';
@@ -42,6 +43,7 @@ import { PublicationAssociationService } from './publication-association.service
 import { PublicationExportService } from './publication-export.service';
 import {
   describePublicationImportFailures,
+  PublicationImportFailure,
   PublicationImportResult,
   PublicationImportService,
 } from './publication-import.service';
@@ -63,31 +65,16 @@ type FormatAction =
   selector: 'omnia-library-page',
   templateUrl: './library-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatDialogModule, MatIconModule],
+  imports: [MatButtonModule, MatDialogModule, MatIconModule, MatMenuModule],
 })
 export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly formatBadgeButtonClass =
-    'inline-flex min-w-0 min-h-7 flex-1 items-center justify-start gap-0.5 overflow-hidden rounded-md border border-stone-200/60 bg-white px-0.5 py-1 text-[6px] leading-none text-stone-700';
+    'flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-stone-300 bg-white px-2 py-1 text-left text-sm font-medium text-stone-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-violet-700 data-[preferred=true]:border-violet-700 data-[preferred=true]:bg-violet-50 aria-disabled:text-stone-600';
   readonly formatBadgeMissingClass =
-    'grid min-w-0 min-h-7 flex-1 grid-cols-[auto_1fr] items-center justify-items-start gap-0.5 rounded-md border border-dashed border-stone-300 bg-stone-50/70 px-0.5 py-1 text-left text-[6px] leading-none text-stone-500';
-  readonly formatRowClass =
-    'flex min-h-8 w-full min-w-0 items-center gap-0.5 overflow-hidden';
+    'flex min-h-11 w-full items-center gap-2 rounded-lg border border-dashed border-stone-300 px-2 text-sm text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-violet-700 disabled:opacity-60';
+  readonly formatRowClass = 'flex w-full min-w-0 items-center gap-1';
   readonly formatBadgeGlyphClass =
-    '!h-3 !w-3 shrink-0 !text-[12px] text-stone-500';
-  readonly formatBadgeProgressTrackClass =
-    'relative flex h-4 min-w-12 flex-1 items-center justify-center overflow-hidden rounded-full bg-emerald-200/90';
-  readonly formatBadgeProgressFillClass =
-    'absolute inset-y-0 left-0 block min-w-px rounded-full bg-green-600 transition-[width] duration-150 ease-out';
-  readonly formatBadgeProgressPercentClass =
-    'relative z-10 px-1 text-[10px] leading-none font-semibold tabular-nums';
-  readonly formatBadgeProgressClusterClass =
-    'ml-auto flex min-w-12 flex-1 items-center';
-  readonly formatBadgeLabelClass =
-    'shrink-0 truncate text-[10px] font-semibold leading-none';
-  readonly formatActionContainerClass =
-    'inline-flex shrink-0 items-center gap-1';
-  readonly formatActionButtonClass =
-    '!inline-flex !h-8 !w-8 !min-w-8 !items-center !justify-center cursor-pointer rounded-md !p-0 !text-[14px] text-stone-500 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:bg-violet-100 focus-visible:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-700 data-[preferred=true]:!bg-violet-200 data-[preferred=true]:!text-violet-800 data-[preferred=true]:hover:!bg-violet-200 [&_.mat-icon]:!m-0 [&_.mat-icon]:!h-4 [&_.mat-icon]:!w-4 [&_.mat-icon]:!text-[16px] [&_.mat-icon]:!leading-none [&_.mat-mdc-button-touch-target]:!h-8 [&_.mat-mdc-button-touch-target]:!w-8';
+    '!size-[18px] shrink-0 !text-[18px] text-stone-500';
 
   private readonly repository = inject(LIBRARY_REPOSITORY);
   private readonly changeDetector = inject(ChangeDetectorRef);
@@ -107,6 +94,9 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   private readonly availabilityVerificationQueue: string[] = [];
   private availabilityVerificationTimer: number | null = null;
   private destroyed = false;
+  private reloadGeneration = 0;
+  hasLoaded = false;
+  private readonly pendingAvailabilityRefresh = new Set<string>();
   books: readonly BookRecord[] = [];
   logicalBooks: readonly LogicalBookRecord[] = [];
   displayedBooks: readonly LogicalLibraryCard[] = [];
@@ -123,6 +113,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   resultSummary = '0 books';
   loading = true;
   importing = false;
+  importFailures: readonly PublicationImportFailure[] = [];
+  get importProgress() {
+    return this.publicationImports.progress();
+  }
   exportingBookId: string | null = null;
   removingBookId: string | null = null;
   addingLogicalBookId: string | null = null;
@@ -133,6 +127,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly synchronizedRecoveryVariantIds = new Set<string>();
   readonly recoveryProgressPercentByVariant = new Map<string, number>();
   errorMessage: string | null = null;
+  loadErrorMessage: string | null = null;
   statusMessage: string | null = null;
   readonly formatOrder: readonly PublicationFormat[] = ['epub', 'pdf'];
 
@@ -155,7 +150,9 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   }
 
   async importBooks(): Promise<void> {
+    if (this.importing) return;
     this.importing = true;
+    this.importFailures = [];
     this.errorMessage = null;
     this.statusMessage = null;
     this.changeDetector.markForCheck();
@@ -166,6 +163,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       await this.reload();
       this.statusMessage = importStatusMessage(result);
       this.errorMessage = describePublicationImportFailures(result);
+      this.importFailures = result.failures;
     } catch (error) {
       this.errorMessage =
         error instanceof Error ? error.message : 'The import failed';
@@ -173,6 +171,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.importing = false;
       this.changeDetector.markForCheck();
     }
+  }
+
+  retryLibraryLoad(): Promise<void> {
+    return this.reload();
   }
 
   updateSearchQuery(event: Event): void {
@@ -218,7 +220,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     this.persistViewPreferences();
   }
 
-  async requestBookRemoval(book: BookRecord): Promise<void> {
+  async requestBookRemoval(
+    book: BookRecord,
+    focusTarget?: MatMenuTrigger,
+  ): Promise<void> {
     if (this.exportingBookId || this.removingBookId) {
       return;
     }
@@ -230,12 +235,13 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           {
             data: book,
             autoFocus: 'first-tabbable',
-            restoreFocus: true,
+            restoreFocus: !focusTarget,
             width: 'min(32rem, calc(100vw - 2rem))',
           },
         )
         .afterClosed(),
     );
+    focusTarget?.focus();
     if (!confirmed) {
       return;
     }
@@ -279,10 +285,6 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   isAddingLogicalBook(): boolean {
     return this.addingLogicalBookId !== null;
-  }
-
-  formatBadgeId(card: LogicalLibraryCard, format: PublicationFormat): string {
-    return `format-badge-${card.id}-${format}`;
   }
 
   formatActionAriaLabel(
@@ -573,6 +575,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       await this.reload(new Set([book.id]));
       this.statusMessage = `${book.format.toUpperCase()} for “${book.title}” was restored from synchronization.`;
     } catch (error) {
+      this.statusMessage = null;
       this.errorMessage =
         error instanceof Error
           ? error.message
@@ -589,6 +592,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   async requestVariantDetach(
     card: LogicalLibraryCard,
     book: BookRecord,
+    focusTarget?: MatMenuTrigger,
   ): Promise<void> {
     if (!this.hasMultipleVariants(card) || this.isFormatActionDisabled())
       return;
@@ -597,11 +601,12 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         .open(DetachPublicationDialogComponent, {
           data: { book, logicalTitle: card.title },
           autoFocus: 'first-tabbable',
-          restoreFocus: true,
+          restoreFocus: !focusTarget,
           width: 'min(32rem, calc(100vw - 2rem))',
         })
         .afterClosed(),
     );
+    focusTarget?.focus();
     if (!confirmed) return;
     this.removingBookId = book.id;
     this.errorMessage = null;
@@ -670,9 +675,18 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   private async reload(
     forceAvailabilityVariantIds: ReadonlySet<string> = new Set(),
   ): Promise<void> {
-    const initialLoad = this.logicalBooks.length === 0;
+    if (this.destroyed) return;
+    const generation = ++this.reloadGeneration;
+    for (const id of forceAvailabilityVariantIds) {
+      this.pendingAvailabilityRefresh.add(id);
+    }
+    const refreshIds = new Set(this.pendingAvailabilityRefresh);
+    const isCurrent = () =>
+      !this.destroyed && generation === this.reloadGeneration;
+    const initialLoad = !this.hasLoaded;
     this.loading = initialLoad;
     this.refreshing = !initialLoad;
+    this.loadErrorMessage = null;
     this.changeDetector.markForCheck();
     try {
       const [books, logicalBooks, openReconciliations] = await Promise.all([
@@ -693,8 +707,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       const retainedAvailability = new Map(
         [...this.availability].filter(
           ([variantId]) =>
-            variantIdSet.has(variantId) &&
-            !forceAvailabilityVariantIds.has(variantId),
+            variantIdSet.has(variantId) && !refreshIds.has(variantId),
         ),
       );
       const unresolvedVariantIds = variantIds.filter(
@@ -709,7 +722,9 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           Promise.all(
             logicalBooks.map(async (logicalBook) => ({
               bookId: logicalBook.id,
-              cover: await this.repository.getLogicalBookCover(logicalBook.id),
+              cover: await this.repository
+                .getLogicalBookCover(logicalBook.id)
+                .catch(() => null),
             })),
           ),
           this.repository
@@ -723,9 +738,9 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
             ),
           ),
         ]);
-      if (this.destroyed) {
-        return;
-      }
+      if (!isCurrent()) return;
+      this.hasLoaded = true;
+      this.pendingAvailabilityRefresh.clear();
       this.books = books;
       this.logicalBooks = logicalBooks;
       this.openReconciliations = openReconciliations;
@@ -777,15 +792,18 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           covers.filter((entry) => !!entry.cover).map((entry) => entry.bookId),
         ),
       );
-      this.errorMessage = null;
     } catch (error) {
-      this.errorMessage =
-        error instanceof Error ? error.message : 'Unable to load the library';
+      if (isCurrent()) {
+        this.loadErrorMessage =
+          error instanceof Error ? error.message : 'Unable to load the library';
+      }
     } finally {
-      this.loading = false;
-      this.refreshing = false;
-      this.changeDetector.markForCheck();
-      this.enqueueCheckingAvailabilityVerification();
+      if (isCurrent()) {
+        this.loading = false;
+        this.refreshing = false;
+        this.changeDetector.markForCheck();
+        this.enqueueCheckingAvailabilityVerification();
+      }
     }
   }
 
@@ -806,7 +824,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         book.id,
       );
       await this.reload();
-      if (!this.errorMessage) {
+      if (!this.loadErrorMessage) {
         this.statusMessage = `“${book.title}” removed${
           result.syncPending
             ? '; synchronization remains pending.'
@@ -844,7 +862,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     try {
       const enriched = await this.enrichment.enrich(book);
       const cover = await this.repository.getBookCover(book.id);
-      if (this.destroyed) {
+      if (this.destroyed || !this.books.includes(book)) {
         return;
       }
       this.books = this.books.map((candidate) =>
@@ -901,9 +919,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   }
 
   private async verifyCheckingVariant(variantId: string): Promise<void> {
+    const checking = this.availability.get(variantId);
     if (
       this.destroyed ||
-      this.availability.get(variantId)?.status !== 'checking' ||
+      checking?.status !== 'checking' ||
       this.availabilityVerificationInFlight.has(variantId)
     ) {
       return;
@@ -911,14 +930,16 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     this.availabilityVerificationInFlight.add(variantId);
     try {
       const verified = await this.repository.openHealthyVariant(variantId);
-      if (this.destroyed) return;
+      if (this.destroyed || this.availability.get(variantId) !== checking)
+        return;
       this.availability = new Map(this.availability).set(
         variantId,
         verified.availability,
       );
       this.rebuildLogicalCards();
     } catch {
-      if (this.destroyed) return;
+      if (this.destroyed || this.availability.get(variantId) !== checking)
+        return;
       this.availability = new Map(this.availability).set(variantId, {
         status: 'unavailable',
         cause: 'inaccessible',
@@ -926,7 +947,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.rebuildLogicalCards();
     } finally {
       this.availabilityVerificationInFlight.delete(variantId);
-      this.changeDetector.markForCheck();
+      if (!this.destroyed) this.enqueueCheckingAvailabilityVerification();
     }
   }
 
@@ -1033,8 +1054,14 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   }
 
   private async probeSynchronizedRecovery(book: BookRecord): Promise<void> {
+    const availability = this.availability.get(book.id);
     const descriptor = await this.recovery.synchronizedReplacement(book);
-    if (this.destroyed) return;
+    if (
+      this.destroyed ||
+      !this.books.includes(book) ||
+      this.availability.get(book.id) !== availability
+    )
+      return;
     if (descriptor) {
       this.synchronizedRecoveryVariantIds.add(book.id);
     } else {

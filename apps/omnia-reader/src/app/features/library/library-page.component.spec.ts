@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { LIBRARY_REPOSITORY } from '@omnia-reader/library/data-access';
 import { PLATFORM_PORT } from '@omnia-reader/platform';
@@ -60,6 +60,7 @@ describe('LibraryPageComponent', () => {
     pickPublications: vi.fn(),
   };
   const publicationImports = {
+    progress: () => null,
     onImported: vi.fn(),
     importPublications: vi.fn(),
     removePublication: vi.fn(),
@@ -171,7 +172,100 @@ describe('LibraryPageComponent', () => {
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 
-  it('exports a publication from compact format actions', async () => {
+  it('offers retry instead of an empty-library message after a read failure', async () => {
+    repository.listOpenMembershipReconciliations.mockRejectedValueOnce(
+      new Error('Storage unavailable'),
+    );
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.componentInstance.loading).toBe(false);
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.textContent).not.toContain('Your library is empty');
+    const retry = [...root.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Retry',
+    );
+    expect(retry).toBeDefined();
+    retry?.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root.querySelector('[data-testid="library-book"]')).not.toBeNull();
+    });
+    expect(root.textContent).not.toContain('Storage unavailable');
+  });
+
+  it('shows the book if its optional cover cannot be read', async () => {
+    repository.getLogicalBookCover.mockRejectedValueOnce(
+      new Error('Cover unavailable'),
+    );
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.componentInstance.loading).toBe(false);
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[data-testid="library-book"]')).not.toBeNull();
+    expect(root.textContent).not.toContain('Cover unavailable');
+  });
+
+  it('keeps visible cards and their progress when a refresh fails', async () => {
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.componentInstance.loading).toBe(false);
+    });
+    const previous = fixture.componentInstance.displayedBooks;
+    repository.listLogicalBooks.mockRejectedValueOnce(
+      new Error('Read interrupted'),
+    );
+
+    await fixture.componentInstance.retryLibraryLoad();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.displayedBooks).toBe(previous);
+    expect(fixture.nativeElement.textContent).toContain(
+      'Could not refresh the library',
+    );
+    expect(fixture.nativeElement.textContent).toContain('Owned book');
+  });
+
+  it('opens only one picker when import is activated twice', async () => {
+    let resolve!: (value: []) => void;
+    const picker = new Promise<[]>((settle) => {
+      resolve = settle;
+    });
+    platform.pickPublications.mockReturnValueOnce(picker);
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    const first = fixture.componentInstance.importBooks();
+    await fixture.componentInstance.importBooks();
+    expect(platform.pickPublications).toHaveBeenCalledOnce();
+    resolve([]);
+    await first;
+  });
+
+  it('keeps the newer library snapshot when an earlier read finishes late', async () => {
+    let resolve!: (value: BookRecord[]) => void;
+    const oldBooks = new Promise<BookRecord[]>((settle) => {
+      resolve = settle;
+    });
+    repository.listBooks.mockReturnValueOnce(oldBooks);
+    repository.listLogicalBooks.mockResolvedValueOnce([
+      logicalBookFromVariant(book),
+    ]);
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    const first = fixture.componentInstance.ngOnInit();
+    repository.listBooks.mockResolvedValue([]);
+    await fixture.componentInstance.importBooks();
+    resolve([book]);
+    await first;
+    expect(fixture.componentInstance.displayedBooks).toEqual([]);
+  });
+
+  it('exports a publication from the format actions menu', async () => {
     const fixture = TestBed.createComponent(LibraryPageComponent);
     fixture.detectChanges();
     await vi.waitFor(() => {
@@ -179,7 +273,7 @@ describe('LibraryPageComponent', () => {
       expect(fixture.componentInstance.loading).toBe(false);
     });
 
-    const exportButton = fixture.nativeElement.querySelector(
+    const exportButton = openFormatMenu(fixture, 'EPUB').querySelector(
       'button[aria-label="Export EPUB for Owned book"]',
     ) as HTMLButtonElement;
     expect(exportButton).toBeTruthy();
@@ -228,7 +322,8 @@ describe('LibraryPageComponent', () => {
       expect(fixture.componentInstance.loading).toBe(false);
     });
 
-    const removeButton = fixture.nativeElement.querySelector(
+    const menu = openFormatMenu(fixture, 'EPUB');
+    const removeButton = menu.querySelector(
       'button[aria-label="Remove EPUB for Owned book"]',
     ) as HTMLButtonElement;
     expect(removeButton).toBeTruthy();
@@ -252,7 +347,7 @@ describe('LibraryPageComponent', () => {
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(document.querySelector('[role="dialog"]')).toBeNull();
-      expect(document.activeElement).toBe(removeButton);
+      expect(document.activeElement).toBe(formatMenuTrigger(fixture, 'EPUB'));
     });
     expect(publicationImports.removePublication).not.toHaveBeenCalled();
   });
@@ -270,7 +365,7 @@ describe('LibraryPageComponent', () => {
     });
 
     (
-      document.querySelector(
+      openFormatMenu(fixture, 'EPUB').querySelector(
         'button[aria-label="Remove EPUB for Owned book"]',
       ) as HTMLButtonElement
     )?.click();
@@ -313,7 +408,7 @@ describe('LibraryPageComponent', () => {
     });
 
     (
-      document.querySelector(
+      openFormatMenu(fixture, 'EPUB').querySelector(
         'button[aria-label="Remove EPUB for Owned book"]',
       ) as HTMLButtonElement
     )?.click();
@@ -341,13 +436,11 @@ describe('LibraryPageComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[role="alert"]').textContent,
     ).toContain('Unable to remove “Owned book”: Offline storage is read-only');
-    const retryButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Remove EPUB for Owned book"]',
-    ) as HTMLButtonElement;
+    const retryButton = formatMenuTrigger(fixture, 'EPUB');
     expect(retryButton.disabled).toBe(false);
   });
 
-  it('uses exactly two compact format controls and keeps helper actions minimal', async () => {
+  it('makes both formats discoverable without exposing secondary actions', async () => {
     const progress: ReadingProgress = {
       schemaVersion: 1,
       bookId: book.id,
@@ -383,19 +476,10 @@ describe('LibraryPageComponent', () => {
     const formatRow = badges[0].parentElement;
     expect(formatRow?.className).toContain('flex');
     expect(formatRow?.className).toContain('w-full');
-    const exportButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Export EPUB for Owned book"]',
-    ) as HTMLButtonElement;
-    const removeButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Remove EPUB for Owned book"]',
-    ) as HTMLButtonElement;
-    expect(exportButton).toBeTruthy();
-    expect(removeButton).toBeTruthy();
-    expect(exportButton.className).not.toContain('opacity-0');
-    expect(removeButton.className).not.toContain('opacity-0');
-    expect(fixture.nativeElement.textContent).not.toContain('Read EPUB');
-    expect(fixture.nativeElement.textContent).not.toContain('Read PDF');
-    expect(fixture.nativeElement.textContent).not.toContain('Add local');
+    expect(formatMenuTrigger(fixture, 'EPUB')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[role="menuitem"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Resume EPUB');
+    expect(fixture.nativeElement.textContent).toContain('Add PDF');
   });
 
   it('does not render progress percent text for 0% readings', async () => {
@@ -512,9 +596,7 @@ describe('LibraryPageComponent', () => {
     expect(pdfBadge).toBeTruthy();
     expect(pdfBadge.getAttribute('aria-label')).toContain('Unavailable');
     expect(epubBadge.textContent).toContain('75%');
-    expect(epubBadge.querySelector('[role="presentation"]')).toBeTruthy();
     expect(pdfBadge.textContent).not.toContain('1%');
-    expect(pdfBadge.querySelector('[role="presentation"]')).toBeNull();
   });
 
   it('shows at least 1% for very low positive reading progress', async () => {
@@ -547,28 +629,7 @@ describe('LibraryPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('1%');
   });
 
-  it('keeps format actions visible while moving focus inside a row', async () => {
-    repository.resolveVariantAvailability.mockResolvedValue(
-      new Map([[book.id, { status: 'healthy' }]]),
-    );
-    const fixture = TestBed.createComponent(LibraryPageComponent);
-    fixture.detectChanges();
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(fixture.componentInstance.loading).toBe(false);
-    });
-
-    const exportButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Export EPUB for Owned book"]',
-    ) as HTMLButtonElement;
-    const removeButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Remove EPUB for Owned book"]',
-    ) as HTMLButtonElement;
-    expect(exportButton).toBeTruthy();
-    expect(removeButton).toBeTruthy();
-  });
-
-  it('shows per-format actions for both formats at once', async () => {
+  it('shows the actions for the requested format', async () => {
     repository.listBooks.mockResolvedValue([book, secondBook]);
     repository.listLogicalBooks.mockResolvedValueOnce([
       {
@@ -607,16 +668,13 @@ describe('LibraryPageComponent', () => {
     expect(actionRows).toBeTruthy();
     expect(actionRows?.className).toContain('flex');
     expect(actionRows?.className).toContain('w-full');
-    const epubExportButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Export EPUB for Owned book"]',
-    ) as HTMLButtonElement;
-    const pdfExportButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Export PDF for Owned book"]',
-    ) as HTMLButtonElement;
-    expect(epubExportButton).toBeTruthy();
-    expect(pdfExportButton).toBeTruthy();
-    expect(epubExportButton.className).not.toContain('opacity-0');
-    expect(pdfExportButton.className).not.toContain('opacity-0');
+    const epubMenu = openFormatMenu(fixture, 'EPUB');
+    expect(
+      epubMenu.querySelector('[aria-label="Export EPUB for Owned book"]'),
+    ).toBeTruthy();
+    expect(
+      epubMenu.querySelector('[aria-label="Export PDF for Owned book"]'),
+    ).toBeNull();
   });
 
   it('adds a missing format from the compact format badge', async () => {
@@ -792,7 +850,7 @@ describe('LibraryPageComponent', () => {
       'No readable format is currently available',
     );
     expect(
-      fixture.nativeElement.querySelector(
+      openFormatMenu(fixture, 'EPUB').querySelector(
         'button[aria-label="Replace EPUB for Owned book from this device"]',
       ),
     ).toBeTruthy();
@@ -813,13 +871,10 @@ describe('LibraryPageComponent', () => {
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(
-        fixture.nativeElement.querySelector(
-          'button[aria-label="Download synchronized EPUB for Owned book"]',
-        ),
-      ).toBeTruthy();
+        fixture.componentInstance.canRecoverFromSynchronization(book),
+      ).toBe(true);
     });
-
-    const button = fixture.nativeElement.querySelector(
+    const button = openFormatMenu(fixture, 'EPUB').querySelector(
       'button[aria-label="Download synchronized EPUB for Owned book"]',
     ) as HTMLButtonElement;
     button.click();
@@ -853,14 +908,16 @@ describe('LibraryPageComponent', () => {
     });
 
     (
-      fixture.nativeElement.querySelector(
+      openFormatMenu(fixture, 'EPUB').querySelector(
         'button[aria-label="Separate EPUB from Owned book"]',
       ) as HTMLButtonElement
     ).click();
     await vi.waitFor(() =>
       expect(document.querySelector('[role="dialog"]')).toBeTruthy(),
     );
-    const confirm = Array.from(document.querySelectorAll('button')).find(
+    const confirm = Array.from(
+      document.querySelectorAll('[role="dialog"] button'),
+    ).find(
       (candidate) => candidate.textContent?.trim() === 'Separate format',
     ) as HTMLButtonElement;
     confirm.click();
@@ -1342,4 +1399,28 @@ function membershipConflict(): MembershipReconciliation {
     ],
     detectedAt: '2026-08-20T00:00:00.000Z',
   };
+}
+
+function formatMenuTrigger(
+  fixture: ComponentFixture<LibraryPageComponent>,
+  format: 'EPUB' | 'PDF',
+): HTMLButtonElement {
+  return fixture.nativeElement.querySelector(
+    `button[aria-label="Actions for ${format} of Owned book"]`,
+  );
+}
+
+function openFormatMenu(
+  fixture: ComponentFixture<LibraryPageComponent>,
+  format: 'EPUB' | 'PDF',
+): HTMLElement {
+  const trigger = formatMenuTrigger(fixture, format);
+  trigger.focus();
+  trigger.click();
+  fixture.detectChanges();
+  const menu = document.getElementById(
+    trigger.getAttribute('aria-controls') ?? '',
+  );
+  expect(menu).toBeTruthy();
+  return menu as HTMLElement;
 }

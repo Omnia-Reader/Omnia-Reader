@@ -221,6 +221,7 @@ test('keeps an active transfer and success history scoped to its selected destin
   await page.getByRole('button', { name: /^Git \+ LFS/ }).click();
   await git.waitForObjectUploadStart();
   try {
+    await page.getByTestId('connection-settings-toggle').click();
     await expect(page.getByRole('button', { name: /^MEGA/ })).toBeDisabled();
     expect(mega.requestHistory()).toEqual([]);
     expect(mega.documentPaths()).toEqual([]);

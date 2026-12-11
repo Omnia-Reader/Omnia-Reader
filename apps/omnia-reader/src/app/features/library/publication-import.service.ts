@@ -27,6 +27,12 @@ export interface PublicationImportFailure {
   message: string;
 }
 
+export interface PublicationImportProgress {
+  completed: number;
+  total: number;
+  currentFile: string | null;
+}
+
 export function describePublicationImportFailures(
   result: PublicationImportResult,
 ): string | null {
@@ -55,16 +61,46 @@ export class PublicationImportService {
     (books: readonly BookRecord[]) => void
   >();
   private readonly errorState = signal<string | null>(null);
+  private readonly progressState = signal<PublicationImportProgress | null>(
+    null,
+  );
+  private pendingBatch: Promise<unknown> = Promise.resolve();
 
   readonly error = this.errorState.asReadonly();
+  readonly progress = this.progressState.asReadonly();
 
-  async importPublications(
+  importPublications(
     sources: readonly BookSource[],
+    onProgress?: (progress: PublicationImportProgress) => void,
+  ): Promise<PublicationImportResult> {
+    const batch = [...sources];
+    const result = this.pendingBatch.then(async () => {
+      try {
+        return await this.runBatch(batch, (progress) => {
+          this.progressState.set(progress);
+          try {
+            onProgress?.(progress);
+          } catch {
+            // Progress reporting cannot invalidate a completed import.
+          }
+        });
+      } finally {
+        this.progressState.set(null);
+      }
+    });
+    this.pendingBatch = result.catch(() => undefined);
+    return result;
+  }
+
+  private async runBatch(
+    sources: readonly BookSource[],
+    reportProgress: (progress: PublicationImportProgress) => void,
   ): Promise<PublicationImportResult> {
     const books: BookRecord[] = [];
     const added: BookRecord[] = [];
     const duplicates: BookRecord[] = [];
     const failures: PublicationImportFailure[] = [];
+    if (sources.length === 0) return { books, added, duplicates, failures };
     const visibleBookIds = new Set(
       (await this.repository.listLogicalBooks()).flatMap((logicalBook) =>
         Object.values(logicalBook.variants).filter(
@@ -72,7 +108,12 @@ export class PublicationImportService {
         ),
       ),
     );
-    for (const source of sources) {
+    for (const [completed, source] of sources.entries()) {
+      reportProgress({
+        completed,
+        total: sources.length,
+        currentFile: source.name,
+      });
       let imported: BookRecord | null = null;
       let wasVisible = false;
       try {
@@ -142,6 +183,11 @@ export class PublicationImportService {
         });
       }
     }
+    reportProgress({
+      completed: sources.length,
+      total: sources.length,
+      currentFile: null,
+    });
     if (books.length > 0) {
       for (const listener of this.importedListeners) {
         try {

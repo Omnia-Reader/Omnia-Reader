@@ -1,3 +1,4 @@
+import { libraryFormatAction } from './library-format-menu';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   canonicalRecoveryInventory,
@@ -143,9 +144,15 @@ test('REC-detach-post-commit-pre-journal keeps durable outbox work across reload
   page,
 }) => {
   const card = await prepareTwoFormatBook(page);
-  await card
-    .getByRole('button', { name: 'Separate PDF from Omnia EPUB Fixture' })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia EPUB Fixture',
+      'PDF',
+      'Separate PDF from Omnia EPUB Fixture',
+      card,
+    )
+  ).click();
   await interruptNextLogicalJournalHandoff(page);
   await page
     .getByRole('dialog', { name: 'Separate the PDF version?' })
@@ -159,9 +166,15 @@ test('REC-delete-non-last-post-commit-pre-journal keeps durable outbox work acro
   page,
 }) => {
   const card = await prepareTwoFormatBook(page);
-  await card
-    .getByRole('button', { name: 'Remove PDF for Omnia EPUB Fixture' })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia EPUB Fixture',
+      'PDF',
+      'Remove PDF for Omnia EPUB Fixture',
+      card,
+    )
+  ).click();
   await interruptNextLogicalJournalHandoff(page);
   await page
     .getByRole('dialog', {
@@ -428,11 +441,15 @@ test('cancels separating a format without changing canonical inventory', async (
   const card = await prepareTwoFormatBook(page);
   const inventoryBeforeCancellation = await canonicalRecoveryInventory(page);
 
-  await card
-    .getByRole('button', {
-      name: 'Separate PDF from Omnia EPUB Fixture',
-    })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia EPUB Fixture',
+      'PDF',
+      'Separate PDF from Omnia EPUB Fixture',
+      card,
+    )
+  ).click();
   const dialog = page.getByRole('dialog', {
     name: 'Separate the PDF version?',
   });
@@ -450,11 +467,15 @@ test('cancels removing a non-last format without changing canonical inventory', 
   const card = await prepareTwoFormatBook(page);
   const inventoryBeforeCancellation = await canonicalRecoveryInventory(page);
 
-  await card
-    .getByRole('button', {
-      name: 'Remove PDF for Omnia EPUB Fixture',
-    })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia EPUB Fixture',
+      'PDF',
+      'Remove PDF for Omnia EPUB Fixture',
+      card,
+    )
+  ).click();
   const dialog = page.getByRole('dialog', {
     name: 'Remove the PDF version of “Omnia PDF Fixture”?',
   });
@@ -475,7 +496,7 @@ test('cancels exact-source replacement without changing canonical inventory', as
   const replacementChooser = page.waitForEvent('filechooser');
   await replace.click();
   await (await replacementChooser).setFiles([]);
-  await expect(replace).toBeEnabled();
+  await expect(await openPdfReplacement(page)).toBeEnabled();
 
   const inventoryAfterCancellation = await canonicalRecoveryInventory(page);
   expect(Object.keys(inventoryBeforeCancellation).sort()).toEqual(
@@ -564,15 +585,22 @@ async function prepareUnavailablePdf(
 
   await clearStoredPublicationBinaries(page);
   await page.reload();
-  const replace = page.getByRole('button', {
-    name: 'Replace PDF for Omnia PDF Fixture from this device',
-  });
+  const replace = await openPdfReplacement(page);
   await expect(replace).toBeVisible();
   const inventory = await canonicalRecoveryInventory(page);
   expect(Object.keys(inventory).sort()).toEqual(
     [...canonicalInventoryFields].sort(),
   );
   return { inventory, replace };
+}
+
+function openPdfReplacement(page: Page): Promise<Locator> {
+  return libraryFormatAction(
+    page,
+    'Omnia PDF Fixture',
+    'PDF',
+    'Replace PDF for Omnia PDF Fixture from this device',
+  );
 }
 
 async function prepareTwoFormatBook(page: Page): Promise<Locator> {
@@ -620,7 +648,7 @@ async function rejectPdfReplacement(
   await expect(page.getByRole('alert')).toContainText(
     'Replacement publication failed exact-source validation',
   );
-  await expect(replace).toBeEnabled();
+  await expect(await openPdfReplacement(page)).toBeEnabled();
   return { before, after: await canonicalRecoveryInventory(page) };
 }
 

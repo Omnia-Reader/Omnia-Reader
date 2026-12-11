@@ -1,3 +1,4 @@
+import { libraryFormatAction } from './library-format-menu';
 import { expect, type Page } from '@playwright/test';
 import JSZip from 'jszip';
 import type { MANAGEMENT_BRANCHES } from '../performance/management-branches.mjs';
@@ -240,9 +241,13 @@ async function associate(
 
 async function detach(page: Page, fixture: RequiredFixture, success: boolean) {
   await ensureLibrary(page, fixture);
-  const button = card(page, fixture).getByRole('button', {
-    name: `Separate PDF from ${fixture.title}`,
-  });
+  const button = await libraryFormatAction(
+    page,
+    fixture.title,
+    'PDF',
+    `Separate PDF from ${fixture.title}`,
+    card(page, fixture),
+  );
   await button.click();
   const dialog = page.getByRole('dialog', {
     name: 'Separate the PDF version?',
@@ -285,9 +290,13 @@ async function detach(page: Page, fixture: RequiredFixture, success: boolean) {
 
 async function remove(page: Page, fixture: RequiredFixture, success: boolean) {
   await ensureLibrary(page, fixture);
-  const button = card(page, fixture).getByRole('button', {
-    name: `Remove PDF for ${fixture.title}`,
-  });
+  const button = await libraryFormatAction(
+    page,
+    fixture.title,
+    'PDF',
+    `Remove PDF for ${fixture.title}`,
+    card(page, fixture),
+  );
   await button.click();
   const dialog = page.getByRole('dialog');
   if (!success) await injectIndexedDbFailure(page, 'books', 'delete');
@@ -380,9 +389,13 @@ async function reconcile(
 
 async function replace(page: Page, fixture: RequiredFixture, success: boolean) {
   await ensureLibrary(page, fixture);
-  const button = page.getByRole('button', {
-    name: `Replace EPUB for ${fixture.title} from this device`,
-  });
+  const button = await libraryFormatAction(
+    page,
+    fixture.title,
+    'EPUB',
+    `Replace EPUB for ${fixture.title} from this device`,
+    card(page, fixture),
+  );
   const measurement = await measurePageAction(
     page,
     {

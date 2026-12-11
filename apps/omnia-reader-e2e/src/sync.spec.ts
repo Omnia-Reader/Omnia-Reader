@@ -1,3 +1,4 @@
+import { libraryFormatAction } from './library-format-menu';
 import { expect, test, type Page } from '@playwright/test';
 import { createPdfFixture } from './publication-fixtures';
 import {
@@ -252,6 +253,7 @@ test('preserves successful Git sync details across an application reload', async
 
   await expect(result).toBeVisible();
   await expect(result).toContainText('Sync details');
+  await page.getByTestId('connection-settings-toggle').click();
   await expect(page.getByTestId('github-library-status')).toContainText(
     'Library is up to date',
   );
@@ -473,7 +475,7 @@ test('cancels an automatic publication upload without losing queued local work',
     ).toBeVisible();
     await expect(automaticStatus.locator('progress')).toBeVisible();
     await expect(
-      page.getByText(/local changes? (?:is|are) waiting to sync/),
+      page.getByText(/\d+ changes? waiting to sync\./),
     ).toBeVisible();
 
     await automaticStatus
@@ -492,7 +494,7 @@ test('cancels an automatic publication upload without losing queued local work',
       'MEGA: Sync cancelled. View sync details.',
     );
     await expect(
-      page.getByText(/local changes? (?:is|are) waiting to sync/),
+      page.getByText(/\d+ changes? waiting to sync\./),
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Sync books and progress' }),
@@ -564,15 +566,21 @@ async function verifySynchronizedRecoveryRetry(
   await page.goto('/');
   await clearStoredPublicationBinaries(page);
   await page.reload();
-  const recovery = page.getByRole('button', {
-    name: 'Download synchronized PDF for Omnia PDF Fixture',
-  });
+  const openRecovery = () =>
+    libraryFormatAction(
+      page,
+      'Omnia PDF Fixture',
+      'PDF',
+      'Download synchronized PDF for Omnia PDF Fixture',
+    );
+  const recovery = await openRecovery();
   await expect(recovery).toBeVisible();
   const inventoryBeforeFailure = await canonicalRecoveryInventory(page);
   await recovery.click();
   await expect(page.getByRole('alert')).toContainText(failure.expectedError);
-  await expect(recovery).toBeVisible();
-  await expect(recovery).toBeEnabled();
+  await expect(page.getByTestId('library-status')).toHaveCount(0);
+  const retry = await openRecovery();
+  await expect(retry).toBeEnabled();
   await expect(
     page.getByTestId('library-book').filter({ hasText: 'Omnia PDF Fixture' }),
   ).toBeVisible();
@@ -582,7 +590,7 @@ async function verifySynchronizedRecoveryRetry(
   );
   expect(inventoryAfterFailure).toEqual(inventoryBeforeFailure);
 
-  await recovery.click();
+  await retry.click();
   await expect(
     page.getByRole('status').filter({
       hasText: 'PDF for “Omnia PDF Fixture” was restored from synchronization.',
@@ -829,9 +837,14 @@ test('deletes a synchronized publication locally and remotely', async ({
   );
 
   await page.goto('/');
-  await page
-    .getByRole('button', { name: 'Remove PDF for Omnia PDF Fixture' })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia PDF Fixture',
+      'PDF',
+      'Remove PDF for Omnia PDF Fixture',
+    )
+  ).click();
   const confirmation = page.getByRole('dialog');
   await expect(confirmation).toContainText(
     'its remote publication file is deleted during the next synchronization',

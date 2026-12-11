@@ -1,3 +1,4 @@
+import { libraryFormatAction } from './library-format-menu';
 import {
   chromium,
   expect,
@@ -8,6 +9,7 @@ import {
   type TestInfo,
 } from '@playwright/test';
 import { createEpubFixture, createPdfFixture } from './publication-fixtures';
+import { isExpectedSandboxEnforcementMessage } from './browser-failure-helpers';
 import {
   canonicalInventoryFields,
   recoveryMatrixRows,
@@ -139,11 +141,15 @@ test('cold-starts an offline detach with canonical state intact', async ({
       const card = page
         .getByTestId('library-book')
         .filter({ hasText: 'Omnia EPUB Fixture' });
-      await card
-        .getByRole('button', {
-          name: 'Separate PDF from Omnia EPUB Fixture',
-        })
-        .click();
+      await (
+        await libraryFormatAction(
+          page,
+          'Omnia EPUB Fixture',
+          'PDF',
+          'Separate PDF from Omnia EPUB Fixture',
+          card,
+        )
+      ).click();
       await page
         .getByRole('dialog', { name: 'Separate the PDF version?' })
         .getByRole('button', { name: 'Separate format' })
@@ -173,9 +179,15 @@ test('cold-starts an offline non-last deletion with canonical state intact', asy
       const card = page
         .getByTestId('library-book')
         .filter({ hasText: 'Omnia EPUB Fixture' });
-      await card
-        .getByRole('button', { name: 'Remove PDF for Omnia EPUB Fixture' })
-        .click();
+      await (
+        await libraryFormatAction(
+          page,
+          'Omnia EPUB Fixture',
+          'PDF',
+          'Remove PDF for Omnia EPUB Fixture',
+          card,
+        )
+      ).click();
       await page
         .getByRole('dialog', {
           name: 'Remove the PDF version of “Omnia PDF Fixture”?',
@@ -254,9 +266,12 @@ test('cold-starts an offline exact-source replacement with canonical state intac
       });
       await clearStoredPublicationBinaries(page);
       await page.reload();
-      const replace = page.getByRole('button', {
-        name: 'Replace PDF for Omnia PDF Fixture from this device',
-      });
+      const replace = await libraryFormatAction(
+        page,
+        'Omnia PDF Fixture',
+        'PDF',
+        'Replace PDF for Omnia PDF Fixture from this device',
+      );
       await expect(replace).toBeVisible();
       const chooser = page.waitForEvent('filechooser');
       await replace.click();
@@ -492,7 +507,10 @@ async function openScenarioFormat(
 
 function monitorBrowserFailures(page: Page, failures: string[]): void {
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    if (
+      message.type() === 'error' &&
+      !isExpectedSandboxEnforcementMessage(message.text())
+    ) {
       failures.push(`console: ${message.text()}`);
     }
   });

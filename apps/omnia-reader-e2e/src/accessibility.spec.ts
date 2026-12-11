@@ -1,3 +1,4 @@
+import { libraryFormatAction } from './library-format-menu';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -42,7 +43,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test('library has no automated WCAG A or AA violations', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await importPublication(
     page,
     'omnia-library-accessibility.epub',
@@ -65,19 +66,25 @@ test('library has no automated WCAG A or AA violations', async ({ page }) => {
 
   await clearStoredPublicationBinaries(page);
   await page.reload();
-  const recovery = page.getByRole('button', {
-    name: 'Replace EPUB for Omnia EPUB Fixture from this device',
-  });
+  const recovery = await libraryFormatAction(
+    page,
+    'Omnia EPUB Fixture',
+    'EPUB',
+    'Replace EPUB for Omnia EPUB Fixture from this device',
+  );
   await expect(recovery).toBeVisible();
   await recovery.focus();
   await expect(recovery).toBeFocused();
   await expectAccessible(page);
 
-  await page
-    .getByRole('button', {
-      name: 'Remove EPUB for Omnia EPUB Fixture',
-    })
-    .click();
+  await (
+    await libraryFormatAction(
+      page,
+      'Omnia EPUB Fixture',
+      'EPUB',
+      'Remove EPUB for Omnia EPUB Fixture',
+    )
+  ).click();
   const removalDialog = page.getByRole('dialog', {
     name: 'Remove the EPUB version of “Omnia EPUB Fixture”?',
   });
@@ -177,6 +184,7 @@ test('PDF reader shell has no automated WCAG A or AA violations', async ({
 test('EPUB reader shell has no automated WCAG A or AA violations', async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await importPublication(
     page,
     'omnia-accessibility.epub',

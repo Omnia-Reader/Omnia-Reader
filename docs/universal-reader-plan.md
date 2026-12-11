@@ -95,11 +95,10 @@ implemented:
   synchronization.
 - EPUB and PDF editions can be grouped into one explicit logical book while
   retaining exact SHA-256 variant identity and independent reading state. The
-  compact format row opens a healthy preferred edition with a healthy fallback,
-  supports non-destructive detach, per-variant export/delete, and exact-source
-  recovery from either a local file or the configured synchronization
-  destination. Unavailable variants remain visible and manageable, with stable
-  keyboard focus and announced recovery outcomes.
+  cover opens a healthy preferred edition with a healthy fallback. Format rows
+  expose reading and resume directly and group export, detach, removal, and
+  exact-source recovery in labeled per-format menus. Unavailable variants remain
+  visible with local and synchronized recovery options where available.
 - Imported EPUB/PDF binaries, extracted metadata, normalized cover artwork,
   progress, bookmarks, highlights, notes, and format preferences are durable.
   Publication bytes use OPFS where available with a versioned, byte-backed
