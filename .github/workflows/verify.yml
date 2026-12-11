@@ -63,6 +63,9 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev
 
+      - name: Test native synchronization harness
+        run: npm run native:sync:test
+
       - name: Test release verification
         run: npm run release:test
 

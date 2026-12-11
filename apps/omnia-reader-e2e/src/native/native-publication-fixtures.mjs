@@ -1,9 +1,13 @@
+import { mkdtempSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import JSZip from 'jszip';
 
-const FIXTURE_DIRECTORY = join(tmpdir(), 'omnia-reader-native-e2e');
+export const NATIVE_FIXTURE_DIRECTORY = mkdtempSync(
+  join(tmpdir(), 'omnia-reader-native-e2e-'),
+);
+const FIXTURE_DIRECTORY = NATIVE_FIXTURE_DIRECTORY;
 
 export const NATIVE_PROFILE_DIRECTORIES = {
   data: join(FIXTURE_DIRECTORY, 'data'),

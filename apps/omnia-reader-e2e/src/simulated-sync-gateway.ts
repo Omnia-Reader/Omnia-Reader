@@ -1,7 +1,14 @@
 import { createHash } from 'node:crypto';
-import type { BrowserContext, Route } from '@playwright/test';
+import type { BrowserContext, Request, Route } from '@playwright/test';
 
 export type SimulatedSyncProvider = 'git' | 'mega';
+
+export type SimulatedGatewayRoute = Pick<Route, 'fulfill'> & {
+  request(): Pick<
+    Request,
+    'url' | 'method' | 'headers' | 'postDataJSON' | 'postDataBuffer'
+  >;
+};
 
 interface SimulatedDocument {
   path: string;
@@ -27,6 +34,7 @@ interface SimulatedGitRepository {
 }
 
 interface SimulatedSyncGatewayOptions {
+  avatarUrl?: string;
   authenticated?: boolean;
   expireGitHubAuthorizationOnRepositories?: boolean;
   forbidRepositoryCreation?: boolean;
@@ -47,6 +55,7 @@ interface SimulatedSyncGatewayOptions {
  * coordinator, journal, IndexedDB/OPFS repositories, and reader restoration.
  */
 export class SimulatedSyncGateway {
+  private readonly avatarUrl: string;
   private readonly documents = new Map<string, SimulatedDocument>();
   private readonly objects = new Map<string, SimulatedObject>();
   private revisionSequence = 0;
@@ -72,10 +81,14 @@ export class SimulatedSyncGateway {
   private selectedGitRepository: SimulatedGitRepository | null;
   private readonly requests: string[] = [];
 
+  readonly provider: SimulatedSyncProvider;
+
   constructor(
-    readonly provider: SimulatedSyncProvider,
+    provider: SimulatedSyncProvider,
     options: SimulatedSyncGatewayOptions = {},
   ) {
+    this.provider = provider;
+    this.avatarUrl = options.avatarUrl ?? '';
     this.authenticated = options.authenticated ?? true;
     this.expireGitHubAuthorizationOnRepositories =
       options.expireGitHubAuthorizationOnRepositories ?? false;
@@ -175,7 +188,7 @@ export class SimulatedSyncGateway {
     return [...this.requests];
   }
 
-  private async handle(route: Route): Promise<void> {
+  async handle(route: SimulatedGatewayRoute): Promise<void> {
     const request = route.request();
     const url = new URL(request.url());
     const basePath =
@@ -545,7 +558,7 @@ export class SimulatedSyncGateway {
         authenticated: true,
         installationUrl:
           'https://github.test/apps/omnia-reader/installations/new',
-        user: { id: 1, login: 'omnia-e2e', avatarUrl: '' },
+        user: { id: 1, login: 'omnia-e2e', avatarUrl: this.avatarUrl },
         repository: this.selectedGitRepository,
       };
     }
@@ -561,7 +574,7 @@ export class SimulatedSyncGateway {
     };
   }
 
-  private async writeDocument(route: Route): Promise<void> {
+  private async writeDocument(route: SimulatedGatewayRoute): Promise<void> {
     const value: unknown = route.request().postDataJSON();
     if (
       !isRecord(value) ||
@@ -598,7 +611,10 @@ export class SimulatedSyncGateway {
     await this.fulfillJson(route, document);
   }
 
-  private async uploadObject(route: Route, path: string): Promise<void> {
+  private async uploadObject(
+    route: SimulatedGatewayRoute,
+    path: string,
+  ): Promise<void> {
     const request = route.request();
     const headers = request.headers();
     const declaredSize = Number(headers['x-omnia-size']);
@@ -704,7 +720,7 @@ export class SimulatedSyncGateway {
   }
 
   private async fulfillJson(
-    route: Route,
+    route: SimulatedGatewayRoute,
     value: unknown,
     status = 200,
     headers: Readonly<Record<string, string>> = {},

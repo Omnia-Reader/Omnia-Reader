@@ -2,17 +2,32 @@ import { collectNativeFailureDiagnostics } from './native-failure-diagnostics.mj
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import {
+  NATIVE_FIXTURE_DIRECTORY,
   NATIVE_EPUB_FIXTURE,
   NATIVE_PDF_FIXTURE,
   NATIVE_PROFILE_DIRECTORIES,
   prepareNativeFixtures,
 } from './native-publication-fixtures.mjs';
+
+import {
+  NATIVE_SYNC_NOTE,
+  createNativeSyncAnnotation,
+  synchronizeNativeProfile,
+  nativeSyncInventory,
+  assertNativeSyncInventory,
+} from './native-sync-replacement.mjs';
+
+let syncGatewayOrigin;
+let syncTestCaPath;
+let activeProfile = NATIVE_PROFILE_DIRECTORIES;
+const deterministicSync =
+  process.env['OMNIA_NATIVE_SIMULATED_SYNC_E2E'] === '1';
 
 const ELEMENT_KEY = 'element-6066-11e4-a52e-4f735466cecf';
 const ARROW_RIGHT = '\uE014';
@@ -37,6 +52,20 @@ async function main() {
     await configurePackagedDesktopActivation(packagedDesktopFile);
   }
 
+  let simulatedGateway;
+  let replacementDirectory;
+  if (deterministicSync) {
+    const { startSimulatedHttpGateway } = await import(
+      './simulated-http-gateway.mjs'
+    );
+    const { createNativeTestCertificate } = await import(
+      './native-test-certificate.mjs'
+    );
+    const tls = await createNativeTestCertificate(NATIVE_FIXTURE_DIRECTORY);
+    syncTestCaPath = tls.caPath;
+    simulatedGateway = await startSimulatedHttpGateway({ tls });
+    syncGatewayOrigin = simulatedGateway.origin;
+  }
   let app = startNativeApp(NATIVE_PDF_FIXTURE);
   let driver;
 
@@ -58,6 +87,100 @@ async function main() {
     await driver.setTimeouts();
     await verifyRestoredPdfJourney(driver);
 
+    if (simulatedGateway) {
+      const publication = await readFile(NATIVE_PDF_FIXTURE);
+      const identity = {
+        bookId: pdf.bookId,
+        sha256: pdf.bookId.slice(7),
+        size: publication.length,
+      };
+      await createNativeSyncAnnotation(driver);
+      await driver.waitForAsyncScript(
+        `
+        const [bookId, note, done] = arguments;
+        const open = indexedDB.open('omnia-reader');
+        open.onsuccess = () => {
+          const database = open.result;
+          const request = database.transaction('annotations', 'readonly').objectStore('annotations').getAll();
+          request.onsuccess = () => {database.close(); done(request.result.some(record => record.bookId === bookId && record.note === note));};
+          request.onerror = () => {database.close(); done(false);};
+        };
+        open.onerror = () => done(false);
+      `,
+        [pdf.bookId, NATIVE_SYNC_NOTE],
+        30_000,
+        'durable native annotation',
+      );
+      await synchronizeNativeProfile(driver);
+      const original = await nativeSyncInventory(driver, pdf.bookId);
+      assertNativeSyncInventory(original, identity);
+      assert.ok(
+        simulatedGateway.fixture
+          .documentPaths()
+          .some((path) => path.includes('/annotations/')),
+      );
+      assert.ok(
+        simulatedGateway.fixture
+          .documentPaths()
+          .some((path) => path.includes('/progress/')),
+      );
+      await driver.close();
+      driver = undefined;
+      await stopProcess(app.child);
+      replacementDirectory = await mkdtemp(
+        join(tmpdir(), 'omnia-native-replacement-'),
+      );
+      activeProfile = Object.fromEntries(
+        ['data', 'config', 'cache'].map((name) => [
+          name,
+          join(replacementDirectory, name),
+        ]),
+      );
+      await Promise.all(
+        Object.values(activeProfile).map((path) =>
+          mkdir(path, { recursive: true, mode: 0o700 }),
+        ),
+      );
+      app = startNativeApp();
+      await waitForServer(app, 60_000);
+      driver = await NativeWebDriver.connect();
+      await driver.setTimeouts();
+      await driver.waitForExactText('Library');
+      const empty = await nativeSyncInventory(driver, pdf.bookId);
+      assert.equal(
+        empty.binary,
+        null,
+        'Replacement profile must start without publication bytes',
+      );
+      assert.equal(empty.progress, null);
+      assert.deepEqual(empty.annotations, []);
+      await synchronizeNativeProfile(driver);
+      const replacement = await nativeSyncInventory(driver, pdf.bookId);
+      assertNativeSyncInventory(replacement, identity);
+      assert.deepEqual(replacement.progress, original.progress);
+      assert.deepEqual(replacement.annotations, original.annotations);
+      await driver.click(await driver.waitForElement('a[href="/library"]'));
+      await driver.click(
+        await driver.waitForElement(
+          'button[aria-label="Open Omnia Native PDF Fixture in its preferred format"]',
+        ),
+      );
+      await verifyRestoredPdfJourney(driver);
+      await driver.click(
+        await driver.waitForElement(
+          'button[aria-label="Toggle highlights and notes"]',
+        ),
+      );
+      await driver.waitForElement(
+        `//*[@id="reader-annotations-panel"]//article//div[contains(., ${xpathLiteral(NATIVE_SYNC_NOTE)})]`,
+        30_000,
+        'xpath',
+      );
+      console.log(
+        '✓ packaged native sync restored exact PDF bytes, page-two progress, and annotation into an empty replacement profile',
+      );
+    }
+
     console.log(
       `Native E2E passed: startup open-with, ${
         useDesktopActivation
@@ -68,7 +191,7 @@ async function main() {
   } catch (error) {
     const screenshotPath = join(
       tmpdir(),
-      'omnia-reader-native-e2e-failure.png',
+      `omnia-reader-native-e2e-failure-${process.pid}.png`,
     );
     const pageDiagnostic = await collectNativeFailureDiagnostics(
       driver,
@@ -81,12 +204,27 @@ async function main() {
         ? `\nPage diagnostic:\n${JSON.stringify(pageDiagnostic, null, 2)}`
         : '',
       nativeLog ? `\nNative application output:\n${nativeLog}` : '',
+      simulatedGateway
+        ? `\nSimulated gateway requests:\n${JSON.stringify(simulatedGateway.fixture.requestHistory())}`
+        : '',
       driver ? `\nFailure screenshot: ${screenshotPath}` : '',
     ].join('');
     throw new Error(diagnostic, { cause: error });
   } finally {
     await driver?.close().catch(() => undefined);
     await stopProcess(app.child);
+    await simulatedGateway?.close();
+    activeProfile = NATIVE_PROFILE_DIRECTORIES;
+    syncGatewayOrigin = undefined;
+    syncTestCaPath = undefined;
+    if (replacementDirectory)
+      await rm(replacementDirectory, {
+        recursive: true,
+        force: true,
+        // WebKit's GPU subprocess can finish its shader cache after host exit.
+        maxRetries: 5,
+        retryDelay: 200,
+      });
   }
 }
 
@@ -221,7 +359,7 @@ async function verifyEpubChapter(driver, expectedHeading) {
 
 function startNativeApp(publicationPath) {
   let output = '';
-  const child = spawn(nativeBinary, [publicationPath], {
+  const child = spawn(nativeBinary, publicationPath ? [publicationPath] : [], {
     cwd: resolve('.'),
     env: nativeEnvironment({ TAURI_WEBDRIVER_PORT: String(PORT) }),
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -365,10 +503,16 @@ function nativeEnvironment(overrides = {}) {
   return {
     ...process.env,
     PATH: `${dirname(nativeBinary)}:${process.env['PATH'] ?? ''}`,
-    XDG_CACHE_HOME: NATIVE_PROFILE_DIRECTORIES.cache,
-    XDG_CONFIG_HOME: NATIVE_PROFILE_DIRECTORIES.config,
-    XDG_DATA_HOME: NATIVE_PROFILE_DIRECTORIES.data,
+    XDG_CACHE_HOME: activeProfile.cache,
+    XDG_CONFIG_HOME: activeProfile.config,
+    XDG_DATA_HOME: activeProfile.data,
     GSETTINGS_BACKEND: 'memory',
+    ...(syncTestCaPath
+      ? { SSL_CERT_FILE: syncTestCaPath, SSL_CERT_DIR: '' }
+      : {}),
+    ...(syncGatewayOrigin
+      ? { OMNIA_SYNC_GATEWAY_ORIGIN: syncGatewayOrigin }
+      : {}),
     ...overrides,
   };
 }
@@ -600,17 +744,21 @@ function delay(milliseconds) {
   );
 }
 
-await main();
-if (process.env['OMNIA_NATIVE_SYNC_E2E'] === '1') {
-  const { stdout, stderr } = await execFileAsync(
-    process.execPath,
-    ['apps/omnia-reader-e2e/src/native/run-native-sync-e2e.mjs'],
-    {
-      cwd: resolve('.'),
-      env: nativeEnvironment(),
-      maxBuffer: 16 * 1024 * 1024,
-    },
-  );
-  process.stdout.write(stdout);
-  process.stderr.write(stderr);
+try {
+  await main();
+  if (process.env['OMNIA_NATIVE_SYNC_E2E'] === '1') {
+    const { stdout, stderr } = await execFileAsync(
+      process.execPath,
+      ['apps/omnia-reader-e2e/src/native/run-native-sync-e2e.mjs'],
+      {
+        cwd: resolve('.'),
+        env: nativeEnvironment(),
+        maxBuffer: 16 * 1024 * 1024,
+      },
+    );
+    process.stdout.write(stdout);
+    process.stderr.write(stderr);
+  }
+} finally {
+  await rm(NATIVE_FIXTURE_DIRECTORY, { recursive: true, force: true });
 }

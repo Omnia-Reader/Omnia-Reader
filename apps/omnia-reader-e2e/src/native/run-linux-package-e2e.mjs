@@ -76,6 +76,7 @@ async function main() {
         cwd: resolve('.'),
         env: {
           ...process.env,
+          OMNIA_NATIVE_SIMULATED_SYNC_E2E: '1',
           OMNIA_NATIVE_BINARY: binary,
           OMNIA_NATIVE_DESKTOP_FILE: desktopFile,
         },

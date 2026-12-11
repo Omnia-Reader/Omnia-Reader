@@ -74,6 +74,44 @@
               "with": "apps/omnia-reader/src/app/app-capability-flags.local.ts"
             }
           ]
+        },
+        "native": {
+          "serviceWorker": false,
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "index": {
+            "input": "apps/omnia-reader/src/index.native.html",
+            "output": "index.html"
+          },
+          "outputPath": "dist/apps/omnia-reader-native"
+        },
+        "native-development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/omnia-reader/src/app/app-capability-flags.ts",
+              "with": "apps/omnia-reader/src/app/app-capability-flags.local.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/omnia-reader/src/index.native.html",
+            "output": "index.html"
+          },
+          "outputPath": "dist/apps/omnia-reader-native",
+          "serviceWorker": false
         }
       }
     },
@@ -94,6 +132,9 @@
         },
         "local": {
           "buildTarget": "omnia-reader:build:local-development"
+        },
+        "native": {
+          "buildTarget": "omnia-reader:build:native-development"
         }
       },
       "readyWhen": {
