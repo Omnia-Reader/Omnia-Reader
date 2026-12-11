@@ -8,6 +8,9 @@ export async function selectSyncProvider(
   await expect(
     page.getByRole('heading', { name: 'Library sync', exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByText('Checking sync connection…', { exact: true }),
+  ).toBeHidden();
   const settings = page.getByTestId('connection-settings-toggle');
   if (
     (await settings.isVisible()) &&

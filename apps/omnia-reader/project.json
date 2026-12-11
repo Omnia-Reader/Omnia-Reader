@@ -9,6 +9,7 @@
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/omnia-reader",
         "browser": "apps/omnia-reader/src/main.ts",
@@ -74,12 +75,12 @@
             }
           ]
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "local",
       "options": {
         "port": 4300,
         "proxyConfig": "apps/omnia-reader/proxy.conf.json"
@@ -95,7 +96,9 @@
           "buildTarget": "omnia-reader:build:local-development"
         }
       },
-      "defaultConfiguration": "local"
+      "readyWhen": {
+        "signal": true
+      }
     },
     "test": {
       "executor": "@angular/build:unit-test",
@@ -104,6 +107,10 @@
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
       "options": {
         "buildTarget": "omnia-reader:build",
         "port": 4200,
@@ -125,6 +132,9 @@
         "port": 4300,
         "proxyConfig": "apps/omnia-reader/proxy.conf.json",
         "buildTarget": "omnia-reader:build:development"
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "wait-for-gateway": {
