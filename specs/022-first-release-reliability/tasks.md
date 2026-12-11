@@ -10,9 +10,18 @@ Before behavioral implementation, amend or create the owning feature's Spec Kit 
 
 Publishing an issue does not complete its task. Complete the GitHub mapping before starting implementation.
 
+## Execution-order override (2026-12-11)
+
+The user deferred Windows/macOS hardware acceptance and Android target work.
+T003, T004, T005, T014, T066, T076, and T091 now follow all other backlog work
+at lowest priority, in that order, without milestones. T009 and T060 continue
+for desktop; their Android/TalkBack portions are deferred. T076 remains open
+as a combined desktop/Android profiling task. Historical rank and task IDs
+remain unchanged; `issue-mapping.json` records current execution order.
+
 ## T001 — Sprint commitment
 
-- [ ] T001 Close the dependency-refresh branch
+- [x] T001 Close the dependency-refresh branch
 
 User outcome: Reviewers can identify and review an exact release candidate.
 
@@ -27,7 +36,7 @@ Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-
 
 ## T002 — Sprint commitment
 
-- [ ] T002 Run hosted verification on that candidate
+- [x] T002 Run hosted verification on that candidate
 
 User outcome: Readers receive a candidate that has passed the hosted browser and offline gates.
 
@@ -40,7 +49,9 @@ Prerequisites: [T001](#t001--sprint-commitment)
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
 
-## T003 — Sprint commitment
+Completion evidence for T001–T002: [candidate verification](verification.md).
+
+## T003 — Deferred platform acceptance (lowest priority)
 
 - [ ] T003 Verify the Windows installer on a clean Windows x64 profile
 
@@ -55,7 +66,7 @@ Prerequisites: [T001](#t001--sprint-commitment)
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
 
-## T004 — Sprint commitment
+## T004 — Deferred platform acceptance (lowest priority)
 
 - [ ] T004 Verify the macOS bundle on Apple Silicon
 
@@ -70,7 +81,7 @@ Prerequisites: [T001](#t001--sprint-commitment)
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
 
-## T005 — Sprint commitment
+## T005 — Deferred platform acceptance (lowest priority)
 
 - [ ] T005 Verify Android ARM64 on a device
 
@@ -87,7 +98,7 @@ Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-
 
 ## T006 — Sprint commitment
 
-- [ ] T006 Run the Linux journey from the Debian package
+- [x] T006 Run the Linux journey from the Debian package
 
 User outcome: Linux readers can use the installed package through normal desktop entry points.
 
@@ -207,7 +218,7 @@ Prerequisites: [T006](#t006--sprint-commitment)
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
-## T014 — Stretch
+## T014 — Deferred platform acceptance (lowest priority)
 
 - [ ] T014 Make an Android emulator smoke job reproducible with pinned SDK inputs, a recorded WebView version, and install-and-launch evidence. Track physical-device results separately
 
@@ -1032,7 +1043,7 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
-## T066 — Backlog
+## T066 — Deferred platform acceptance (lowest priority)
 
 - [ ] T066 Verify Android session-only behavior after restart and make the required reconnect step clear
 
@@ -1060,7 +1071,7 @@ Acceptance criteria:
 - Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
 - For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
 
-Prerequisites: [T003](#t003--sprint-commitment), [T004](#t004--sprint-commitment), [T006](#t006--sprint-commitment)
+Prerequisites: [T003](#t003--deferred-platform-acceptance-lowest-priority), [T004](#t004--deferred-platform-acceptance-lowest-priority), [T006](#t006--sprint-commitment)
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
@@ -1192,7 +1203,7 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
-## T076 — Backlog
+## T076 — Deferred platform acceptance (lowest priority)
 
 - [ ] T076 Profile large archive export and restore on a constrained Android device and a desktop host
 
@@ -1413,11 +1424,11 @@ Acceptance criteria:
 - Qualify the packaged desktop performance driver against an exact installer identity before collecting release metrics.
 - Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
 
-Prerequisites: [T003](#t003--sprint-commitment), [T004](#t004--sprint-commitment), [T006](#t006--sprint-commitment)
+Prerequisites: [T003](#t003--deferred-platform-acceptance-lowest-priority), [T004](#t004--deferred-platform-acceptance-lowest-priority), [T006](#t006--sprint-commitment)
 
 Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
 
-## T091 — Backlog
+## T091 — Deferred platform acceptance (lowest priority)
 
 - [ ] T091 Qualify the Android performance driver against exact APK, instrumentation, and WebView identities
 
@@ -1428,7 +1439,7 @@ Acceptance criteria:
 - Qualify the Android performance driver against exact APK, instrumentation, and WebView identities.
 - Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
 
-Prerequisites: [T005](#t005--sprint-commitment)
+Prerequisites: [T005](#t005--deferred-platform-acceptance-lowest-priority)
 
 Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
 
@@ -1563,6 +1574,6 @@ Acceptance criteria:
 - Run the full promotion evidence workflow when every required platform and provider gate is available. Promote GitHub support only after its evidence is accepted and verified again on the distributable commit.
 - Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
 
-Prerequisites: [T002](#t002--sprint-commitment), [T003](#t003--sprint-commitment), [T004](#t004--sprint-commitment), [T005](#t005--sprint-commitment), [T006](#t006--sprint-commitment), [T011](#t011--stretch), [T012](#t012--stretch), [T013](#t013--stretch), [T014](#t014--stretch), [T015](#t015--stretch), [T016](#t016--stretch), [T017](#t017--stretch), [T069](#t069--backlog), [T097](#t097--backlog), [T098](#t098--backlog), [T099](#t099--backlog)
+Prerequisites: [T002](#t002--sprint-commitment), [T003](#t003--deferred-platform-acceptance-lowest-priority), [T004](#t004--deferred-platform-acceptance-lowest-priority), [T005](#t005--deferred-platform-acceptance-lowest-priority), [T006](#t006--sprint-commitment), [T011](#t011--stretch), [T012](#t012--stretch), [T013](#t013--stretch), [T014](#t014--deferred-platform-acceptance-lowest-priority), [T015](#t015--stretch), [T016](#t016--stretch), [T017](#t017--stretch), [T069](#t069--backlog), [T097](#t097--backlog), [T098](#t098--backlog), [T099](#t099--backlog)
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).

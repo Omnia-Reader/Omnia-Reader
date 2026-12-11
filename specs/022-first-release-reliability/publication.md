@@ -8,6 +8,17 @@ Published the approved 100 activities in ranking order. This record covers plann
 - Both milestone due dates and all issue assignees are unset.
 - Each sprint-scoped task ID maps to exactly one issue across open and closed issues.
 
+## Current execution order (2026-12-11)
+
+The user subsequently deferred Windows/macOS hardware acceptance and Android
+target work. T003, T004, T005, T014, T066, T076, and T091 now have no milestone
+and follow all other work at lowest execution priority, in that order. T009
+and T060 retain their desktop scope; Android/TalkBack acceptance is deferred.
+The original allocation below describes publication history;
+`issue-mapping.json` records current execution order and `tasks.md` tracks
+implementation. T001, T002, and T006 are closed with evidence in
+[verification.md](verification.md).
+
 ## Provenance and boundaries
 
 The approved ranked list was recovered from the 2026-12-11 planning session `01a26592-629d-7503-983e-a5aec25d4aee`, message at JSONL line 8676. The publication plan followed at line 8714 and was supplied again as `approved-plan.md`. The recovered text is preserved in [approved-activities.md](approved-activities.md); [tasks.md](tasks.md) adds outcomes, acceptance criteria, references, and prerequisites without changing rank. [issue-mapping.json](issue-mapping.json) provides the machine-readable mapping.
