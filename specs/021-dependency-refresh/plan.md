@@ -74,3 +74,25 @@ that changes to the shared custom rules still invalidate its cache.
 - All 67 `npm run release:test` cases passed.
   `npm run release:verify -- --skip-build` verified the source metadata
   and manifests.
+
+## Node runtime refresh
+
+The [Node 26.15.0 LTS release](https://nodejs.org/en/blog/release/v26.15.0/)
+sets the development and CI runtime through `.nvmrc`. Both Dockerfiles pin
+the same official Bookworm Slim image index. Its registry manifest includes
+Linux AMD64 and ARM64.
+
+- Verified the Linux AMD64 Node distribution against its published SHA-256
+  checksum. It reported Node 26.15.0 and npm 11.21.3.
+- `npm ci --no-fund --no-audit` succeeded and the npm lockfile stayed
+  unchanged. `npm audit --omit=dev --json` reported zero affected entries.
+- `npm run verify:local` passed the reader tests, lint, and production build
+  with the Nx cache bypassed. Gateway test, lint, and production build passed.
+  The gateway unit suite reported 141 passed and five skipped.
+- Chromium passed 11 reader, navigation, and offline PWA checks against the
+  production build with `PWA_E2E=1`.
+- `node --test deployment/smoke.spec.mjs` passed all 11 contract tests.
+- `npm run container:smoke` rebuilt both images and passed local startup,
+  health and shutdown on Linux AMD64. The final gateway image reported
+  Node 26.15.0 and zero production dependency audit findings during its
+  build. The ARM64 image index entry was verified at the registry.

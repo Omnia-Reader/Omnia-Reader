@@ -47,7 +47,7 @@ follow the executable gates and recovery procedures in the
 
 ## Web development
 
-Use Node `v26.5.0` from `.nvmrc` and the locked dependency set:
+Use the Node version from `.nvmrc` and the locked dependency set:
 
 ```sh
 nvm use

@@ -25,7 +25,7 @@ This is an Nx workspace containing an Angular EPUB reader. Application code live
 
 ## Build, Test, and Development Commands
 
-Use Node `v26.5.0` from `.nvmrc`, then install the locked dependency set with `npm ci`.
+Use the Node version from `.nvmrc`, then install the locked dependency set with `npm ci`.
 
 - `npm start` serves the development app at `http://localhost:4300`.
 - `npx nx build omnia-reader` creates a production build in `dist/apps/omnia-reader/` and enforces configured bundle budgets.

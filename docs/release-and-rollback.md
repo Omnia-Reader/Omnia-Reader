@@ -23,7 +23,7 @@ local-first throughout deployment and rollback.
 
 ## Required verification
 
-Use Node `v26.5.0` from `.nvmrc`, a writable Cargo cache, and the locked
+Use the Node version from `.nvmrc`, a writable Cargo cache, and the locked
 dependencies:
 
 ```sh
