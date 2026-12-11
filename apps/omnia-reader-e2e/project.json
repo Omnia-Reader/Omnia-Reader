@@ -37,7 +37,7 @@
         }
       ],
       "options": {
-        "command": "PLAYWRIGHT_HTML_OPEN=never FIREFOX_E2E=1 REMOTE_SYNC_E2E=1 playwright test --config apps/omnia-reader-e2e/playwright.config.ts --workers=1 sync-compatibility-corpus.spec.ts sync-convergence.spec.ts"
+        "command": "PLAYWRIGHT_HTML_OPEN=never FIREFOX_E2E=1 REMOTE_SYNC_E2E=1 playwright test --config apps/omnia-reader-e2e/playwright.config.ts --workers=1 --retries=0 sync-compatibility-corpus.spec.ts sync-convergence.spec.ts"
       }
     },
     "sync-performance-contract": {

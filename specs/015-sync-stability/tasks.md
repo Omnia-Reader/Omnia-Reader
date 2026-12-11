@@ -294,3 +294,8 @@ weakening existing synchronization semantics.
 
 - [x] T102 Add real exported-archive restore in an empty replacement context with exact editions, association, reading records and preference assertions.
 - [x] T103 Run the rehearsal on Chromium, Firefox and WebKit without retries; retain archive/inventory evidence and commands, and review the test boundary.
+
+### Sprint 022 convergence gate correction
+
+- [x] T100 Explicitly disable Playwright retries in the convergence target and inspect resolved CI configuration for all three browsers.
+- [ ] T101 Resolve the retained Firefox convergence failure and obtain three consecutive zero-retry passes per browser on the corrected candidate.
