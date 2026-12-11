@@ -96,3 +96,30 @@ Linux AMD64 and ARM64.
   health and shutdown on Linux AMD64. The final gateway image reported
   Node 26.15.0 and zero production dependency audit findings during its
   build. The ARM64 image index entry was verified at the registry.
+
+## Rust toolchain refresh
+
+Pin Rust 1.100.1 in `rust-toolchain.toml` for local, desktop CI, and Android CI
+builds. Both CI jobs select the workspace toolchain before building. The
+Android job adds the ARM64 target to that toolchain.
+
+The existing native dependency lock resolves and passes a locked Linux
+`cargo check` with Rust 1.100.1. The check reports two deprecation warnings
+for atomic `fetch_update` calls in the sync broker.
+
+- `npm run native:build -- --bundles deb,appimage --ci --no-sign -- --locked`
+  produced both Linux AMD64 release packages. The executable extracted from
+  the Debian package opened the reader window on an isolated Xvfb display.
+- `npm run android:build -- --debug --apk --aab --target aarch64 --ci -- --locked`
+  produced both debug packages with Java 21 and NDK 29.0.14206865. Android
+  build tools verified the APK signature, application ID, and native library
+  for the `arm64-v8a` ABI.
+
+## Stable Tauri compatibility
+
+The latest stable WebDriver test plugin uses GTK 0.18. Tauri 2.13 needs GTK
+0.19, and Cargo rejects the two `gtk-sys` versions in one lockfile. Upstream
+ships support for the new GTK stack in a WebDriver prerelease. The stable
+candidate uses Tauri 2.12.7 and WebDriver 1.5.1 to preserve the native
+end-to-end gate with stable dependencies.
+[Upstream WebDriver compatibility issue](https://github.com/webdriverio/desktop-mobile/issues/1182)

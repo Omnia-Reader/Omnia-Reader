@@ -367,7 +367,7 @@ jobs:
           cache: npm
 
       - name: Install the pinned Rust toolchain
-        run: rustup toolchain install 1.89.0 --profile minimal
+        run: rustc --version
 
       - name: Install locked dependencies
         run: npm ci
@@ -446,8 +446,8 @@ jobs:
 
       - name: Install the pinned Rust toolchain and Android target
         run: |
-          rustup toolchain install 1.89.0 --profile minimal
-          rustup target add aarch64-linux-android --toolchain 1.89.0
+          rustc --version
+          rustup target add aarch64-linux-android
 
       - name: Install Android SDK and NDK components
         run: |
