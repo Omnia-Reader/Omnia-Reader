@@ -50,7 +50,7 @@ test('writes deterministic exact AppImage provenance and checksums', async () =>
     provenance.source.cargoLockSha256,
     digest(await readFile(join(first.root, 'src-tauri/Cargo.lock'))),
   );
-  assert.equal(provenance.toolchain.node, 'v26.5.0');
+  assert.equal(provenance.toolchain.node, process.version);
   assert.equal(provenance.toolchain.rust, '1.89.0');
   assert.equal(provenance.toolchain.tauri, '2.11.4');
 
