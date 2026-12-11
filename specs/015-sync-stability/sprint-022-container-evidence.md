@@ -54,9 +54,28 @@ The job now explicitly installs `ripgrep` before running the smoke. The local
 host already had this tool; the local pass does not replace the required hosted
 rerun of the corrected workflow.
 
-## Pending boundary
+## Hosted correction passed
 
-[PR #102](https://github.com/Omnia-Reader/Omnia-Reader/pull/102) remains a draft
-pending the new hosted job's result. T053/T089 remain unchecked until that
-result is recorded. This deterministic smoke does not establish public HTTPS,
-real Redis failure injection, live-provider behavior, signing, or promotion.
+Corrected candidate: `e45256456b0f40e809e5cf0bdfb8e3fe5c07e754`.
+Both hosted container jobs passed on 2026-12-11:
+[job 150346747957](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48887497807/job/150346747957)
+and [job 150346947363](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48887506387/job/150346947363).
+The first job's retained artifact is
+[container-smoke-48887497807-1](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48887497807/artifacts/16574174458).
+Its logs explicitly confirm health/readiness `status=ok`, graceful exit 0,
+security/cache assertions, and successful scoped cleanup.
+
+The retained image metadata binds version `ci-48887497807-1` and the corrected
+candidate to web image
+`sha256:ab8d89de539becb9cd56344a968d93b072a052696622afe6c250fe2d8c9809e3`
+and gateway image
+`sha256:46b9496b02a490b09787dc3e7060944363a5a08da16d85c7f85f87ee30ab31a3`.
+These are local immutable runtime image IDs, not registry manifest digests.
+Downloaded evidence is in `/tmp/omnia-sprint-container-hosted-artifact/`; full
+job log: `/tmp/omnia-sprint-container-hosted-green.log`.
+
+T053/T089 are complete for the deterministic container gate.
+[PR #102](https://github.com/Omnia-Reader/Omnia-Reader/pull/102) is ready for
+review; shared-branch integration remains pending. Public HTTPS, real Redis
+failure injection, live-provider behavior, signing, and promotion remain
+separate unverified gates.

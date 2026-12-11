@@ -116,3 +116,23 @@ T007, T008 and T010 remain open pending shared-branch integration through
 [PR #101](https://github.com/Omnia-Reader/Omnia-Reader/pull/101). The seven deferred
 platform issues have no milestone and carry the `priority: lowest` label;
 their current execution positions are 94–100 in `issue-mapping.json`.
+
+## T011 — deterministic hosted container verification
+
+Implemented in `0b06a46`, corrected in `e452564` to install the smoke's required
+`ripgrep` host dependency. Local exact-source smoke passed; the first hosted
+failure was retained, then both corrected hosted container jobs passed with
+image identities, security/cache, readiness, shutdown, and scoped cleanup.
+Full commands, image IDs, first failure and hosted artifact links are in
+[the owning evidence](../015-sync-stability/sprint-022-container-evidence.md).
+[PR #102](https://github.com/Omnia-Reader/Omnia-Reader/pull/102) is ready for review;
+the sprint issue remains open pending shared-branch integration.
+
+## T015–T017 — staging unavailable
+
+On 2026-12-11, repository environment, secret-name and variable-name inventories
+were empty. The user confirmed that no staging environment is available and
+requested that these gates remain pending. No credential values were requested
+or inspected. HTTPS staging, live GitHub two/replacement-device acceptance,
+and the staging Redis lifecycle gate remain unverified; independent work
+continues.

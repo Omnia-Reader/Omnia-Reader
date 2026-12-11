@@ -139,7 +139,7 @@ rebuild.
 - [x] T050 [US3] Implement digest-only staging, canary, acceptance, and rollback in `tools/release/sync-promotion.mjs` and document protected inputs in `deployment/gateway.env.example`
 - [x] T051 [US3] Add a protected live GitHub workflow that rejects untrusted PR execution and uploads only sanitized evidence in `.github/workflows/sync-live-github.yml`
 - [x] T052 [US3] Add build-once OCI digest, SBOM, provenance, scan, signing, canary, and rollback jobs pinned by full commits in `.github/workflows/sync-release.yml`
-- [ ] T053 [US3] Add deterministic container smoke and evidence gates to `.github/workflows/verify.yml`
+- [x] T053 [US3] Add deterministic container smoke and evidence gates to `.github/workflows/verify.yml`
 - [x] T054 [US3] Document routes, readiness, native handoff, Redis rotation/restore, and safe errors in `docs/sync-gateway-api.md`
 - [x] T055 [US3] Document promotion, canary thresholds, rollback, evidence retention, unavailable gates, and diagnostics in `docs/release-and-rollback.md`
 
@@ -273,7 +273,7 @@ weakening existing synchronization semantics.
 - [x] T086 Repair the remaining Chromium and WebKit annotation/navigation acceptance failures with no retries, flakes, skips, or relaxed assertions
 - [ ] T087 Repair Linux packaged native startup and prove the fixture opens through the packaged synchronization journey
 - [ ] T088 Provision the Android SDK deterministically in CI and make the Android-emulator packaged synchronization gate executable
-- [ ] T089 Complete T053 deterministic container CI and current-image security/readiness/shutdown evidence
+- [x] T089 Complete T053 deterministic container CI and current-image security/readiness/shutdown evidence
 - [ ] T090 Complete T038 packaged Linux, Windows, macOS, and Android-emulator synchronization targets
 - [ ] T091 Complete T040 real-Redis lifecycle and packaged synchronization evidence
 - [ ] T092 Run Spec Kit analysis, `$verify-omnia-reader`, `$review-omnia-reader`, formatting, lint, builds, and complete mandatory browser matrices; reconcile documentation and evidence
