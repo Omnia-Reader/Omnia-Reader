@@ -1,0 +1,13 @@
+[[permission]]
+identifier = "allow-native-reader"
+description = "Allows the main reader window to receive and read selected publications and write user-selected backups."
+commands.allow = [
+  "begin_backup_export",
+  "cancel_backup_export",
+  "commit_backup_export",
+  "pick_publications",
+  "read_publication",
+  "take_opened_book_deep_links",
+  "take_opened_publications",
+  "write_backup_chunk",
+]

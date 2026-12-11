@@ -119,7 +119,36 @@ for atomic `fetch_update` calls in the sync broker.
 
 The latest stable WebDriver test plugin uses GTK 0.18. Tauri 2.13 needs GTK
 0.19, and Cargo rejects the two `gtk-sys` versions in one lockfile. Upstream
-ships support for the new GTK stack in a WebDriver prerelease. The stable
-candidate uses Tauri 2.12.7 and WebDriver 1.5.1 to preserve the native
+ships support for the new GTK stack in a WebDriver prerelease. The workspace
+uses Tauri 2.12.7 and WebDriver 1.5.1 to preserve the native
 end-to-end gate with stable dependencies.
 [Upstream WebDriver compatibility issue](https://github.com/webdriverio/desktop-mobile/issues/1182)
+
+The locked runtime uses Tauri 2.12.7, `tauri-build` 2.7.6, JavaScript API
+2.12.5, and CLI 2.12.6. The native plugins use their latest stable versions
+that resolve on this stack. Cargo metadata for Linux, Android, Windows, and
+macOS reports a minimum Rust version of 1.90.
+
+The native startup test exposed missing permissions for the publication
+queue. Grant the eight existing publication and backup commands to the
+local main window through `allow-native-reader`. The two application
+permission files cover all 38 registered commands, and the capability
+restricts them to the main window.
+
+- Locked npm install and test and lint targets for `platform` and
+  `sync-native` passed. The two suites passed 36 tests in total.
+- `npm run release:verify` rebuilt the production web and gateway artifacts,
+  verified the source release manifest, and reported zero production npm
+  audit findings.
+- The Linux native WebDriver journey passed startup PDF import, EPUB
+  single-instance forwarding, exact-edition deep links, and progress
+  restoration after a hard process restart. It ran using a private Xvfb
+  display and D-Bus session on the host. The sandbox denied D-Bus access on
+  the earlier run.
+- The final Linux AMD64 release build produced the Debian package and
+  AppImage. The Android ARM64 debug build produced the APK and AAB.
+  Android build tools verified the APK signature and ABI, and
+  `jarsigner -verify` validated the AAB signature.
+- OSV-Scanner 2.7.1 reported 34 package and advisory matches in the Rust
+  lockfile, down from 39 in the Rust-only commit. It reported no new
+  package and advisory matches.
