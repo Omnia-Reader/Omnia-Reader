@@ -132,69 +132,12 @@ loopback, so deploy it beside the sync gateway in the same network namespace
 the bridge host. Publishing its Docker port from an isolated container network
 is intentionally not a supported exposure model.
 
-Useful verification commands:
+## Verification
 
-```sh
-npx nx test omnia-reader
-npx nx test reader-domain
-npx nx test reader-core
-npx nx test reader-epub
-npx nx test reader-pdf
-npx nx test library-data-access
-npx nx test platform
-npx nx lint omnia-reader
-npx nx lint omnia-reader-e2e
-npx nx build omnia-reader --configuration production
-npx nx run omnia-reader-e2e:e2e -- --project=chromium
-npm run performance:e2e
-PWA_E2E=1 npx nx run omnia-reader-e2e:e2e -- --project=chromium src/offline.spec.ts
-npm run native:e2e
-npm run release:test
-npm run release:verify
-```
-
-Run the local reader gate with `npm run verify:local`. It runs unit tests and
-lint for the reader, platform and library, lints the browser tests, and checks
-the production build and bundle budgets. For a credential-free browser smoke
-test, install Chromium with `npx playwright install --with-deps chromium` and
-run `npm run verify:smoke`. It serves a separate production build on port 4301
-so regular production builds cannot replace the files under a running smoke
-test. Development uses port 4300 and the general browser suite uses 4200. If a
-test server fails to start, check whether another process is using its port.
-
-CI uses the same local gate and runs gateway/sync, native bridge, and release
-checks separately. For local bridge-core tests, install CMake and a C++ compiler,
-then run `npx nx run mega-sdk-bridge:test --skip-nx-cache`. If CMake reports a
-source path from another checkout, move the generated
-`dist/tools/mega-sdk-bridge-core` directory aside and rerun. Use the explicit
-gates to avoid mixing native prerequisites into the local reader test run.
-
-For critical Firefox and touch browser coverage, install the matching browsers
-with `npx playwright install --with-deps chromium firefox webkit`, then run:
-
-```sh
-npx nx build omnia-reader --configuration production
-FIREFOX_E2E=1 MOBILE_E2E=1 npx playwright test \
-  --config apps/omnia-reader-e2e/playwright.config.ts \
-  --project=firefox --project=mobile-chromium --project=mobile-webkit \
-  reader-smoke.spec.ts library-navigation.spec.ts
-```
-
-The release verifier rebuilds the production web app and gateway, checks the
-shared `0.1.0` version, production dependency vulnerabilities, reviewed
-licenses, and immutable bridge inputs, then writes normalized npm, Rust, and
-bridge-source CycloneDX SBOMs plus SHA-256 artifact manifests under
-`dist/release/`. A synchronization release candidate must additionally pass
-`--sync-evidence <accepted-manifest.json>` so the verifier binds accepted gate
-evidence to the exact package version and checked-out commit and includes it in
-the checksummed release output. Accepted evidence also requires a clean Git
-checkout. The no-argument form verifies source artifacts only and is not
-promotion evidence.
-
-Playwright normally uses its installed Chromium. On a development machine with
-only a system Chrome, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to that
-executable. A nonstandard WebKit launcher can be selected with
-`PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH`.
+Start with the [contributor verification guide](docs/verification.md) for the
+clean-checkout Node/browser/build preflight and the shortest local-only,
+full-stack, browser, PWA, and native commands. It also explains failure traces,
+ports, and the boundary between deterministic checks and live/device acceptance.
 
 ## Continuous integration
 

@@ -28,3 +28,35 @@ from locally exercised commands.
 - The ordinary and critical CI jobs explicitly request
   `--trace=retain-on-failure --reporter=line,html` and upload their own
   report and result directories. The PWA gate keeps its existing trace policy.
+
+## Sprint #10 contributor starting point (2026-12-11)
+
+README now links to `docs/verification.md` as the verification entrypoint.
+The guide consolidates existing local-only/full-stack, reader, three-browser,
+PWA, and Linux-native commands. Its clean-checkout preflight checks the exact
+`.nvmrc` version, installs the lockfile and matching browser revisions, builds
+production assets, and launches the isolated Chromium smoke. No runtime target
+or dependency was changed.
+
+Validation:
+
+- Resolved every relative guide link and ran `bash -n` on every `sh` code block:
+  passed. Compared named scripts/targets against `package.json`, app/E2E project
+  definitions, and the Linux workflow dependency list.
+- The documented three-browser reader/navigation smoke passed all 12 cases
+  (four per engine). The same invocation also ran three sync-accessibility
+  cases, for 15 total passes, one worker and zero retries. Exact invocation:
+  `FIREFOX_E2E=1 REMOTE_SYNC_E2E=1 BASE_URL=http://localhost:4389
+PLAYWRIGHT_BROWSERS_PATH=/tmp/omnia-playwright-166 node
+node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts
+--project=chromium --project=firefox --project=webkit --workers=1 --retries=0
+--trace=retain-on-failure --reporter=line --max-failures=1
+sync-accessibility.spec.ts reader-smoke.spec.ts library-navigation.spec.ts`.
+  Log: `/tmp/omnia-sprint-sync-browser.log`.
+- The existing production and PWA commands were exercised for the library
+  recovery change; exact evidence is in `../019-library-usability/evidence.md`.
+  Linux packaged lifecycle evidence is in `../022-first-release-reliability/verification.md`.
+
+This documentation validation is not a new clean-host installation, native
+hardware acceptance, or live-provider run. Android target work and unavailable
+Windows/macOS hardware acceptance are explicitly deferred.
