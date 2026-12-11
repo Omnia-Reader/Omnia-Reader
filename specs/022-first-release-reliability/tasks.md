@@ -341,7 +341,7 @@ Existing scope/evidence: [Mixed import verification](../019-library-usability/mi
 
 ## T022 — Backlog
 
-- [ ] T022 Separate already-owned editions, repaired copies, and failed imports in the import summary
+- [x] T022 Separate already-owned editions, repaired copies, and failed imports in the import summary
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -353,7 +353,7 @@ Acceptance criteria:
 
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
-Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+Existing scope/evidence: [Repaired import verification](../019-library-usability/repaired-import-verification.md).
 
 ## T023 — Backlog
 

@@ -10,3 +10,5 @@
 - [x] T008 Reproduce missing per-file import results and recovery in a keyboard-driven mixed batch regression (sprint #21).
 - [x] T009 Show ordered results for each file and retry failed rows without replaying successful imports.
 - [x] T010 Verify import, retry, focus, and existing library behavior. See [the verification record](mixed-import-verification.md).
+- [x] T011 Reproduce a missing copy classified as already owned (sprint #22).
+- [x] T012 Report repaired copies separately and verify mixed results and restored readability. See [the verification record](repaired-import-verification.md).

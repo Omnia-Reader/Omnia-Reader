@@ -1,4 +1,5 @@
 import {
+  BookImportOutcome,
   BookRecord,
   BookSource,
   detectPublicationFormat,
@@ -1339,19 +1340,24 @@ export class BrowserLibraryRepository
   }
 
   async importBook(source: BookSource): Promise<BookRecord> {
+    return (await this.importBookWithOutcome(source)).book;
+  }
+
+  async importBookWithOutcome(source: BookSource): Promise<BookImportOutcome> {
     const opened = await source.open();
     const blob = opened instanceof Blob ? opened : new Blob([opened]);
     const id = await this.fingerprinter(blob);
     const existing = await this.getBook(id);
 
     if (existing) {
-      if (!(await this.getBookSource(id).catch(() => null))) {
+      const repaired = !(await this.getBookSource(id).catch(() => null));
+      if (repaired) {
         await this.replaceStoredBinary(existing, blob);
       }
       if (!(await this.findLogicalBookByVariant(id))) {
         await this.write(LOGICAL_BOOKS_STORE, logicalBookFromVariant(existing));
       }
-      return existing;
+      return { book: existing, repaired };
     }
 
     const format = detectPublicationFormat(source.name, source.mediaType);
@@ -1395,7 +1401,7 @@ export class BrowserLibraryRepository
       throw error;
     }
 
-    return record;
+    return { book: record, repaired: false };
   }
 
   async storeSyncedBook(book: BookRecord, source: BookSource): Promise<void> {

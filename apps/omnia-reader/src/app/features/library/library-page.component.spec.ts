@@ -114,6 +114,7 @@ describe('LibraryPageComponent', () => {
       books: [],
       added: [],
       duplicates: [],
+      repaired: [],
       failures: [],
     });
     publicationImports.removePublication.mockResolvedValue(undefined);
@@ -1358,6 +1359,7 @@ describe('LibraryPageComponent', () => {
       books: [book],
       added: [],
       duplicates: [book],
+      repaired: [],
       failures: [],
     });
     await fixture.componentInstance.importBooks();
@@ -1370,6 +1372,7 @@ describe('LibraryPageComponent', () => {
       books: [book, book],
       added: [book],
       duplicates: [book],
+      repaired: [],
       failures: [],
     });
     await fixture.componentInstance.importBooks();
@@ -1390,6 +1393,7 @@ describe('LibraryPageComponent', () => {
       books: [book],
       added: [book],
       duplicates: [],
+      repaired: [],
       failures: [
         {
           sourceName: 'damaged.pdf',

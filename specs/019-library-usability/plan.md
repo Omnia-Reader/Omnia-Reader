@@ -24,3 +24,9 @@ and validation path for one replacement. Keep result state in memory and guard
 replacement against a newer batch. Add a browser regression for a mixed batch,
 keyboard activation, picker cancellation, and recovery. No repository schema
 or platform API change is required.
+
+For sprint #22, return the outcome from the existing repository import that
+checks identity and repairs missing binary storage. Keep the existing
+record-only method for callers that do not need classification. The app
+reports the outcome after reader validation. The storage schema and existing
+repair and sync behavior stay the same.

@@ -19,6 +19,7 @@ export interface PublicationImportResult {
   books: readonly BookRecord[];
   added: readonly BookRecord[];
   duplicates: readonly BookRecord[];
+  repaired: readonly BookRecord[];
   failures: readonly PublicationImportFailure[];
 }
 
@@ -28,7 +29,7 @@ export interface PublicationImportFailure {
 }
 
 export type PublicationImportOutcome =
-  | { sourceName: string; status: 'added' | 'duplicate' }
+  | { sourceName: string; status: 'added' | 'duplicate' | 'repaired' }
   | (PublicationImportFailure & { status: 'failed' });
 
 interface PublicationImportRetry {
@@ -142,9 +143,12 @@ export class PublicationImportService {
     const books: BookRecord[] = [];
     const added: BookRecord[] = [];
     const duplicates: BookRecord[] = [];
+    const repaired: BookRecord[] = [];
+    const categories = { added, duplicate: duplicates, repaired };
     const failures: PublicationImportFailure[] = [];
     const outcomes: PublicationImportOutcome[] = [];
-    if (sources.length === 0) return { books, added, duplicates, failures };
+    if (sources.length === 0)
+      return { books, added, duplicates, repaired, failures };
     const visibleBookIds = new Set(
       (await this.repository.listLogicalBooks()).flatMap((logicalBook) =>
         Object.values(logicalBook.variants).filter(
@@ -161,7 +165,9 @@ export class PublicationImportService {
       let imported: BookRecord | null = null;
       let wasVisible = false;
       try {
-        imported = await this.repository.importBook(source);
+        const importOutcome =
+          await this.repository.importBookWithOutcome(source);
+        imported = importOutcome.book;
         wasVisible = visibleBookIds.has(imported.id);
         const book = await this.enrichment.validateAndEnrich(imported);
         if (!wasVisible) {
@@ -207,10 +213,15 @@ export class PublicationImportService {
           }
         }
         books.push(book);
-        (wasVisible ? duplicates : added).push(book);
+        const status = importOutcome.repaired
+          ? 'repaired'
+          : wasVisible
+            ? 'duplicate'
+            : 'added';
+        categories[status].push(book);
         outcomes.push({
           sourceName: source.name,
-          status: wasVisible ? 'duplicate' : 'added',
+          status,
         });
         visibleBookIds.add(book.id);
       } catch (error) {
@@ -254,7 +265,7 @@ export class PublicationImportService {
         }
       }
     }
-    return { books, added, duplicates, failures };
+    return { books, added, duplicates, repaired, failures };
   }
 
   async removePublication(book: BookRecord): Promise<void> {

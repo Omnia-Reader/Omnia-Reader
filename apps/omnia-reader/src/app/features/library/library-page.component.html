@@ -64,6 +64,9 @@
                 @case ('duplicate') {
                   <span> · Already in library</span>
                 }
+                @case ('repaired') {
+                  <span> · Repaired local copy</span>
+                }
                 @case ('failed') {
                   <span> · Failed. {{ outcome.message }}</span>
                   <button

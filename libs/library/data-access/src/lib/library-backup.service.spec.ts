@@ -685,6 +685,10 @@ class MemoryLibraryRepository
     throw new Error('Not implemented for this test');
   }
 
+  async importBookWithOutcome(): Promise<never> {
+    throw new Error('Not implemented for this test');
+  }
+
   async storeSyncedBook(book: BookRecord, source: BookSource): Promise<void> {
     if (!this.books.has(book.id)) {
       this.books.set(book.id, book);

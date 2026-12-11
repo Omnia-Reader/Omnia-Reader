@@ -36,3 +36,11 @@ row can open a picker for one replacement file. Cancelling leaves the result
 intact. Retrying updates only that row and leaves the other outcomes and
 committed books intact. Return focus to the row after the retry or cancellation.
 The picker, desktop drop, and native intake share the same outcome model.
+
+## Repaired copies in import results (sprint #22)
+
+When importing the exact edition restores an unavailable local copy, show
+“Repaired” in its file row and count the repair separately from already-owned
+editions, new books, and failed files. A second occurrence of the repaired
+edition in the same batch is a duplicate. Repair keeps the edition's identity,
+library membership, and reading state.

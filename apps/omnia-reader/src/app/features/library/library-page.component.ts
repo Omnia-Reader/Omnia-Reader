@@ -1161,6 +1161,17 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 function importStatusMessage(result: PublicationImportResult): string | null {
   const added = result.added.length;
   const duplicates = result.duplicates.length;
+  const repaired = result.repaired.length;
+  if (repaired > 0) {
+    const parts = [
+      `${repaired} ${repaired === 1 ? 'copy' : 'copies'} repaired`,
+    ];
+    if (added > 0) parts.push(`${added} added`);
+    if (duplicates > 0) parts.push(`${duplicates} already in your library`);
+    if (result.failures.length > 0)
+      parts.push(`${result.failures.length} failed`);
+    return parts.join('; ') + '.';
+  }
   if (added === 0 && duplicates === 0) {
     return null;
   }

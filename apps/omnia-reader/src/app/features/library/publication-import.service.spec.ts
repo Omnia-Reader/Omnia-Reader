@@ -37,7 +37,7 @@ describe('PublicationImportService', () => {
   const repository = {
     listBooks: vi.fn().mockResolvedValue([]),
     listLogicalBooks: vi.fn().mockResolvedValue([]),
-    importBook: vi.fn().mockResolvedValue(book),
+    importBookWithOutcome: vi.fn().mockResolvedValue({ book, repaired: false }),
     findLogicalBookByVariant: vi.fn().mockResolvedValue(null),
     removeBook: vi.fn().mockResolvedValue(undefined),
   };
@@ -57,7 +57,10 @@ describe('PublicationImportService', () => {
     vi.clearAllMocks();
     repository.listBooks.mockResolvedValue([]);
     repository.listLogicalBooks.mockResolvedValue([]);
-    repository.importBook.mockResolvedValue(book);
+    repository.importBookWithOutcome.mockResolvedValue({
+      book,
+      repaired: false,
+    });
     repository.findLogicalBookByVariant.mockResolvedValue(null);
     repository.removeBook.mockResolvedValue(undefined);
     journal.append.mockResolvedValue(undefined);
@@ -96,9 +99,10 @@ describe('PublicationImportService', () => {
       books: [book],
       added: [book],
       duplicates: [],
+      repaired: [],
       failures: [],
     });
-    expect(repository.importBook).toHaveBeenCalledWith(source);
+    expect(repository.importBookWithOutcome).toHaveBeenCalledWith(source);
     expect(enrichment.validateAndEnrich).toHaveBeenCalledWith(book);
     expect(syncExclusions.include).toHaveBeenCalledWith(book.id);
     expect(journal.append).toHaveBeenCalledWith(
@@ -145,13 +149,16 @@ describe('PublicationImportService', () => {
   it('counts completed files across mixed outcomes without treating a failure as an addition', async () => {
     const service = TestBed.inject(PublicationImportService);
     const broken = { ...source, name: 'broken.pdf' };
-    repository.importBook.mockRejectedValueOnce(new Error('Read failed'));
+    repository.importBookWithOutcome.mockRejectedValueOnce(
+      new Error('Read failed'),
+    );
     const progress = vi.fn();
 
     await expect(
       service.importPublications([broken, source], progress),
     ).resolves.toMatchObject({
       added: [book],
+      repaired: [],
       failures: [{ sourceName: broken.name, message: 'Read failed' }],
     });
     expect(progress.mock.calls.map(([state]) => state)).toEqual([
@@ -170,6 +177,7 @@ describe('PublicationImportService', () => {
       books: [book],
       added: [book],
       duplicates: [],
+      repaired: [],
       failures: [],
     });
   });
@@ -177,7 +185,9 @@ describe('PublicationImportService', () => {
   it('updates only the selected failed row when two files have the same name', async () => {
     const service = TestBed.inject(PublicationImportService);
     const unreadable = { ...source };
-    repository.importBook.mockRejectedValueOnce(new Error('Read failed'));
+    repository.importBookWithOutcome.mockRejectedValueOnce(
+      new Error('Read failed'),
+    );
     await service.importPublications([unreadable, source]);
     const batch = service.outcomes();
     expect(batch).toEqual([
@@ -197,11 +207,9 @@ describe('PublicationImportService', () => {
     await expect(
       service.retryPublication(batch, 0, unreadable),
     ).rejects.toThrow('The import results changed.');
-    expect(repository.importBook.mock.calls.map(([file]) => file)).toEqual([
-      unreadable,
-      source,
-      replacement,
-    ]);
+    expect(
+      repository.importBookWithOutcome.mock.calls.map(([file]) => file),
+    ).toEqual([unreadable, source, replacement]);
   });
 
   it('keeps validated local books when sync metadata lookup fails', async () => {
@@ -214,6 +222,7 @@ describe('PublicationImportService', () => {
         books: [book, book],
         added: [book],
         duplicates: [book],
+        repaired: [],
         failures: [],
       },
     );
@@ -229,6 +238,7 @@ describe('PublicationImportService', () => {
     service.onImported(listener);
     await expect(service.importPublications([source])).resolves.toMatchObject({
       books: [book],
+      repaired: [],
       failures: [],
     });
     expect(listener).toHaveBeenCalledWith([book]);
@@ -277,6 +287,7 @@ describe('PublicationImportService', () => {
       books: [book],
       added: [],
       duplicates: [book],
+      repaired: [],
       failures: [],
     });
 
@@ -297,6 +308,7 @@ describe('PublicationImportService', () => {
       books: [book],
       added: [book],
       duplicates: [],
+      repaired: [],
       failures: [],
     });
 
@@ -328,6 +340,7 @@ describe('PublicationImportService', () => {
       books: [],
       added: [],
       duplicates: [],
+      repaired: [],
       failures: [
         {
           sourceName: 'book.pdf',
@@ -352,6 +365,7 @@ describe('PublicationImportService', () => {
       books: [],
       added: [],
       duplicates: [],
+      repaired: [],
       failures: [
         {
           sourceName: 'book.pdf',
@@ -376,6 +390,7 @@ describe('PublicationImportService', () => {
       books: [],
       added: [],
       duplicates: [],
+      repaired: [],
       failures: [{ message: 'Renderer temporarily unavailable' }],
     });
 
@@ -394,9 +409,9 @@ describe('PublicationImportService', () => {
       fileName: secondSource.name,
       title: 'Second',
     };
-    repository.importBook
-      .mockResolvedValueOnce(book)
-      .mockResolvedValueOnce(secondBook);
+    repository.importBookWithOutcome
+      .mockResolvedValueOnce({ book, repaired: false })
+      .mockResolvedValueOnce({ book: secondBook, repaired: false });
     enrichment.validateAndEnrich
       .mockRejectedValueOnce(new Error('Invalid PDF structure'))
       .mockResolvedValueOnce(secondBook);
@@ -408,6 +423,7 @@ describe('PublicationImportService', () => {
       books: [secondBook],
       added: [secondBook],
       duplicates: [],
+      repaired: [],
       failures: [
         {
           sourceName: 'book.pdf',

@@ -1103,6 +1103,47 @@ test('reports exact-edition duplicate and mixed publication imports', async ({
   await expect(page.getByTestId('library-book')).toHaveCount(2);
 });
 
+test('reports repaired copies separately from owned editions and failed imports', async ({
+  page,
+}) => {
+  const pdf = createPdfFixture();
+  await importPublication(
+    page,
+    'owned.pdf',
+    'application/pdf',
+    pdf,
+    'Omnia PDF Fixture',
+  );
+  await clearStoredPublicationBinaries(page);
+
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import books' }).click();
+  const file = { mimeType: 'application/pdf', buffer: pdf };
+  await (
+    await picker
+  ).setFiles([
+    { ...file, name: 'recover.pdf' },
+    { ...file, name: 'already-owned.pdf' },
+    { ...file, name: 'invalid.pdf', buffer: createMalformedPdfFixture() },
+  ]);
+
+  const results = page.getByRole('region', { name: 'Import results' });
+  const rows = results.getByRole('listitem');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText(/recover\.pdf.*Repaired/s);
+  await expect(rows.nth(1)).toContainText(
+    /already-owned\.pdf.*Already in library/s,
+  );
+  await expect(rows.nth(2)).toContainText(/invalid\.pdf.*Failed.+PDF/is);
+  await expect(page.getByTestId('library-status')).toContainText(
+    '1 copy repaired',
+  );
+  const card = page.getByTestId('library-book');
+  await expect(card).toHaveCount(1);
+  await card.getByRole('button', { name: 'Read PDF' }).click();
+  await expect(page).toHaveURL(/\/reader\//);
+});
+
 test('imports, reads, and resumes a PDF', async ({ page }) => {
   test.setTimeout(90_000);
   await importPublication(

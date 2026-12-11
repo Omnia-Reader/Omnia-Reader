@@ -790,6 +790,10 @@ class MemoryRepository implements LibraryRepository {
     throw new Error('Not used');
   }
 
+  async importBookWithOutcome(): Promise<never> {
+    throw new Error('Not used');
+  }
+
   async storeSyncedBook(book: BookRecord, source: BookSource): Promise<void> {
     this.books.set(book.id, book);
     this.sources.set(book.id, source);

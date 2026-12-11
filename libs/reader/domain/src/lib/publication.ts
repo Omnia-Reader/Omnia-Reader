@@ -242,12 +242,18 @@ export interface SyncResult {
   conflicts: number;
 }
 
+export interface BookImportOutcome {
+  book: BookRecord;
+  repaired: boolean;
+}
+
 export interface LibraryRepository {
   listBooks(): Promise<readonly BookRecord[]>;
   getBook(bookId: string): Promise<BookRecord | null>;
   getBookSource(bookId: string): Promise<BookSource | null>;
   getBookCover(bookId: string): Promise<Blob | null>;
   importBook(source: BookSource): Promise<BookRecord>;
+  importBookWithOutcome(source: BookSource): Promise<BookImportOutcome>;
   storeSyncedBook(book: BookRecord, source: BookSource): Promise<void>;
   updateMetadata(
     bookId: string,
