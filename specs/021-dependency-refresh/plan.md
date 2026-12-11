@@ -271,3 +271,26 @@ binaries at `/tmp/omnia-playwright-166`, a dedicated preview server, one worker,
 and zero retries. Its result and the exact candidate's hosted Verify result
 must be checked before branch alignment. These local checks do not establish
 Windows/macOS runtime, Android-device, or live-provider acceptance.
+
+### Hosted candidate findings
+
+Candidate `8f2e0963a836830eb99c02cbd74dfe72df97afff` was published with a clean
+working tree. Its fresh local focused browser matrix passed 48 cases across
+Chromium, Firefox, and WebKit, followed by all seven Chromium PWA offline
+cases, with one worker and zero retries (`/tmp/omnia-align-browsers3.log`).
+
+[Verify run 48865881958](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48865881958)
+passed the web/gateway/release job, both Chromium shards, both WebKit shards,
+Firefox/mobile Chromium/mobile WebKit smoke, PWA/performance, and Windows and
+macOS bundle jobs. Linux built its bundles, but the packaged lifecycle runner
+failed with `spawn update-desktop-database ENOENT`. Add `desktop-file-utils`
+to the existing Linux dependency installation; do not skip the lifecycle
+journey. The local package database confirms that package owns the command.
+
+Android compiled its native library but Gradle received Maven Central HTTP
+429 responses while fetching Kotlin 2.0.21 dependencies. The failed job log
+is retained at `/tmp/omnia-align-android-hosted.log`; a same-commit Android
+job rerun was requested after the workflow completed. Linux's first failure
+is retained at `/tmp/omnia-align-linux-hosted.log`. Neither initial failure
+is counted as a passing gate. Shared branches remain unchanged until the
+corrected candidate's required verification passes.

@@ -357,6 +357,7 @@ jobs:
             librsvg2-dev \
             patchelf \
             xdg-utils \
+            desktop-file-utils \
             dbus-x11 \
             xvfb
 
