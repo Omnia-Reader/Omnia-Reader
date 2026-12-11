@@ -1,0 +1,87 @@
+import { expect, test, type Page } from '@playwright/test';
+import { createEpubFixture, createPdfFixture } from './publication-fixtures';
+import { openLibraryPublication } from './reader-state-helpers';
+
+test('imports, bookmarks and resumes a local PDF', async ({ page }) => {
+  const title = 'Omnia PDF Fixture';
+  await importAndOpen(
+    page,
+    title,
+    'smoke.pdf',
+    'application/pdf',
+    createPdfFixture(),
+  );
+  const pageStatus = page.getByTestId('reader-page-status');
+  await expect(pageStatus).toHaveText('Page 1 of 2');
+  await page.getByRole('slider', { name: 'Book progress' }).fill('100');
+  await expect(pageStatus).toHaveText('Page 2 of 2');
+  await bookmarkAndReopen(page, title);
+  await expect(pageStatus).toHaveText('Page 2 of 2');
+  await expectBookmarkOnReopen(page);
+});
+
+test('imports, bookmarks and resumes a local EPUB', async ({ page }) => {
+  const title = 'Omnia EPUB Fixture';
+  await importAndOpen(
+    page,
+    title,
+    'smoke.epub',
+    'application/epub+zip',
+    await createEpubFixture(),
+  );
+  const chapterTwo = page
+    .getByTestId('publication-viewport')
+    .frameLocator('iframe')
+    .getByRole('heading', { name: 'Chapter Two', exact: true })
+    .first();
+  await page.getByRole('button', { name: 'Toggle table of contents' }).click();
+  await page
+    .getByRole('button', { name: '2 Chapter Two', exact: true })
+    .click();
+  await expect(chapterTwo).toBeVisible();
+  await bookmarkAndReopen(page, title);
+  await expect(chapterTwo).toBeVisible();
+  await expectBookmarkOnReopen(page);
+});
+
+async function importAndOpen(
+  page: Page,
+  title: string,
+  name: string,
+  mimeType: string,
+  buffer: Buffer,
+): Promise<void> {
+  await page.goto('/library');
+  const pendingPicker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import books' }).click();
+  await (await pendingPicker).setFiles({ name, mimeType, buffer });
+  await openLibraryPublication(page, title, { navigateToLibrary: false });
+}
+
+async function bookmarkAndReopen(page: Page, title: string): Promise<void> {
+  await openBookmarks(page);
+  await page
+    .getByRole('button', { name: 'Add bookmark at current location' })
+    .click();
+  await expect(
+    page.getByRole('button', { name: /^Delete bookmark/ }),
+  ).toHaveCount(1);
+  await openLibraryPublication(page, title);
+}
+
+async function expectBookmarkOnReopen(page: Page): Promise<void> {
+  await openBookmarks(page);
+  await expect(
+    page.getByRole('button', { name: /^Delete bookmark/ }),
+  ).toHaveCount(1);
+}
+
+async function openBookmarks(page: Page): Promise<void> {
+  const actions = page.getByRole('button', { name: 'Toggle reader actions' });
+  if (await actions.isVisible()) {
+    await actions.click();
+    await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: 'Toggle bookmarks' }).click();
+  }
+}

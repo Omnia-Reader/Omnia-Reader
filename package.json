@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "license": "MIT",
   "scripts": {
+    "verify:local": "nx run-many -t test -p omnia-reader reader-domain reader-core reader-epub reader-pdf library-data-access platform && nx run-many -t lint -p omnia-reader omnia-reader-e2e reader-domain reader-core reader-epub reader-pdf library-data-access platform && nx build omnia-reader --configuration production",
+    "verify:smoke": "nx build omnia-reader --configuration=production --outputPath=dist/apps/omnia-reader-smoke && nx run omnia-reader-e2e:smoke",
     "start": "nx serve omnia-reader --port=4300",
     "start:full": "nx run omnia-reader:serve-full --outputStyle=stream",
     "gateway:start": "nx serve sync-gateway",

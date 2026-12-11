@@ -3,11 +3,15 @@ import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
+const isolatedSmoke = process.env['OMNIA_PLAYWRIGHT_SMOKE'] === '1';
+const baseURL = isolatedSmoke
+  ? 'http://localhost:4301'
+  : process.env['BASE_URL'] || 'http://localhost:4200';
 const chromiumExecutablePath =
   process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH'];
 const webkitExecutablePath = process.env['PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH'];
 const firefoxE2EEnabled = process.env['FIREFOX_E2E'] === '1';
+const mobileE2EEnabled = process.env['MOBILE_E2E'] === '1';
 const liveGitHubE2EEnabled = process.env['LIVE_GITHUB_SYNC_E2E'] === '1';
 
 /**
@@ -38,16 +42,16 @@ export default defineConfig({
   webServer: liveGitHubE2EEnabled
     ? undefined
     : {
-        command:
-          'node tools/serve-built-app.mjs dist/apps/omnia-reader/browser 4200',
+        command: isolatedSmoke
+          ? 'node tools/serve-built-app.mjs dist/apps/omnia-reader-smoke/browser 4301'
+          : 'node tools/serve-built-app.mjs dist/apps/omnia-reader/browser 4200',
         cwd: workspaceRoot,
         url: baseURL,
-        reuseExistingServer: !process.env['CI'],
+        reuseExistingServer: !isolatedSmoke && !process.env['CI'],
       },
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL,
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
   projects: [
@@ -80,15 +84,26 @@ export default defineConfig({
       },
     },
 
-    // Uncomment for mobile browsers support
-    /* {
-      name: 'Mobile Chrome',
-      use: { ...devices['Pixel 5'] },
-    },
-    {
-      name: 'Mobile Safari',
-      use: { ...devices['iPhone 12'] },
-    }, */
+    ...(mobileE2EEnabled
+      ? [
+          {
+            name: 'mobile-chromium',
+            testMatch: [
+              '**/reader-smoke.spec.ts',
+              '**/library-navigation.spec.ts',
+            ],
+            use: { ...devices['Pixel 5'] },
+          },
+          {
+            name: 'mobile-webkit',
+            testMatch: [
+              '**/reader-smoke.spec.ts',
+              '**/library-navigation.spec.ts',
+            ],
+            use: { ...devices['iPhone 12'] },
+          },
+        ]
+      : []),
 
     // Uncomment for branded browsers
     /* {

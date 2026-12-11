@@ -153,10 +153,32 @@ npm run release:test
 npm run release:verify
 ```
 
-The workspace-wide test aggregate currently enters a recursive Nx invocation
-through the deferred `mega-sdk-bridge:configure-core` target. Use the explicit
-local-reader commands above until provider/native task orchestration returns to
-scope.
+Run the local reader gate with `npm run verify:local`. It runs unit tests and
+lint for the reader, platform and library, lints the browser tests, and checks
+the production build and bundle budgets. For a credential-free browser smoke
+test, install Chromium with `npx playwright install --with-deps chromium` and
+run `npm run verify:smoke`. It serves a separate production build on port 4301
+so regular production builds cannot replace the files under a running smoke
+test. Development uses port 4300 and the general browser suite uses 4200. If a
+test server fails to start, check whether another process is using its port.
+
+CI uses the same local gate and runs gateway/sync, native bridge, and release
+checks separately. For local bridge-core tests, install CMake and a C++ compiler,
+then run `npx nx run mega-sdk-bridge:test --skip-nx-cache`. If CMake reports a
+source path from another checkout, move the generated
+`dist/tools/mega-sdk-bridge-core` directory aside and rerun. Use the explicit
+gates to avoid mixing native prerequisites into the local reader test run.
+
+For critical Firefox and touch browser coverage, install the matching browsers
+with `npx playwright install --with-deps chromium firefox webkit`, then run:
+
+```sh
+npx nx build omnia-reader --configuration production
+FIREFOX_E2E=1 MOBILE_E2E=1 npx playwright test \
+  --config apps/omnia-reader-e2e/playwright.config.ts \
+  --project=firefox --project=mobile-chromium --project=mobile-webkit \
+  reader-smoke.spec.ts library-navigation.spec.ts
+```
 
 The release verifier rebuilds the production web app and gateway, checks the
 shared `0.1.0` version, production dependency vulnerabilities, reviewed

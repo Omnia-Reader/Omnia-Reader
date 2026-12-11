@@ -38,17 +38,24 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Run project tests
-        run: npx nx run-many -t test --all --skip-nx-cache
+      - name: Run the local reader verification gate
+        run: npm run verify:local
+
+      - name: Test gateway and synchronization projects
+        run: >-
+          npx nx run-many -t test -p sync-gateway sync-core sync-git sync-mega sync-native
+          --skip-nx-cache
+
+      - name: Test the MEGA bridge core
+        run: npx nx run mega-sdk-bridge:test --skip-nx-cache
 
       - name: Test synchronization performance evidence contract
         run: npx nx run omnia-reader-e2e:sync-performance-contract --skip-nx-cache
 
-      - name: Run project lint
-        run: npx nx run-many -t lint --all --skip-nx-cache
-
-      - name: Build the production web application
-        run: npx nx build omnia-reader --configuration production --skip-nx-cache
+      - name: Lint gateway and synchronization projects
+        run: >-
+          npx nx run-many -t lint -p sync-gateway sync-core sync-git sync-mega sync-native
+          --skip-nx-cache
 
       - name: Build the production synchronization gateway
         run: npx nx build sync-gateway --configuration production --skip-nx-cache
@@ -98,6 +105,8 @@ jobs:
         run: npx nx build omnia-reader --configuration production --skip-nx-cache
 
       - name: Run active browser journeys
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ github.workspace }}/dist/browser-report
         run: >-
           PLAYWRIGHT_HTML_OPEN=never
           npx playwright test
@@ -105,6 +114,72 @@ jobs:
           --project=${{ matrix.browser }}
           --workers=1
           --shard=${{ matrix.shard }}
+          --trace=retain-on-failure
+          --reporter=line,html --output=dist/browser-results
+
+      - name: Upload browser reports after failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: browser-${{ matrix.browser }}-${{ strategy.job-index }}-failure
+          path: |
+            dist/browser-report/
+            dist/browser-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  browser-critical:
+    name: Critical browser journeys (${{ matrix.project }})
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: firefox
+            browser: firefox
+          - project: mobile-chromium
+            browser: chromium
+          - project: mobile-webkit
+            browser: webkit
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies and browser
+        run: |
+          npm ci
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Build the production web application
+        run: npx nx build omnia-reader --configuration production --skip-nx-cache
+      - name: Run reader and library smoke tests
+        env:
+          FIREFOX_E2E: '1'
+          MOBILE_E2E: '1'
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ github.workspace }}/dist/browser-report
+        run: >-
+          npx playwright test --config apps/omnia-reader-e2e/playwright.config.ts
+          --trace=retain-on-failure
+          --project=${{ matrix.project }} --workers=1 --reporter=line,html --output=dist/browser-results
+          reader-smoke.spec.ts library-navigation.spec.ts
+      - name: Upload browser reports after failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: browser-${{ matrix.project }}-failure
+          path: |
+            dist/browser-report/
+            dist/browser-results/
+          if-no-files-found: warn
+          retention-days: 7
 
   browser-specialized:
     name: Browser PWA and performance budgets

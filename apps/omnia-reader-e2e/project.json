@@ -20,6 +20,13 @@
         "command": "playwright test"
       }
     },
+    "smoke": {
+      "executor": "nx:run-commands",
+      "options": {
+        "env": { "OMNIA_PLAYWRIGHT_SMOKE": "1" },
+        "command": "node node_modules/@playwright/test/cli.js test --config apps/omnia-reader-e2e/playwright.config.ts --project=chromium --workers=1 --trace=retain-on-failure reader-smoke.spec.ts library-navigation.spec.ts"
+      }
+    },
     "sync-convergence": {
       "executor": "nx:run-commands",
       "parallelism": false,
