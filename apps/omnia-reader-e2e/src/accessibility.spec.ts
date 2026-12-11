@@ -42,7 +42,9 @@ test.afterEach(async ({ page }) => {
   expect(browserFailures.get(page) ?? []).toEqual([]);
 });
 
-test('library has no automated WCAG A or AA violations', async ({ page }) => {
+test('library reading progress and view controls have no automated WCAG A or AA violations', async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   await importPublication(
     page,
@@ -64,6 +66,25 @@ test('library has no automated WCAG A or AA violations', async ({ page }) => {
   ).toBeVisible();
   await expectAccessible(page);
 
+  await page.getByRole('button', { name: 'List view' }).click();
+  await expect(page.getByTestId('library-books')).toHaveAttribute(
+    'data-view',
+    'list',
+  );
+  await expectAccessible(page);
+});
+
+test('library recovery and removal have no automated WCAG A or AA violations', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await importPublication(
+    page,
+    'omnia-library-recovery-accessibility.epub',
+    'application/epub+zip',
+    await createEpubFixture(),
+    'Omnia EPUB Fixture',
+  );
   await clearStoredPublicationBinaries(page);
   await page.reload();
   const recovery = await libraryFormatAction(
@@ -94,13 +115,11 @@ test('library has no automated WCAG A or AA violations', async ({ page }) => {
   ).toBeFocused();
   await expectAccessible(page);
   await removalDialog.getByRole('button', { name: 'Cancel' }).click();
-
-  await page.getByRole('button', { name: 'List view' }).click();
-  await expect(page.getByTestId('library-books')).toHaveAttribute(
-    'data-view',
-    'list',
-  );
-  await expectAccessible(page);
+  await expect(
+    page.getByRole('button', {
+      name: 'Actions for EPUB of Omnia EPUB Fixture',
+    }),
+  ).toBeFocused();
 });
 
 test('settings has no automated WCAG A or AA violations', async ({ page }) => {

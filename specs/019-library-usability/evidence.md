@@ -39,3 +39,18 @@ release gate.
   point, the format menu, and PDF page 2 after reopening. It showed that
   error spacing and the search placeholder needed tightening on narrow screens.
   This was a fixture-based walkthrough rather than participant evidence.
+
+## Browser checks still open
+
+The whole Chromium/WebKit invocation was stopped after repeated WebKit
+timeouts under sustained host load. Chromium identified old menu locators in
+the exact-source replacement cases. Both wrong-source cases and cancellation
+then passed together in an isolated Chromium run.
+
+The accessibility test now separates reading progress and view controls from
+recovery and removal. Both checks passed on Chromium and E2E lint passed.
+Standalone WebKit timed out before the EPUB progress control appeared and
+while waiting for the visible recovery menu trigger to become stable. Neither
+run reported an axe violation before its timeout. The full browser gate remains
+open. These timeouts do not establish whether the same journeys are reliable
+in the CI environment.
