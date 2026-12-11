@@ -292,5 +292,5 @@ weakening existing synchronization semantics.
 
 ## Sprint T018 backup rehearsal
 
-- [ ] T102 Add real exported-archive restore in an empty replacement context with exact editions, association, reading records and preference assertions.
-- [ ] T103 Run the rehearsal on Chromium, Firefox and WebKit without retries; retain archive/inventory evidence and commands, and review the test boundary.
+- [x] T102 Add real exported-archive restore in an empty replacement context with exact editions, association, reading records and preference assertions.
+- [x] T103 Run the rehearsal on Chromium, Firefox and WebKit without retries; retain archive/inventory evidence and commands, and review the test boundary.
