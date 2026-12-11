@@ -1,0 +1,1568 @@
+# Tasks: First-release reliability
+
+Sprint reference: `022-first-release-reliability`.
+
+This publication backlog preserves the 100 ranked activities recovered from the approved planning conversation on 2026-12-11 (session `01a26592-629d-7503-983e-a5aec25d4aee`). See [approved activities](approved-activities.md). Task IDs are scoped to this sprint, not interchangeable with IDs in other specs.
+
+Ranks 1–10 are the two-week commitment for two engineers; 11–20 are stretch; 21–100 remain unmilestoned backlog. Milestone due dates and assignees are unset. Rank is priority, not an assertion that all earlier tasks block later ones.
+
+Before behavioral implementation, amend or create the owning feature's Spec Kit artifacts and follow its implementation, verification, and review skills. This sprint index does not replace existing specifications or relax release gates. GitHub and MEGA remain experimental until their applicable evidence is accepted. Platform, credential, device, and manual accessibility results must remain distinct from build or simulated evidence.
+
+Publishing an issue does not complete its task. Complete the GitHub mapping before starting implementation.
+
+## T001 — Sprint commitment
+
+- [ ] T001 Close the dependency-refresh branch
+
+User outcome: Reviewers can identify and review an exact release candidate.
+
+Acceptance criteria:
+
+- Close the dependency-refresh branch. Review the working-tree changes, separate tooling, reader, and test-harness changes into reviewable commits, and identify the candidate by commit SHA.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T002 — Sprint commitment
+
+- [ ] T002 Run hosted verification on that candidate
+
+User outcome: Readers receive a candidate that has passed the hosted browser and offline gates.
+
+Acceptance criteria:
+
+- Run hosted verification on that candidate. Require the existing `Verify` workflow, all three browser engines, and the Chromium PWA gate. Retain the report for the first failing attempt and track any rerun against the same SHA.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T003 — Sprint commitment
+
+- [ ] T003 Verify the Windows installer on a clean Windows x64 profile
+
+User outcome: Windows readers can install, open and resume their books reliably.
+
+Acceptance criteria:
+
+- Verify the Windows installer on a clean Windows x64 profile. Install, open EPUB and PDF from the file manager, verify single-instance forwarding and exact resume, and record the installer identity and results.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T004 — Sprint commitment
+
+- [ ] T004 Verify the macOS bundle on Apple Silicon
+
+User outcome: macOS readers can install, open and resume their books reliably.
+
+Acceptance criteria:
+
+- Verify the macOS bundle on Apple Silicon. Install on a clean profile, exercise Finder open-with and deep links, verify exact resume after relaunch, and record signing or Gatekeeper limitations separately from runtime results.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T005 — Sprint commitment
+
+- [ ] T005 Verify Android ARM64 on a device
+
+User outcome: Android readers retain their reading position across a forced stop and offline restart.
+
+Acceptance criteria:
+
+- Verify Android ARM64 on a device. Install the candidate APK, import EPUB and PDF via the document picker and share sheet, exercise Back, then force-stop and reopen offline to verify exact resume. Record device, OS, WebView, ABI, and APK identity.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T006 — Sprint commitment
+
+- [ ] T006 Run the Linux journey from the Debian package
+
+User outcome: Linux readers can use the installed package through normal desktop entry points.
+
+Acceptance criteria:
+
+- Run the Linux journey from the Debian package. Use a clean desktop profile and verify file association, EPUB forwarding, PDF navigation, deep links, and hard-restart resume. Fix package startup or desktop registration if the package fails.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T007 — Sprint commitment
+
+- [ ] T007 Make unavailable books recoverable from the library card
+
+User outcome: Readers can recover an unavailable copy without losing reading data.
+
+Acceptance criteria:
+
+- Make unavailable books recoverable from the library card. Show the reason, preserve existing progress and annotations, and expose the existing exact-file replacement action plus synchronized download when available. Verify focus return and clear wrong-edition feedback.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T008 — Sprint commitment
+
+- [ ] T008 Make sync interruption and recovery actionable
+
+User outcome: Readers understand interrupted synchronization and can take the correct recovery action.
+
+Acceptance criteria:
+
+- Make sync interruption and recovery actionable. On the toolbar and Sync settings, identify the active destination, show what remains queued, and present the appropriate retry or reconnect action for offline, cancelled, and expired-session states.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+## T009 — Sprint commitment
+
+- [ ] T009 Run and act on a manual accessibility pass
+
+User outcome: Readers using keyboard or assistive technology can complete core recovery journeys.
+
+Acceptance criteria:
+
+- Run and act on a manual accessibility pass. Cover import, library recovery, reader panels, and sync recovery using keyboard, one desktop screen reader, and TalkBack when the Android device is available. Fix any verified blocker that prevents completing those journeys.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T007](#t007--sprint-commitment), [T008](#t008--sprint-commitment)
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T010 — Sprint commitment
+
+- [ ] T010 Give contributors one starting point for verification
+
+User outcome: Contributors can reproduce the required checks from a clean checkout.
+
+Acceptance criteria:
+
+- Give contributors one starting point for verification. Document the shortest commands for local-only development, full-stack development, browser checks, PWA checks, and native smoke. Include a clean-checkout preflight for Node, browser binaries, and the production build.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+## T011 — Stretch
+
+- [ ] T011 Add the existing deterministic container smoke to hosted `Verify` with image digests, readiness results, and shutdown evidence
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Add the existing deterministic container smoke to hosted `Verify` with image digests, readiness results, and shutdown evidence.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T012 — Stretch
+
+- [ ] T012 Run the existing convergence suite three consecutive times per browser on the release candidate with one worker, zero retries, and retained failure traces
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Run the existing convergence suite three consecutive times per browser on the release candidate with one worker, zero retries, and retained failure traces.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T013 — Stretch
+
+- [ ] T013 Add a packaged Linux sync journey against an isolated simulated gateway. Verify exact bytes, annotations, and progress on a replacement profile
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Add a packaged Linux sync journey against an isolated simulated gateway. Verify exact bytes, annotations, and progress on a replacement profile.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T006](#t006--sprint-commitment)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T014 — Stretch
+
+- [ ] T014 Make an Android emulator smoke job reproducible with pinned SDK inputs, a recorded WebView version, and install-and-launch evidence. Track physical-device results separately
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Make an Android emulator smoke job reproducible with pinned SDK inputs, a recorded WebView version, and install-and-launch evidence. Track physical-device results separately.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T015 — Stretch
+
+- [ ] T015 Qualify disposable HTTPS staging for GitHub synchronization with scoped test repositories, protected credentials, and fixture data
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Qualify disposable HTTPS staging for GitHub synchronization with scoped test repositories, protected credentials, and fixture data.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T016 — Stretch
+
+- [ ] T016 Run live GitHub two-device and replacement-device journeys in staging. Collect import, queued progress, and permission-recovery evidence
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Run live GitHub two-device and replacement-device journeys in staging. Collect import, queued progress, and permission-recovery evidence.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T015](#t015--stretch)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T017 — Stretch
+
+- [ ] T017 Run the Redis-backed gateway lifecycle gate for restart, expiry, provider isolation, and lost Redis connectivity
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Run the Redis-backed gateway lifecycle gate for restart, expiry, provider isolation, and lost Redis connectivity.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T015](#t015--stretch)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T018 — Stretch
+
+- [ ] T018 Add a restore rehearsal using a real exported archive in a clean browser profile. Confirm exact editions, associations, progress, annotations, and preferences
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Add a restore rehearsal using a real exported archive in a clean browser profile. Confirm exact editions, associations, progress, annotations, and preferences.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T019 — Stretch
+
+- [ ] T019 Investigate the initial bundle warning with production chunk attribution. Apply one measured reduction and rerun reader startup checks.
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Investigate the initial bundle warning with production chunk attribution. Apply one measured reduction and rerun reader startup checks. [Recorded bundle baseline](https://github.com/Omnia-Reader/Omnia-Reader/blob/upgrade/web-gateway-dependencies/specs/021-dependency-refresh/plan.md#L70)
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T020 — Stretch
+
+- [ ] T020 Review available stable dependency updates in compatibility groups. Start with lint and test tooling, and evaluate renderer upgrades in separate changes with their own acceptance gates
+
+User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
+
+Acceptance criteria:
+
+- Review available stable dependency updates in compatibility groups. Start with lint and test tooling, and evaluate renderer upgrades in separate changes with their own acceptance gates.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T021 — Backlog
+
+- [ ] T021 Make mixed import results actionable per file with status, reason, and retry where applicable
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Make mixed import results actionable per file with status, reason, and retry where applicable.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T022 — Backlog
+
+- [ ] T022 Separate already-owned editions, repaired copies, and failed imports in the import summary
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Separate already-owned editions, repaired copies, and failed imports in the import summary.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T023 — Backlog
+
+- [ ] T023 Offer cancellation for a multi-file import while keeping books already committed
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Offer cancellation for a multi-file import while keeping books already committed.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T024 — Backlog
+
+- [ ] T024 Preserve the active search, filters, and focused card when returning from the reader
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Preserve the active search, filters, and focused card when returning from the reader.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T025 — Backlog
+
+- [ ] T025 Make the zero-results view explain which search or filter is active and offer a clear reset action
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Make the zero-results view explain which search or filter is active and offer a clear reset action.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T026 — Backlog
+
+- [ ] T026 Benchmark search and filter responsiveness against the existing full-cardinality dataset
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Benchmark search and filter responsiveness against the existing full-cardinality dataset.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/016-library-stress-regressions/spec.md](../../specs/016-library-stress-regressions/spec.md).
+
+## T027 — Backlog
+
+- [ ] T027 Keep library search responsive while cover previews load
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Keep library search responsive while cover previews load.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T028 — Backlog
+
+- [ ] T028 Improve narrow-screen library cards for long titles, enlarged text, and multiple formats
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Improve narrow-screen library cards for long titles, enlarged text, and multiple formats.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T029 — Backlog
+
+- [ ] T029 Surface the preferred reading format where the user chooses which version to open
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Surface the preferred reading format where the user chooses which version to open.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+## T030 — Backlog
+
+- [ ] T030 Explain the effect of format association on preferred format, progress, and edition-specific annotations before confirmation
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Explain the effect of format association on preferred format, progress, and edition-specific annotations before confirmation.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+## T031 — Backlog
+
+- [ ] T031 Make it clear which local format will be removed and whether another format will remain
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Make it clear which local format will be removed and whether another format will remain.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+## T032 — Backlog
+
+- [ ] T032 Clarify the consequences of device-only removal and remote deletion at their respective confirmation steps
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Clarify the consequences of device-only removal and remote deletion at their respective confirmation steps.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+## T033 — Backlog
+
+- [ ] T033 Distinguish missing bytes, permission failure, and integrity quarantine in recovery guidance
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Distinguish missing bytes, permission failure, and integrity quarantine in recovery guidance.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T034 — Backlog
+
+- [ ] T034 Make recovery diagnostics available from a failed card with a preview of included data
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Make recovery diagnostics available from a failed card with a preview of included data.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T035 — Backlog
+
+- [ ] T035 Offer an explicit metadata refresh for a book whose metadata extraction failed
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Offer an explicit metadata refresh for a book whose metadata extraction failed.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T036 — Backlog
+
+- [ ] T036 Normalize fallback titles derived from filenames while preserving the original filename for export and diagnostics
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Normalize fallback titles derived from filenames while preserving the original filename for export and diagnostics.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T037 — Backlog
+
+- [ ] T037 Add multilingual title and author search fixtures covering diacritics and mixed scripts
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Add multilingual title and author search fixtures covering diacritics and mixed scripts.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T038 — Backlog
+
+- [ ] T038 Verify file-picker cancellation from import, replacement, and restore returns focus and leaves the library intact
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Verify file-picker cancellation from import, replacement, and restore returns focus and leaves the library intact.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+## T039 — Backlog
+
+- [ ] T039 Add keyboard regression coverage for opening, exporting, and recovering a specific format from a multi-format card
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Add keyboard regression coverage for opening, exporting, and recovering a specific format from a multi-format card.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+## T040 — Backlog
+
+- [ ] T040 Test re-import, duplicate repair, and exact-byte recovery after a browser restart with storage constrained
+
+User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
+
+Acceptance criteria:
+
+- Test re-import, duplicate repair, and exact-byte recovery after a browser restart with storage constrained.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+## T041 — Backlog
+
+- [ ] T041 Make the current location and the next available navigation action clear after a book opens
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Make the current location and the next available navigation action clear after a book opens.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T042 — Backlog
+
+- [ ] T042 Distinguish active loading, password-required, unavailable, and rendering-failed states in the reader
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Distinguish active loading, password-required, unavailable, and rendering-failed states in the reader.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T043 — Backlog
+
+- [ ] T043 Give slow EPUB or PDF opens a clear way back to the library while underlying work is cancelled
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Give slow EPUB or PDF opens a clear way back to the library while underlying work is cancelled.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T044 — Backlog
+
+- [ ] T044 Keep focus predictable when a chapter transition and a panel action overlap
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Keep focus predictable when a chapter transition and a panel action overlap.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T045 — Backlog
+
+- [ ] T045 Standardize Escape and Back behavior across TOC, bookmarks, search, settings, and annotation panels
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Standardize Escape and Back behavior across TOC, bookmarks, search, settings, and annotation panels.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T046 — Backlog
+
+- [ ] T046 Verify search navigation keeps the active result visible and announces result position
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Verify search navigation keeps the active result visible and announces result position.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T047 — Backlog
+
+- [ ] T047 Preserve a same-book search query when toggling the search panel
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Preserve a same-book search query when toggling the search panel.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T048 — Backlog
+
+- [ ] T048 Add distinct search feedback for indexing, no matches, and a failed search
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Add distinct search feedback for indexing, no matches, and a failed search.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T049 — Backlog
+
+- [ ] T049 Verify progress dragging, keyboard adjustment, and cancellation in LTR and RTL books
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Verify progress dragging, keyboard adjustment, and cancellation in LTR and RTL books.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/009-draggable-book-progress/spec.md](../../specs/009-draggable-book-progress/spec.md).
+
+## T050 — Backlog
+
+- [ ] T050 Improve progress announcements so screen readers receive meaningful location changes during rapid navigation
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Improve progress announcements so screen readers receive meaningful location changes during rapid navigation.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/009-draggable-book-progress/spec.md](../../specs/009-draggable-book-progress/spec.md).
+
+## T051 — Backlog
+
+- [ ] T051 Make EPUB fixed-layout settings explain which appearance controls are available for the open book
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Make EPUB fixed-layout settings explain which appearance controls are available for the open book.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T052 — Backlog
+
+- [ ] T052 Verify representative legacy EPUB locators and annotations reopen after moving chapters into sandboxed inline frames
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Verify representative legacy EPUB locators and annotations reopen after moving chapters into sandboxed inline frames.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T053 — Backlog
+
+- [ ] T053 Expand the EPUB corpus with XML namespaces, SVG, embedded fonts, and fixed-layout spreads
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Expand the EPUB corpus with XML namespaces, SVG, embedded fonts, and fixed-layout spreads.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T054 — Backlog
+
+- [ ] T054 Add regression coverage for blank or stale PDF pages after zoom, rotate, resize, and reopen
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Add regression coverage for blank or stale PDF pages after zoom, rotate, resize, and reopen.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T055 — Backlog
+
+- [ ] T055 Verify password prompt retry, cancellation, focus return, and reopening an encrypted PDF
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Verify password prompt retry, cancellation, focus return, and reopening an encrypted PDF.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T056 — Backlog
+
+- [ ] T056 Keep the saved quote and note inspectable when an annotation’s rendered anchor can no longer be resolved
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Keep the saved quote and note inspectable when an annotation’s rendered anchor can no longer be resolved.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/018-annotation-review-fixes/spec.md](../../specs/018-annotation-review-fixes/spec.md).
+
+## T057 — Backlog
+
+- [ ] T057 Improve annotation editing feedback for saving, saved, and retryable failure
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Improve annotation editing feedback for saving, saved, and retryable failure.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/018-annotation-review-fixes/spec.md](../../specs/018-annotation-review-fixes/spec.md).
+
+## T058 — Backlog
+
+- [ ] T058 Verify annotation export filename, UTF-8 content, and selected scope on all three engines
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Verify annotation export filename, UTF-8 content, and selected scope on all three engines.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/018-annotation-review-fixes/spec.md](../../specs/018-annotation-review-fixes/spec.md).
+
+## T059 — Backlog
+
+- [ ] T059 Test keyboard and touch access to reader controls at high zoom, large text, and narrow landscape widths
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Test keyboard and touch access to reader controls at high zoom, large text, and narrow landscape widths.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T060 — Backlog
+
+- [ ] T060 Test immersive mode entry and exit, visible focus, and shortcut hints with a keyboard and mobile assistive technology
+
+User outcome: Readers can navigate and annotate books with predictable, accessible controls.
+
+Acceptance criteria:
+
+- Test immersive mode entry and exit, visible focus, and shortcut hints with a keyboard and mobile assistive technology.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+## T061 — Backlog
+
+- [ ] T061 Test provider switching with queued changes and verify that destination-specific status and history stay scoped
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Test provider switching with queued changes and verify that destination-specific status and history stay scoped.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+## T062 — Backlog
+
+- [ ] T062 Show the next retry time during provider backoff and refresh it when connectivity changes
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Show the next retry time during provider backoff and refresh it when connectivity changes.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+## T063 — Backlog
+
+- [ ] T063 Verify cancellation of both upload and download retains the correct retryable work
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Verify cancellation of both upload and download retains the correct retryable work.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+## T064 — Backlog
+
+- [ ] T064 Test abrupt termination at transfer, manifest publication, and acknowledgement boundaries with simulated providers
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Test abrupt termination at transfer, manifest publication, and acknowledgement boundaries with simulated providers.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T065 — Backlog
+
+- [ ] T065 Add long-offline, two-device tests for conflicting bookmarks, annotation edits, and tombstones
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Add long-offline, two-device tests for conflicting bookmarks, annotation edits, and tombstones.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T066 — Backlog
+
+- [ ] T066 Verify Android session-only behavior after restart and make the required reconnect step clear
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Verify Android session-only behavior after restart and make the required reconnect step clear.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+## T067 — Backlog
+
+- [ ] T067 Test expired or revoked desktop sessions against the packaged credential-store path
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Test expired or revoked desktop sessions against the packaged credential-store path.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: [T003](#t003--sprint-commitment), [T004](#t004--sprint-commitment), [T006](#t006--sprint-commitment)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T068 — Backlog
+
+- [ ] T068 Verify stale repository and folder selection recovery following a permission change
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Verify stale repository and folder selection recovery following a permission change.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+## T069 — Backlog
+
+- [ ] T069 Run live MEGA acceptance with private fixtures for sign-in, folder selection, transfer, and interruption recovery
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Run live MEGA acceptance with private fixtures for sign-in, folder selection, transfer, and interruption recovery.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T070 — Backlog
+
+- [ ] T070 Qualify the live GitHub rate-limit path in staging and verify the UI, persisted backoff, and reconnect behavior
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Qualify the live GitHub rate-limit path in staging and verify the UI, persisted backoff, and reconnect behavior.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: [T015](#t015--stretch)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T071 — Backlog
+
+- [ ] T071 Test storage-quota exhaustion during import, replacement, and restore, including cleanup and continued access to healthy books
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Test storage-quota exhaustion during import, replacement, and restore, including cleanup and continued access to healthy books.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T072 — Backlog
+
+- [ ] T072 Add explicit browser IndexedDB fallback coverage when OPFS is unavailable
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Add explicit browser IndexedDB fallback coverage when OPFS is unavailable.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T073 — Backlog
+
+- [ ] T073 Verify lazy binary migration resumes safely after interruption
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Verify lazy binary migration resumes safely after interruption.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T074 — Backlog
+
+- [ ] T074 Show a clear backup preflight summary of included books, skipped entries, and any detected conflicts
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Show a clear backup preflight summary of included books, skipped entries, and any detected conflicts.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T075 — Backlog
+
+- [ ] T075 Exercise archive restore cancellation and stale-preview confirmation against concurrent local changes
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Exercise archive restore cancellation and stale-preview confirmation against concurrent local changes.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+- For changed behavior, add a focused regression scenario before implementation and verify the observable result; include failure recovery and keyboard/focus behavior where applicable.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T076 — Backlog
+
+- [ ] T076 Profile large archive export and restore on a constrained Android device and a desktop host
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Profile large archive export and restore on a constrained Android device and a desktop host.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+## T077 — Backlog
+
+- [ ] T077 Verify a PWA update while a reader has unsaved or queued progress, including exact resume after reload
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Verify a PWA update while a reader has unsaved or queued progress, including exact resume after reload.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T078 — Backlog
+
+- [ ] T078 Run an offline cold start after a service-worker update and confirm existing library access and settings
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Run an offline cold start after a service-worker update and confirm existing library access and settings.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T079 — Backlog
+
+- [ ] T079 Practice staging backup restoration and rollback with synthetic provider state and recorded recovery steps
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Practice staging backup restoration and rollback with synthetic provider state and recorded recovery steps.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T015](#t015--stretch)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T080 — Backlog
+
+- [ ] T080 Verify clean-profile recovery from a remote library with device exclusions, unavailable publications, and reconciled formats
+
+User outcome: Readers retain their data and can recover synchronization and offline access.
+
+Acceptance criteria:
+
+- Verify clean-profile recovery from a remote library with device exclusions, unavailable publications, and reconciled formats.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T081 — Backlog
+
+- [ ] T081 Remove remaining duplicated storage schema version pins from browser fixtures where the application owns database initialization
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Remove remaining duplicated storage schema version pins from browser fixtures where the application owns database initialization.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T082 — Backlog
+
+- [ ] T082 Make test reports identify the browser, provider, publication format, device, and stage that failed
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Make test reports identify the browser, provider, publication format, device, and stage that failed.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+## T083 — Backlog
+
+- [ ] T083 Add named sync test steps for connect, transfer, converge, tombstone, and replacement to make failures easier to locate
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Add named sync test steps for connect, transfer, converge, tombstone, and replacement to make failures easier to locate.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+## T084 — Backlog
+
+- [ ] T084 Record CI shard durations and rebalance heavy browser files from actual timings
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Record CI shard durations and rebalance heavy browser files from actual timings.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+## T085 — Backlog
+
+- [ ] T085 Make the critical Firefox subset part of the default contributor verification where its browser binary is available
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Make the critical Firefox subset part of the default contributor verification where its browser binary is available.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+## T086 — Backlog
+
+- [ ] T086 Add a repeatable local recipe for reproducing a failed hosted browser case from its trace and exact commit
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Add a repeatable local recipe for reproducing a failed hosted browser case from its trace and exact commit.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+## T087 — Backlog
+
+- [ ] T087 Record production initial bundle, engine chunks, and worker sizes in CI for change-by-change comparison
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Record production initial bundle, engine chunks, and worker sizes in CI for change-by-change comparison.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+## T088 — Backlog
+
+- [ ] T088 Benchmark cold open, warm reopen, and repeated format switching on the reference EPUB and PDF corpus
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Benchmark cold open, warm reopen, and repeated format switching on the reference EPUB and PDF corpus.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+## T089 — Backlog
+
+- [ ] T089 Profile repeated open-and-close cycles for retained frames, canvases, workers, and object URLs
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Profile repeated open-and-close cycles for retained frames, canvases, workers, and object URLs.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+## T090 — Backlog
+
+- [ ] T090 Qualify the packaged desktop performance driver against an exact installer identity before collecting release metrics
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Qualify the packaged desktop performance driver against an exact installer identity before collecting release metrics.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T003](#t003--sprint-commitment), [T004](#t004--sprint-commitment), [T006](#t006--sprint-commitment)
+
+Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+## T091 — Backlog
+
+- [ ] T091 Qualify the Android performance driver against exact APK, instrumentation, and WebView identities
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Qualify the Android performance driver against exact APK, instrumentation, and WebView identities.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T005](#t005--sprint-commitment)
+
+Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+## T092 — Backlog
+
+- [ ] T092 Evaluate EPUB and PDF renderer updates independently against saved locators, accessibility, and offline behavior
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Evaluate EPUB and PDF renderer updates independently against saved locators, accessibility, and offline behavior.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T093 — Backlog
+
+- [ ] T093 Evaluate archive-library updates against old backups, malformed inputs, cancellation, and memory use
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Evaluate archive-library updates against old backups, malformed inputs, cancellation, and memory use.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T094 — Backlog
+
+- [ ] T094 Evaluate ESLint, Vitest, jsdom, and SWC upgrades separately against Nx, Angular, and the existing test discovery
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Evaluate ESLint, Vitest, jsdom, and SWC upgrades separately against Nx, Angular, and the existing test discovery.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T095 — Backlog
+
+- [ ] T095 Recheck Tauri and WebDriver stable compatibility together. Upgrade the tuple only when the Linux lifecycle gate can run on stable components
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Recheck Tauri and WebDriver stable compatibility together. Upgrade the tuple only when the Linux lifecycle gate can run on stable components.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T096 — Backlog
+
+- [ ] T096 Review pinned MEGA SDK and bridge dependencies separately and rebuild the SDK-linked bridge and container smoke
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Review pinned MEGA SDK and bridge dependencies separately and rebuild the SDK-linked bridge and container smoke.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T097 — Backlog
+
+- [ ] T097 Generate and review native and bridge SBOMs and scan the exact packaged artifacts before signing
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Generate and review native and bridge SBOMs and scan the exact packaged artifacts before signing.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T001](#t001--sprint-commitment)
+
+Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+## T098 — Backlog
+
+- [ ] T098 Rehearse signed artifact promotion and rollback in the protected staging workflow using immutable digests
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Rehearse signed artifact promotion and rollback in the protected staging workflow using immutable digests.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T002](#t002--sprint-commitment), [T097](#t097--backlog)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T099 — Backlog
+
+- [ ] T099 Reconcile open Spec Kit tasks with exact-commit evidence and close only the tasks whose recorded gates passed
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Reconcile open Spec Kit tasks with exact-commit evidence and close only the tasks whose recorded gates passed.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+## T100 — Backlog
+
+- [ ] T100 Run the full promotion evidence workflow when every required platform and provider gate is available. Promote GitHub support only after its evidence is accepted and verified again on the distributable commit
+
+User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
+
+Acceptance criteria:
+
+- Run the full promotion evidence workflow when every required platform and provider gate is available. Promote GitHub support only after its evidence is accepted and verified again on the distributable commit.
+- Attach the exact command or manual steps, candidate commit, relevant environment/artifact identity, and observed result. Record unavailable gates explicitly; do not mark an unverified gate passed.
+
+Prerequisites: [T002](#t002--sprint-commitment), [T003](#t003--sprint-commitment), [T004](#t004--sprint-commitment), [T005](#t005--sprint-commitment), [T006](#t006--sprint-commitment), [T011](#t011--stretch), [T012](#t012--stretch), [T013](#t013--stretch), [T014](#t014--stretch), [T015](#t015--stretch), [T016](#t016--stretch), [T017](#t017--stretch), [T069](#t069--backlog), [T097](#t097--backlog), [T098](#t098--backlog), [T099](#t099--backlog)
+
+Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).

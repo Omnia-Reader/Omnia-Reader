@@ -1,0 +1,802 @@
+[
+  {
+    "rank": 1,
+    "id": "T001",
+    "title": "T001: Close the dependency-refresh branch",
+    "number": 1,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/1",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 2,
+    "id": "T002",
+    "title": "T002: Run hosted verification on that candidate",
+    "number": 2,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/2",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 3,
+    "id": "T003",
+    "title": "T003: Verify the Windows installer on a clean Windows x64 profile",
+    "number": 3,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/3",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 4,
+    "id": "T004",
+    "title": "T004: Verify the macOS bundle on Apple Silicon",
+    "number": 4,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/4",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 5,
+    "id": "T005",
+    "title": "T005: Verify Android ARM64 on a device",
+    "number": 5,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/5",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 6,
+    "id": "T006",
+    "title": "T006: Run the Linux journey from the Debian package",
+    "number": 6,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/6",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 7,
+    "id": "T007",
+    "title": "T007: Make unavailable books recoverable from the library card",
+    "number": 7,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/7",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 8,
+    "id": "T008",
+    "title": "T008: Make sync interruption and recovery actionable",
+    "number": 8,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/8",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 9,
+    "id": "T009",
+    "title": "T009: Run and act on a manual accessibility pass",
+    "number": 9,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/9",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 10,
+    "id": "T010",
+    "title": "T010: Give contributors one starting point for verification",
+    "number": 10,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/10",
+    "tier": "Sprint commitment"
+  },
+  {
+    "rank": 11,
+    "id": "T011",
+    "title": "T011: Add the existing deterministic container smoke to hosted `Verify` with image digests, readiness results, and shutdown evidence",
+    "number": 11,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/11",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 12,
+    "id": "T012",
+    "title": "T012: Run the existing convergence suite three consecutive times per browser on the release candidate with one worker, zero retries, and retained failure traces",
+    "number": 12,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/12",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 13,
+    "id": "T013",
+    "title": "T013: Add a packaged Linux sync journey against an isolated simulated gateway. Verify exact bytes, annotations, and progress on a replacement profile",
+    "number": 13,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/13",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 14,
+    "id": "T014",
+    "title": "T014: Make an Android emulator smoke job reproducible with pinned SDK inputs, a recorded WebView version, and install-and-launch evidence. Track physical-device results separately",
+    "number": 14,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/14",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 15,
+    "id": "T015",
+    "title": "T015: Qualify disposable HTTPS staging for GitHub synchronization with scoped test repositories, protected credentials, and fixture data",
+    "number": 15,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/15",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 16,
+    "id": "T016",
+    "title": "T016: Run live GitHub two-device and replacement-device journeys in staging. Collect import, queued progress, and permission-recovery evidence",
+    "number": 16,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/16",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 17,
+    "id": "T017",
+    "title": "T017: Run the Redis-backed gateway lifecycle gate for restart, expiry, provider isolation, and lost Redis connectivity",
+    "number": 17,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/17",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 18,
+    "id": "T018",
+    "title": "T018: Add a restore rehearsal using a real exported archive in a clean browser profile. Confirm exact editions, associations, progress, annotations, and preferences",
+    "number": 18,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/18",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 19,
+    "id": "T019",
+    "title": "T019: Investigate the initial bundle warning with production chunk attribution. Apply one measured reduction and rerun reader startup checks.",
+    "number": 19,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/19",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 20,
+    "id": "T020",
+    "title": "T020: Review available stable dependency updates in compatibility groups. Start with lint and test tooling, and evaluate renderer upgrades in separate changes with their own acceptance gates",
+    "number": 20,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/20",
+    "tier": "Stretch"
+  },
+  {
+    "rank": 21,
+    "id": "T021",
+    "title": "T021: Make mixed import results actionable per file with status, reason, and retry where applicable",
+    "number": 21,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/21",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 22,
+    "id": "T022",
+    "title": "T022: Separate already-owned editions, repaired copies, and failed imports in the import summary",
+    "number": 22,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/22",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 23,
+    "id": "T023",
+    "title": "T023: Offer cancellation for a multi-file import while keeping books already committed",
+    "number": 23,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/23",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 24,
+    "id": "T024",
+    "title": "T024: Preserve the active search, filters, and focused card when returning from the reader",
+    "number": 24,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/24",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 25,
+    "id": "T025",
+    "title": "T025: Make the zero-results view explain which search or filter is active and offer a clear reset action",
+    "number": 25,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/25",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 26,
+    "id": "T026",
+    "title": "T026: Benchmark search and filter responsiveness against the existing full-cardinality dataset",
+    "number": 26,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/26",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 27,
+    "id": "T027",
+    "title": "T027: Keep library search responsive while cover previews load",
+    "number": 27,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/27",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 28,
+    "id": "T028",
+    "title": "T028: Improve narrow-screen library cards for long titles, enlarged text, and multiple formats",
+    "number": 28,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/28",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 29,
+    "id": "T029",
+    "title": "T029: Surface the preferred reading format where the user chooses which version to open",
+    "number": 29,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/29",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 30,
+    "id": "T030",
+    "title": "T030: Explain the effect of format association on preferred format, progress, and edition-specific annotations before confirmation",
+    "number": 30,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/30",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 31,
+    "id": "T031",
+    "title": "T031: Make it clear which local format will be removed and whether another format will remain",
+    "number": 31,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/31",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 32,
+    "id": "T032",
+    "title": "T032: Clarify the consequences of device-only removal and remote deletion at their respective confirmation steps",
+    "number": 32,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/32",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 33,
+    "id": "T033",
+    "title": "T033: Distinguish missing bytes, permission failure, and integrity quarantine in recovery guidance",
+    "number": 33,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/33",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 34,
+    "id": "T034",
+    "title": "T034: Make recovery diagnostics available from a failed card with a preview of included data",
+    "number": 34,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/34",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 35,
+    "id": "T035",
+    "title": "T035: Offer an explicit metadata refresh for a book whose metadata extraction failed",
+    "number": 35,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/35",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 36,
+    "id": "T036",
+    "title": "T036: Normalize fallback titles derived from filenames while preserving the original filename for export and diagnostics",
+    "number": 36,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/36",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 37,
+    "id": "T037",
+    "title": "T037: Add multilingual title and author search fixtures covering diacritics and mixed scripts",
+    "number": 37,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/37",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 38,
+    "id": "T038",
+    "title": "T038: Verify file-picker cancellation from import, replacement, and restore returns focus and leaves the library intact",
+    "number": 38,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/38",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 39,
+    "id": "T039",
+    "title": "T039: Add keyboard regression coverage for opening, exporting, and recovering a specific format from a multi-format card",
+    "number": 39,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/39",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 40,
+    "id": "T040",
+    "title": "T040: Test re-import, duplicate repair, and exact-byte recovery after a browser restart with storage constrained",
+    "number": 40,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/40",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 41,
+    "id": "T041",
+    "title": "T041: Make the current location and the next available navigation action clear after a book opens",
+    "number": 41,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/41",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 42,
+    "id": "T042",
+    "title": "T042: Distinguish active loading, password-required, unavailable, and rendering-failed states in the reader",
+    "number": 42,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/42",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 43,
+    "id": "T043",
+    "title": "T043: Give slow EPUB or PDF opens a clear way back to the library while underlying work is cancelled",
+    "number": 43,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/43",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 44,
+    "id": "T044",
+    "title": "T044: Keep focus predictable when a chapter transition and a panel action overlap",
+    "number": 44,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/44",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 45,
+    "id": "T045",
+    "title": "T045: Standardize Escape and Back behavior across TOC, bookmarks, search, settings, and annotation panels",
+    "number": 45,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/45",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 46,
+    "id": "T046",
+    "title": "T046: Verify search navigation keeps the active result visible and announces result position",
+    "number": 46,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/46",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 47,
+    "id": "T047",
+    "title": "T047: Preserve a same-book search query when toggling the search panel",
+    "number": 47,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/47",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 48,
+    "id": "T048",
+    "title": "T048: Add distinct search feedback for indexing, no matches, and a failed search",
+    "number": 48,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/48",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 49,
+    "id": "T049",
+    "title": "T049: Verify progress dragging, keyboard adjustment, and cancellation in LTR and RTL books",
+    "number": 49,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/49",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 50,
+    "id": "T050",
+    "title": "T050: Improve progress announcements so screen readers receive meaningful location changes during rapid navigation",
+    "number": 50,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/50",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 51,
+    "id": "T051",
+    "title": "T051: Make EPUB fixed-layout settings explain which appearance controls are available for the open book",
+    "number": 51,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/51",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 52,
+    "id": "T052",
+    "title": "T052: Verify representative legacy EPUB locators and annotations reopen after moving chapters into sandboxed inline frames",
+    "number": 52,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/52",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 53,
+    "id": "T053",
+    "title": "T053: Expand the EPUB corpus with XML namespaces, SVG, embedded fonts, and fixed-layout spreads",
+    "number": 53,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/53",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 54,
+    "id": "T054",
+    "title": "T054: Add regression coverage for blank or stale PDF pages after zoom, rotate, resize, and reopen",
+    "number": 54,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/54",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 55,
+    "id": "T055",
+    "title": "T055: Verify password prompt retry, cancellation, focus return, and reopening an encrypted PDF",
+    "number": 55,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/55",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 56,
+    "id": "T056",
+    "title": "T056: Keep the saved quote and note inspectable when an annotation\u2019s rendered anchor can no longer be resolved",
+    "number": 56,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/56",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 57,
+    "id": "T057",
+    "title": "T057: Improve annotation editing feedback for saving, saved, and retryable failure",
+    "number": 57,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/57",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 58,
+    "id": "T058",
+    "title": "T058: Verify annotation export filename, UTF-8 content, and selected scope on all three engines",
+    "number": 58,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/58",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 59,
+    "id": "T059",
+    "title": "T059: Test keyboard and touch access to reader controls at high zoom, large text, and narrow landscape widths",
+    "number": 59,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/59",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 60,
+    "id": "T060",
+    "title": "T060: Test immersive mode entry and exit, visible focus, and shortcut hints with a keyboard and mobile assistive technology",
+    "number": 60,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/60",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 61,
+    "id": "T061",
+    "title": "T061: Test provider switching with queued changes and verify that destination-specific status and history stay scoped",
+    "number": 61,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/61",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 62,
+    "id": "T062",
+    "title": "T062: Show the next retry time during provider backoff and refresh it when connectivity changes",
+    "number": 62,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/62",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 63,
+    "id": "T063",
+    "title": "T063: Verify cancellation of both upload and download retains the correct retryable work",
+    "number": 63,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/63",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 64,
+    "id": "T064",
+    "title": "T064: Test abrupt termination at transfer, manifest publication, and acknowledgement boundaries with simulated providers",
+    "number": 64,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/64",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 65,
+    "id": "T065",
+    "title": "T065: Add long-offline, two-device tests for conflicting bookmarks, annotation edits, and tombstones",
+    "number": 65,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/65",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 66,
+    "id": "T066",
+    "title": "T066: Verify Android session-only behavior after restart and make the required reconnect step clear",
+    "number": 66,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/66",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 67,
+    "id": "T067",
+    "title": "T067: Test expired or revoked desktop sessions against the packaged credential-store path",
+    "number": 67,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/67",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 68,
+    "id": "T068",
+    "title": "T068: Verify stale repository and folder selection recovery following a permission change",
+    "number": 68,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/68",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 69,
+    "id": "T069",
+    "title": "T069: Run live MEGA acceptance with private fixtures for sign-in, folder selection, transfer, and interruption recovery",
+    "number": 69,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/69",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 70,
+    "id": "T070",
+    "title": "T070: Qualify the live GitHub rate-limit path in staging and verify the UI, persisted backoff, and reconnect behavior",
+    "number": 70,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/70",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 71,
+    "id": "T071",
+    "title": "T071: Test storage-quota exhaustion during import, replacement, and restore, including cleanup and continued access to healthy books",
+    "number": 71,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/71",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 72,
+    "id": "T072",
+    "title": "T072: Add explicit browser IndexedDB fallback coverage when OPFS is unavailable",
+    "number": 72,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/72",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 73,
+    "id": "T073",
+    "title": "T073: Verify lazy binary migration resumes safely after interruption",
+    "number": 73,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/73",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 74,
+    "id": "T074",
+    "title": "T074: Show a clear backup preflight summary of included books, skipped entries, and any detected conflicts",
+    "number": 74,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/74",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 75,
+    "id": "T075",
+    "title": "T075: Exercise archive restore cancellation and stale-preview confirmation against concurrent local changes",
+    "number": 75,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/75",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 76,
+    "id": "T076",
+    "title": "T076: Profile large archive export and restore on a constrained Android device and a desktop host",
+    "number": 76,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/76",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 77,
+    "id": "T077",
+    "title": "T077: Verify a PWA update while a reader has unsaved or queued progress, including exact resume after reload",
+    "number": 77,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/77",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 78,
+    "id": "T078",
+    "title": "T078: Run an offline cold start after a service-worker update and confirm existing library access and settings",
+    "number": 78,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/78",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 79,
+    "id": "T079",
+    "title": "T079: Practice staging backup restoration and rollback with synthetic provider state and recorded recovery steps",
+    "number": 79,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/79",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 80,
+    "id": "T080",
+    "title": "T080: Verify clean-profile recovery from a remote library with device exclusions, unavailable publications, and reconciled formats",
+    "number": 80,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/80",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 81,
+    "id": "T081",
+    "title": "T081: Remove remaining duplicated storage schema version pins from browser fixtures where the application owns database initialization",
+    "number": 81,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/81",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 82,
+    "id": "T082",
+    "title": "T082: Make test reports identify the browser, provider, publication format, device, and stage that failed",
+    "number": 82,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/82",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 83,
+    "id": "T083",
+    "title": "T083: Add named sync test steps for connect, transfer, converge, tombstone, and replacement to make failures easier to locate",
+    "number": 83,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/83",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 84,
+    "id": "T084",
+    "title": "T084: Record CI shard durations and rebalance heavy browser files from actual timings",
+    "number": 84,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/84",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 85,
+    "id": "T085",
+    "title": "T085: Make the critical Firefox subset part of the default contributor verification where its browser binary is available",
+    "number": 85,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/85",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 86,
+    "id": "T086",
+    "title": "T086: Add a repeatable local recipe for reproducing a failed hosted browser case from its trace and exact commit",
+    "number": 86,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/86",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 87,
+    "id": "T087",
+    "title": "T087: Record production initial bundle, engine chunks, and worker sizes in CI for change-by-change comparison",
+    "number": 87,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/87",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 88,
+    "id": "T088",
+    "title": "T088: Benchmark cold open, warm reopen, and repeated format switching on the reference EPUB and PDF corpus",
+    "number": 88,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/88",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 89,
+    "id": "T089",
+    "title": "T089: Profile repeated open-and-close cycles for retained frames, canvases, workers, and object URLs",
+    "number": 89,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/89",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 90,
+    "id": "T090",
+    "title": "T090: Qualify the packaged desktop performance driver against an exact installer identity before collecting release metrics",
+    "number": 90,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/90",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 91,
+    "id": "T091",
+    "title": "T091: Qualify the Android performance driver against exact APK, instrumentation, and WebView identities",
+    "number": 91,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/91",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 92,
+    "id": "T092",
+    "title": "T092: Evaluate EPUB and PDF renderer updates independently against saved locators, accessibility, and offline behavior",
+    "number": 92,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/92",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 93,
+    "id": "T093",
+    "title": "T093: Evaluate archive-library updates against old backups, malformed inputs, cancellation, and memory use",
+    "number": 93,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/93",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 94,
+    "id": "T094",
+    "title": "T094: Evaluate ESLint, Vitest, jsdom, and SWC upgrades separately against Nx, Angular, and the existing test discovery",
+    "number": 94,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/94",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 95,
+    "id": "T095",
+    "title": "T095: Recheck Tauri and WebDriver stable compatibility together. Upgrade the tuple only when the Linux lifecycle gate can run on stable components",
+    "number": 95,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/95",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 96,
+    "id": "T096",
+    "title": "T096: Review pinned MEGA SDK and bridge dependencies separately and rebuild the SDK-linked bridge and container smoke",
+    "number": 96,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/96",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 97,
+    "id": "T097",
+    "title": "T097: Generate and review native and bridge SBOMs and scan the exact packaged artifacts before signing",
+    "number": 97,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/97",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 98,
+    "id": "T098",
+    "title": "T098: Rehearse signed artifact promotion and rollback in the protected staging workflow using immutable digests",
+    "number": 98,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/98",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 99,
+    "id": "T099",
+    "title": "T099: Reconcile open Spec Kit tasks with exact-commit evidence and close only the tasks whose recorded gates passed",
+    "number": 99,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/99",
+    "tier": "Backlog"
+  },
+  {
+    "rank": 100,
+    "id": "T100",
+    "title": "T100: Run the full promotion evidence workflow when every required platform and provider gate is available. Promote GitHub support only after its evidence is accepted and verified again on the distributable commit",
+    "number": 100,
+    "url": "https://github.com/Omnia-Reader/Omnia-Reader/issues/100",
+    "tier": "Backlog"
+  }
+]

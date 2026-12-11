@@ -235,3 +235,39 @@ application had already opened version 11.
   forwarding, exact-edition deep links, and exact PDF resume after a hard
   process restart. Windows and macOS packaging, Android runtime, and live
   providers remain unverified for this refresh.
+
+## Branch alignment verification (2026-12-11)
+
+Before aligning `dev` and `main`, review the complete pending browser refresh
+and preserve it in scoped commits. The browser tooling is in `ffbc856`; the
+reader, accessibility, and harness changes are in `964ab54`. Review also found
+that the native provenance test expected the obsolete Node 26.5.0 runtime;
+`cabfe17` asserts the actual running Node version instead. Its existing test
+failed on Node 26.15.0 before the correction and passed afterward.
+
+Fresh local validation used Node 26.15.0, `NX_DAEMON=false`,
+`NX_ISOLATE_PLUGINS=false`, `NX_TUI=false`, and disabled Nx cache:
+
+- `node node_modules/.bin/nx run-many -t test lint -p omnia-reader omnia-reader-e2e reader-domain reader-core reader-epub reader-pdf library-data-access platform sync-gateway sync-core sync-git sync-mega sync-native --parallel=2 --outputStyle=static`
+  passed the available test/lint targets for all 13 selected projects. The app
+  lint retained one existing non-null-assertion warning in the sync settings
+  spec; there were no lint errors.
+- `node node_modules/.bin/nx build omnia-reader --configuration production --skip-nx-cache --outputStyle=static`
+  and the equivalent `sync-gateway` production build passed. The existing
+  initial bundle warning remains; the configured error budget passed.
+- `npm audit --omit=dev` reported zero vulnerabilities.
+- `npm run release:test` passed all 67 tests after the provenance correction.
+- `npm run release:verify -- --skip-build` passed: 127 files, 70 npm components,
+  573 Rust components, four bridge inputs, and 12 pinned CI actions. This is
+  source-artifact verification, not provider promotion or packaged acceptance.
+
+Local logs are `/tmp/omnia-align-checks.log`, `/tmp/omnia-align-build.log`,
+`/tmp/omnia-align-audit.log`, `/tmp/omnia-align-release2.log`, and
+`/tmp/omnia-align-release-verify.log`. The sandbox initially prevented Cargo
+cache extraction; the release verifier passed with cache access. The initial
+browser launch selected an older default browser cache and could not launch
+the required binaries. Fresh browser validation uses the installed matching
+binaries at `/tmp/omnia-playwright-166`, a dedicated preview server, one worker,
+and zero retries. Its result and the exact candidate's hosted Verify result
+must be checked before branch alignment. These local checks do not establish
+Windows/macOS runtime, Android-device, or live-provider acceptance.
