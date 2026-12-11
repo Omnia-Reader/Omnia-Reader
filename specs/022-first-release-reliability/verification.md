@@ -85,3 +85,34 @@ Focused regressions, nonempty page-two progress/note preservation, keyboard
 focus, all three browsers, and offline PWA restart passed. Full commands,
 counts, first failures, and the unchanged optional E2E type-check diagnostics
 are in [the owning feature evidence](../019-library-usability/evidence.md).
+
+## T008 — interrupted synchronization
+
+Implemented in `2de99b6`: interrupted toolbar descriptions identify the known
+destination and queued work; settings offers Resume sync after cancellation;
+HTTP 401 refreshes shared readiness so the toolbar requests reconnection.
+Final focused suites passed 54 tests, affected lint and production build passed,
+and recovery/accessibility/browser checks passed across three engines. Exact
+commands and the reproduced stale-ready defect are recorded in
+[the owning evidence](../004-sync-status-ux/sprint-022-evidence.md).
+
+## T009 — manual accessibility gate remains open
+
+Keyboard focus and automated browser accessibility are covered by the recovery
+changes. No desktop screen reader is configured here (`command -v orca`
+returned no executable), so the required manual assistive-technology pass is
+not claimed. Android/TalkBack is deferred by request.
+
+## T010 — contributor verification guide
+
+Implemented in `e886a7b`: README links to
+[the verification entrypoint](../../docs/verification.md), including exact Node,
+browser and production-build preflight and local/full-stack/browser/PWA/native
+recipes. Links, shell syntax and target names were validated; 12 three-browser
+reader/navigation smoke cases passed. Scope and commands are in
+[the owning evidence](../020-dev-verification/evidence.md).
+
+T007, T008 and T010 remain open pending shared-branch integration through
+[PR #101](https://github.com/Omnia-Reader/Omnia-Reader/pull/101). The seven deferred
+platform issues have no milestone and carry the `priority: lowest` label;
+their current execution positions are 94–100 in `issue-mapping.json`.
