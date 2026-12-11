@@ -1,7 +1,8 @@
 # Sprint 022 convergence evidence
 
-Issue #12 remains open. No complete accepted release-candidate convergence
-matrix is available.
+The corrected convergence matrix passed on candidate
+`0d5f3d2c6cd1594c9f6cafd52ecd1ce607b8bf22`. Issue #12 remains open pending
+shared-branch integration. Earlier failed candidates below remain unaccepted.
 
 ## Retained failures
 
@@ -35,4 +36,28 @@ CI=true FIREFOX_E2E=1 REMOTE_SYNC_E2E=1 node node_modules/.bin/playwright test \
 
 All three resolved projects (Chromium, Firefox, WebKit) report `retries: 0`.
 Output: `/tmp/omnia-convergence-zero-retry-config.json`. This verifies gate
-configuration only. T101 and issue #12 remain pending the actual complete run.
+configuration only. The runtime evidence follows.
+
+## Corrected hosted matrix passed
+
+[Release-candidate run 48894307033](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48894307033)
+executed the corrected command with `--workers=1 --retries=0`, retaining failure
+traces. Each browser completed three consecutive attempts with nine tests per
+attempt: **81 passed**, with no retry or flaky result in these jobs.
+
+| Browser  | Job                                                                                                    | Attempt results  |
+| -------- | ------------------------------------------------------------------------------------------------------ | ---------------- |
+| Chromium | [150370597286](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48894307033/job/150370597286) | 9 + 9 + 9 passed |
+| Firefox  | [150370597305](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48894307033/job/150370597305) | 9 + 9 + 9 passed |
+| WebKit   | [150370597502](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48894307033/job/150370597502) | 9 + 9 + 9 passed |
+
+Logs downloaded through the completed-job API are
+`/tmp/omnia-convergence-zero-{chromium,firefox,webkit}.log`. They contain all three
+explicit zero-retry commands and pass counts. The ordinary PR matrix also passed
+one nine-test attempt per browser on the same candidate.
+
+The earlier intermittent Firefox panel failure was not reproduced in this
+accepted matrix. No product-code fix or causal explanation is claimed for it.
+The correction enforces the acceptance gate rather than masking failures with
+retries. These are isolated provider fixtures, not live-provider or staging
+acceptance, and do not authorize a provider-maturity promotion.

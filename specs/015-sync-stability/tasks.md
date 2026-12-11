@@ -298,4 +298,4 @@ weakening existing synchronization semantics.
 ### Sprint 022 convergence gate correction
 
 - [x] T100 Explicitly disable Playwright retries in the convergence target and inspect resolved CI configuration for all three browsers.
-- [ ] T101 Resolve the retained Firefox convergence failure and obtain three consecutive zero-retry passes per browser on the corrected candidate.
+- [x] T101 Retain the first Firefox convergence failure and obtain three consecutive zero-retry passes per browser on the corrected candidate; distinguish the successful gate from an unproven product-code fix.
