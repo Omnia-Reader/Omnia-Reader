@@ -4,6 +4,13 @@ The deterministic Linux slice of issue #13 passed locally. Shared-branch
 integration and hosted verification remain pending. T038/T090 remain open for
 other platforms and protected live-provider conformance; Android is deferred.
 
+Committed candidate: `b59bd44ede8a29a859fc2c301a20c7b66512373b`.
+The complete package journey was repeated successfully with this committed
+harness; `/tmp/omnia-native-sync-committed.log`. The package SHA-256 remained
+identical to the accepted artifact below. Its application/native source matches
+this candidate; the package was built before committing the final harness and
+evidence changes.
+
 ## Defect and correction
 
 The first real packaged upload failed with `invalid-response` at
