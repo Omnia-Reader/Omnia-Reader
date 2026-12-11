@@ -16,3 +16,13 @@ touch targets are at least 44 px. Secondary operations use labeled menus and
 retain confirmation for removal. A keyboard user can open and dismiss the
 mobile drawer, reach every link and return focus to the trigger. Closed mobile
 and collapsed desktop navigation expose no hidden tab stops.
+
+## Unavailable-copy recovery (sprint #7)
+
+An unavailable format keeps its progress and annotations and explains why its
+bytes cannot be read. Its card offers exact-file replacement and synchronized
+download only when an exact remote copy is available. If a copy disappears
+after the card was loaded, attempting to open it must expose those same
+recovery actions without a page reload. A rejected wrong-edition replacement
+must leave reading data intact and explain the mismatch. Successful, rejected,
+and cancelled replacement returns keyboard focus to the format badge.

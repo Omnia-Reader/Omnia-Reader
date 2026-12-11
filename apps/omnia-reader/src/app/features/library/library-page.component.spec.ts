@@ -886,6 +886,40 @@ describe('LibraryPageComponent', () => {
     );
   });
 
+  it('offers synchronized recovery when a loaded copy becomes unavailable on open', async () => {
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.componentInstance.loading).toBe(false);
+    });
+    expect(recovery.synchronizedReplacement).not.toHaveBeenCalled();
+    repository.openHealthyVariant.mockResolvedValue({
+      availability: { status: 'unavailable', cause: 'missing' },
+      source: null,
+    });
+    recovery.synchronizedReplacement.mockResolvedValue({
+      path: '.omnia-reader/library/book.epub',
+      revision: 'remote',
+      size: book.size,
+      sha256: book.id.slice('sha256:'.length),
+    });
+
+    await fixture.componentInstance.readFormat(
+      fixture.componentInstance.displayedBooks[0],
+      'epub',
+    );
+    fixture.detectChanges();
+
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Unavailable: missing');
+    expect(
+      openFormatMenu(fixture, 'EPUB').querySelector(
+        'button[aria-label="Download synchronized EPUB for Owned book"]',
+      ),
+    ).toBeTruthy();
+  });
+
   it('separates one of two formats without deleting either publication', async () => {
     const logicalBook = {
       ...logicalBookFromVariant(book),

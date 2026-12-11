@@ -5,3 +5,5 @@
 - [x] T003 Test and fix drawer focus, dismissal and breakpoint handling.
 - [x] T004 Make grid and list controls readable and move secondary actions to menus.
 - [x] T005 Run affected unit, lint, production, browser and offline gates and record evidence.
+- [x] T006 Reproduce and fix missing synchronized recovery when bytes become unavailable after library load (sprint #7).
+- [x] T007 Verify local replacement cancellation, wrong-edition feedback, focus return, and preserved reading data in real browsers.

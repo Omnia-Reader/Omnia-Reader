@@ -104,3 +104,80 @@ import, accessibility and annotation sequence. Individual assertions retain
 their original limits. The smoke case passed with its original limits. All 171
 enabled Chromium and WebKit cases passed across these runs. Final E2E lint
 passed with `NX_DAEMON=false npx nx lint omnia-reader-e2e --skip-nx-cache`.
+
+# Sprint #7 recovery follow-up (2026-12-11)
+
+Base candidate: `9f5c0b7d063be027dd346fa895abb6c55a6502c6`; the following
+changes are recorded in the accompanying recovery commit.
+
+A healthy card could discover missing bytes on open and expose local replacement
+without probing for a synchronized copy. `readFormat` now marks the unavailable
+state for rendering and uses the existing guarded exact-copy probe. Local
+replacement, repository validation, and provider credential boundaries are
+unchanged.
+
+The new component regression failed before implementation (41 passed, one
+failed at the absent download action), then all 42 library component tests
+passed. Commands used Node 26.15.0, `NX_DAEMON=false`,
+`NX_ISOLATE_PLUGINS=false`, `NX_TUI=false`, and an isolated
+`NX_WORKSPACE_DATA_DIRECTORY=/tmp/omnia-sprint-nx-data`:
+
+- `node node_modules/.bin/nx test omnia-reader --watch=false --include='**/library-page.component.spec.ts' --skip-nx-cache --outputStyle=static`
+  — 42 passed; red/green logs at `/tmp/omnia-sprint-recovery-{red,green}.log`.
+- `node node_modules/.bin/nx run-many -t test lint -p omnia-reader omnia-reader-e2e --parallel=2 --skip-nx-cache --outputStyle=static`
+  — app tests 205 passed; both lint targets passed with one existing unrelated
+  non-null assertion warning. Log: `/tmp/omnia-sprint-recovery-checks.log`.
+- `node node_modules/.bin/nx build omnia-reader --configuration production --skip-nx-cache --outputStyle=static`
+  — passed; initial bundle 650.15 kB exceeds the 500 kB warning threshold but
+  remains within the 1 MB error budget. Log: `/tmp/omnia-sprint-recovery-build.log`.
+
+The filesystem sandbox remaps `/tmp` ownership, which Nx rejects as an unsafe
+cache directory. The above Nx checks passed with host access; this is an
+environment boundary, not a passing sandbox run. Direct ESLint must run from
+`apps/omnia-reader-e2e` to load that project's Playwright rules; running it from
+the repository root produced missing-rule diagnostics. The project-scoped
+rerun passed (`/tmp/omnia-sprint-recovery-e2e-lint2.log`).
+
+An extra `node node_modules/typescript/bin/tsc --noEmit -p
+apps/omnia-reader-e2e/tsconfig.json` reports 17 existing diagnostics. A compiler
+host comparison using both changed browser files from `HEAD` reproduced the
+same 17 messages with no new diagnostics
+(`/tmp/omnia-sprint-recovery-type-comparison.log`). This extra gate is not
+reported as passing.
+
+Browser verification adds focus assertions after cancellation, wrong-source
+rejection, and successful replacement. A separate public-UI journey saves PDF
+page-two progress and a highlighted note, rejects a different edition, restores
+the exact copy, compares the nonempty persisted records, and reopens the saved
+page and note. Results are recorded below.
+
+`PLAYWRIGHT_BROWSERS_PATH=/tmp/omnia-playwright-166 FIREFOX_E2E=1
+REMOTE_SYNC_E2E=1 BASE_URL=http://localhost:4391 node
+node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts
+--project=chromium --project=firefox --project=webkit --workers=1 --retries=0
+--trace=retain-on-failure --reporter=line --max-failures=1
+--output=/tmp/omnia-sprint-nonempty-traces example.spec.ts --grep
+'preserves saved progress and notes'` passed all three browser cases against
+the production build served by `tools/serve-built-app.mjs`.
+Log: `/tmp/omnia-sprint-nonempty-browser.log`.
+
+The six recovery cases (local replacement success, cancellation, wrong digest,
+wrong format, interrupted synchronized download, and corrupt synchronized
+bytes) passed in all three engines: **18 passed**, one worker, zero retries.
+Command: the same Playwright invocation above with `BASE_URL=http://localhost:4389`,
+`example.spec.ts storage.spec.ts sync.spec.ts --grep 'unavailable exact
+source|cancels exact-source|wrong-digest PDF replacement|disguised as a PDF
+replacement|interrupted exact synchronized-source|corrupted synchronized source'`.
+The focused Chromium PWA run with `PWA_E2E=1`, `offline.spec.ts --grep
+'exact-source replacement'` passed **1 test**, including offline cold restart.
+Log: `/tmp/omnia-sprint-recovery-browser2.log`.
+
+The first browser attempt exposed an incorrect helper import in the new test,
+not a product failure; it is retained in `/tmp/omnia-sprint-recovery-browser.log`.
+The corrected helper uses the existing format badge locator.
+
+Review found no remaining defect in the changed open-failure path: the existing
+remote probe suppresses stale card/availability results and treats provider
+failure as unavailable recovery; the local replacement action stays usable.
+No credentialed provider, native, physical-device, or manual screen-reader
+acceptance is claimed by these deterministic browser tests.

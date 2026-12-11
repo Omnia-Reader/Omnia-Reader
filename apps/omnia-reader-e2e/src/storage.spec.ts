@@ -506,6 +506,12 @@ test('cancels exact-source replacement without changing canonical inventory', as
   const replacementChooser = page.waitForEvent('filechooser');
   await replace.click();
   await (await replacementChooser).setFiles([]);
+  await expect(
+    page
+      .getByTestId('library-book')
+      .filter({ hasText: 'Omnia PDF Fixture' })
+      .locator('button[data-format-badge="pdf"]'),
+  ).toBeFocused();
   await expect(await openPdfReplacement(page)).toBeEnabled();
 
   const inventoryAfterCancellation = await canonicalRecoveryInventory(page);
@@ -660,6 +666,12 @@ async function rejectPdfReplacement(
   await expect(page.getByRole('alert')).toContainText(
     'Replacement publication failed exact-source validation',
   );
+  await expect(
+    page
+      .getByTestId('library-book')
+      .filter({ hasText: 'Omnia PDF Fixture' })
+      .locator('button[data-format-badge="pdf"]'),
+  ).toBeFocused();
   await expect(await openPdfReplacement(page)).toBeEnabled();
   return { before, after: await canonicalRecoveryInventory(page) };
 }

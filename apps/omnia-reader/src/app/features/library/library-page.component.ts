@@ -493,6 +493,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.errorMessage = `${format.toUpperCase()} is ${availabilityLabel(
         opened.availability,
       )}.`;
+      this.changeDetector.markForCheck();
+      await this.probeSynchronizedRecovery(variant);
       return;
     }
     await this.router.navigate(['/reader', variant.id], {

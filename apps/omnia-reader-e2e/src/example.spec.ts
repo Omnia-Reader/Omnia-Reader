@@ -1,4 +1,5 @@
 import { libraryFormatAction } from './library-format-menu';
+import { canonicalRecoveryInventory } from './canonical-recovery-inventory';
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
@@ -285,6 +286,9 @@ test('replaces an unavailable exact source from a local file', async ({
       hasText: 'EPUB for “Omnia EPUB Fixture” was restored from this device.',
     }),
   ).toBeVisible();
+  await expect(
+    libraryFormatButton(page, 'Omnia EPUB Fixture', 'epub'),
+  ).toBeFocused();
   await libraryFormatButton(page, 'Omnia EPUB Fixture', 'epub').click();
   await expect(
     page
@@ -292,6 +296,102 @@ test('replaces an unavailable exact source from a local file', async ({
       .frameLocator('iframe')
       .getByRole('heading', { name: 'Chapter One', exact: true }),
   ).toBeVisible();
+});
+
+test('preserves saved progress and notes through rejected and exact library recovery', async ({
+  page,
+}) => {
+  const pdf = await createPdfFixture();
+  await importPublication(
+    page,
+    'recovery.pdf',
+    'application/pdf',
+    pdf,
+    'Omnia PDF Fixture',
+  );
+  await libraryFormatButton(page, 'Omnia PDF Fixture', 'pdf').click();
+  await expect(
+    page.locator('.pdfViewer .page[data-page-number="1"] canvas'),
+  ).toBeVisible();
+  await page.getByTestId('reader-root').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => storedProgressPage(page)).toBe(2);
+  await createPdfHighlight(
+    page,
+    2,
+    'Page Two',
+    'Keep this recovery note.',
+    'highlight',
+  );
+  await expect
+    .poll(async () => (await canonicalRecoveryInventory(page))['annotations'])
+    .toHaveLength(1);
+  await page.goto('/');
+  const saved = await canonicalRecoveryInventory(page);
+  expect(saved['progress']).toHaveLength(1);
+  expect(saved['annotations']).toHaveLength(1);
+  await clearStoredPublicationBinaries(page);
+  await page.reload();
+
+  const wrongEdition = Buffer.from(pdf);
+  wrongEdition[wrongEdition.length - 1] ^= 0xff;
+  const replace = await libraryFormatAction(
+    page,
+    'Omnia PDF Fixture',
+    'PDF',
+    'Replace PDF for Omnia PDF Fixture from this device',
+  );
+  const wrongChooser = page.waitForEvent('filechooser');
+  await replace.click();
+  await (
+    await wrongChooser
+  ).setFiles({
+    name: 'other-edition.pdf',
+    mimeType: 'application/pdf',
+    buffer: wrongEdition,
+  });
+  await expect(page.getByRole('alert')).toContainText(
+    'Replacement publication failed exact-source validation',
+  );
+  await expect(
+    libraryFormatButton(page, 'Omnia PDF Fixture', 'pdf'),
+  ).toBeFocused();
+  const rejected = await canonicalRecoveryInventory(page);
+  expect(rejected['progress']).toEqual(saved['progress']);
+  expect(rejected['annotations']).toEqual(saved['annotations']);
+
+  const retry = await libraryFormatAction(
+    page,
+    'Omnia PDF Fixture',
+    'PDF',
+    'Replace PDF for Omnia PDF Fixture from this device',
+  );
+  const exactChooser = page.waitForEvent('filechooser');
+  await retry.click();
+  await (
+    await exactChooser
+  ).setFiles({
+    name: 'exact-copy.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  });
+  await expect(page.getByTestId('library-status')).toContainText(
+    'restored from this device',
+  );
+  await expect(
+    libraryFormatButton(page, 'Omnia PDF Fixture', 'pdf'),
+  ).toBeFocused();
+  const restored = await canonicalRecoveryInventory(page);
+  expect(restored['progress']).toEqual(saved['progress']);
+  expect(restored['annotations']).toEqual(saved['annotations']);
+  await libraryFormatButton(page, 'Omnia PDF Fixture', 'pdf').click();
+  await expectReaderPage(page, 2, 2);
+  await page
+    .getByRole('button', { name: 'Toggle highlights and notes' })
+    .click();
+  await expect(
+    page.getByRole('complementary', { name: 'Highlights and notes' }),
+  ).toContainText('Keep this recovery note.');
 });
 
 test('adds a PDF format to an existing EPUB card', async ({ page }) => {
