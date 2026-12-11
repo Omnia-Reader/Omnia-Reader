@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "io.github.omniareader.reader",
   "build": {
-    "frontendDist": "../dist/apps/omnia-reader/browser",
+    "frontendDist": "../dist/apps/omnia-reader-native/browser",
     "devUrl": "http://localhost:4300",
-    "beforeDevCommand": "npm start",
-    "beforeBuildCommand": "npx nx build omnia-reader --configuration production"
+    "beforeDevCommand": "npx nx serve omnia-reader --configuration native",
+    "beforeBuildCommand": "npx nx build omnia-reader --configuration native"
   },
   "app": {
     "windows": [

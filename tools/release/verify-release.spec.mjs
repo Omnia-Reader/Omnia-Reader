@@ -276,3 +276,64 @@ test('artifact checksums are stable and paths are release-relative', async () =>
   );
   assert.match(first[0].sha256, /^[a-f0-9]{64}$/);
 });
+
+test('native shell permits raw IPC without widening the web shell policy', async () => {
+  const root = new URL('../../', import.meta.url);
+  const project = JSON.parse(
+    await readFile(new URL('apps/omnia-reader/project.json', root), 'utf8'),
+  );
+  const tauri = JSON.parse(
+    await readFile(new URL('src-tauri/tauri.conf.json', root), 'utf8'),
+  );
+  const native = project.targets.build.configurations.native;
+  assert.ok(native, 'A separate native shell configuration is required');
+  const webHtml = await readFile(
+    new URL('apps/omnia-reader/src/index.html', root),
+    'utf8',
+  );
+  const nativeHtml = await readFile(new URL(native.index.input, root), 'utf8');
+  const policy = (html) =>
+    html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)?.[1];
+  const directives = (value) =>
+    Object.fromEntries(
+      value
+        .split(';')
+        .map((part) => part.trim().split(/\s+/))
+        .map(([key, ...sources]) => [key, sources.sort()]),
+    );
+  const web = directives(policy(webHtml));
+  const expected = {
+    ...web,
+    'connect-src': [
+      ...web['connect-src'],
+      'ipc:',
+      'http://ipc.localhost',
+    ].sort(),
+  };
+  assert.deepEqual(directives(policy(nativeHtml)), expected);
+  assert.deepEqual(directives(tauri.app.security.csp), expected);
+  assert.equal(
+    nativeHtml.replace(policy(nativeHtml), policy(webHtml)),
+    webHtml,
+  );
+  assert.equal(native.index.output, 'index.html');
+  assert.deepEqual(
+    native.budgets,
+    project.targets.build.configurations.production.budgets,
+  );
+  assert.equal(
+    native.outputHashing,
+    project.targets.build.configurations.production.outputHashing,
+  );
+  assert.deepEqual(
+    project.targets.build.configurations['native-development'].fileReplacements,
+    project.targets.build.configurations['local-development'].fileReplacements,
+  );
+  assert.notEqual(native.outputPath, project.targets.build.options.outputPath);
+  assert.equal(tauri.build.frontendDist, `../${native.outputPath}/browser`);
+  assert.match(tauri.build.beforeBuildCommand, /--configuration native$/);
+  assert.match(
+    project.targets.serve.configurations.native.buildTarget,
+    /:native-development$/,
+  );
+});

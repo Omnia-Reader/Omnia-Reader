@@ -296,6 +296,7 @@ dependency, service-worker, or bundle composition changes.
 No exceptions. The additional native boundary is narrower than a generic HTTP
 plugin and exists to preserve, rather than relax, the credential contract on
 packaged origins.
+
 # Sprint #11 deterministic container CI
 
 Complete T053/T089 with an independent Ubuntu `Verify` job after the web gate.
@@ -313,3 +314,35 @@ Verify shell/YAML syntax and require a hosted run of the new job before marking
 T053/T089 complete. Local validation must use a clean source archive, a unique
 Compose project/tag, and only that project's cleanup, preserving existing Docker
 workloads. No live credentials are required or copied into the archive.
+
+## Sprint T013 implementation
+
+Reuse the browser gateway fixture's document/object behavior behind a narrow
+request/response interface, adding a bounded loopback HTTPS adapter for the native
+broker. Preserve the existing Playwright adapter. Run the server only inside the
+packaged Linux harness, with fixture-only authenticated session responses and no
+external service or credentials. Generate an ephemeral CA and leaf with OpenSSL; pass only its CA path through the spawned Linux process environment, preserving TLS verification and machine trust. TypeScript fixture imports use Node's pinned
+runtime and erasable syntax; no new dependencies are needed.
+
+Extend the existing native lifecycle runner with an explicit deterministic sync
+mode, two isolated profiles, UI-created reading state, and independent stored-byte
+hash assertions. Keep the protected live-conformance driver opt-in and separate.
+Wire the deterministic mode into the Debian package target after its existing
+lifecycle gate. Verify HTTP adapter body limits, binary integrity and cleanup
+with node tests, then run browser fixture regressions and the real packaged
+Linux journey. Preserve failures and distinguish local/hosted evidence.
+
+Scoped consistency review: the new acceptance covers Linux's deterministic
+replacement-device slice only; existing broader native and live-provider tasks
+remain open. No schema, production endpoint, authentication, or credential
+boundary changes are required.
+
+The first packaged run rejected binary upload chunks. The web HTML's CSP meta
+tag blocks `ipc:` despite the Tauri configuration allowing it, causing Tauri's
+postMessage fallback to encode bytes as JSON. Keep the Rust raw-body validation.
+Add a native-only HTML entrypoint and Angular build/serve configuration, with
+separate native output. Permit only the existing Tauri IPC sources in its
+`connect-src`; preserve every other web directive and keep web/PWA inputs
+unchanged. Add a policy parity regression test and prove actual binary upload
+through the packaged journey. Temporary IPC diagnostics must be removed after
+the mismatch is resolved.

@@ -289,3 +289,10 @@ weakening existing synchronization semantics.
 - T093 requires T092 and a fully green `dev` Verify run. T094 requires T085 and
   T093. T074 still requires T094; T095 follows T074 and binds qualification to
   the exact supported distributable commit.
+
+## Sprint T013 implementation slices
+
+- [x] T096 Add loopback simulated-gateway tests for binary integrity, request limits, unsupported routes, and shutdown; adapt the shared browser fixture without changing its behavior.
+- [x] T097 Extend packaged Linux acceptance with source/replacement profiles, real broker synchronization, and exact PDF bytes, progress and annotation assertions.
+- [x] T098 Run fixture regressions, lint, and the actual Debian package journey; retain exact candidate/artifact evidence and failures. Keep T038/T090 open for their remaining platform and protected-conformance gates.
+- [x] T099 Fix native-only shell CSP and build/serve wiring so binary IPC remains raw; add a policy regression test, preserve web policy, and rerun the packaged replacement-profile journey.

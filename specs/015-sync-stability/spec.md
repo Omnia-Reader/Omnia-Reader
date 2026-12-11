@@ -707,3 +707,22 @@ minimal-view case). Desktop and 360px mobile screenshots were inspected. Command
 
 Provider browser tests use simulated accounts; live provider, full convergence,
 Firefox/WebKit, and native checks were not run for this presentation change.
+
+## Sprint T013: packaged Linux replacement-profile acceptance
+
+A Debian-packaged debug application must synchronize a PDF and nonempty progress
+and annotation state through its real native broker to an isolated loopback
+simulated GitHub gateway. After the original application closes, a fresh XDG
+profile must recover the same publication digest, page, and note without reading
+any original-profile storage. The test must retain useful failure diagnostics
+and clean up only its own server, processes, and profile directories.
+
+This is deterministic Linux transport and recovery coverage. Simulated sessions
+are fixture state, not evidence for live authorization or credential persistence.
+It does not complete the Windows, macOS, Android, protected-session, bounded
+large-transfer, or live-provider portions of T038/T090.
+
+The packaged Linux test exposed an additional acceptance requirement: native
+application HTML must permit Tauri's raw IPC transport while web/PWA HTML keeps
+its existing network policy. A publication upload must reach the native broker
+as bounded binary bytes, without enabling JSON/base64 fallback in the broker.

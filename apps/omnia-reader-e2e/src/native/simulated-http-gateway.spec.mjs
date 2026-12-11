@@ -1,0 +1,118 @@
+/* eslint-disable playwright/expect-expect */
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import test from 'node:test';
+import { startSimulatedHttpGateway } from './simulated-http-gateway.mjs';
+
+test('native HTTP fixture preserves binary bytes and document revisions', async () => {
+  const gateway = await startSimulatedHttpGateway();
+  try {
+    const root = `${gateway.origin}/api/sync/github`;
+    assert.equal(
+      (await (await fetch(`${root}/session`)).json()).authenticated,
+      true,
+    );
+    const bytes = Buffer.from([0, 255, 13, 10, 128, 42]);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const path = `.omnia-reader/objects/sha256/${sha256}`;
+    const url = `${root}/lfs/object?path=${encodeURIComponent(path)}`;
+    const uploaded = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/pdf',
+        'x-omnia-size': String(bytes.length),
+        'x-omnia-sha256': sha256,
+      },
+      body: bytes,
+    });
+    assert.equal(uploaded.status, 200);
+    assert.equal((await uploaded.json()).sha256, sha256);
+    const downloaded = await fetch(url);
+    assert.equal(
+      downloaded.headers.get('content-length'),
+      String(bytes.length),
+    );
+    assert.equal(downloaded.headers.get('x-omnia-sha256'), sha256);
+    assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), bytes);
+    const document = {
+      path: '.omnia-reader/test.json',
+      content: '{"fixture":true}',
+    };
+    const written = await fetch(`${root}/file`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(document),
+    });
+    assert.equal(written.status, 200);
+    assert.equal((await written.json()).content, document.content);
+    const stale = await fetch(`${root}/file`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(document),
+    });
+    assert.equal(stale.status, 409);
+  } finally {
+    await gateway.close();
+  }
+  await assert.rejects(fetch(`${gateway.origin}/api/sync/github/session`));
+});
+
+test('native HTTP fixture confines routes and rejects oversized and malformed bodies', async () => {
+  const gateway = await startSimulatedHttpGateway({ maxBodyBytes: 64 });
+  try {
+    assert.equal((await fetch(`${gateway.origin}/outside`)).status, 404);
+    assert.equal(
+      (
+        await fetch(`${gateway.origin}/api/sync/github/file`, {
+          method: 'PUT',
+          body: 'x'.repeat(65),
+        })
+      ).status,
+      413,
+    );
+    assert.equal(
+      (
+        await fetch(`${gateway.origin}/api/sync/github/file`, {
+          method: 'PUT',
+          body: '{',
+        })
+      ).status,
+      400,
+    );
+    assert.equal(
+      (await fetch(`${gateway.origin}/api/sync/github/session`)).status,
+      200,
+    );
+  } finally {
+    await gateway.close();
+  }
+});
+
+test('native HTTPS fixture requires explicit trust in its ephemeral CA', async () => {
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { get } = await import('node:https');
+  const { createNativeTestCertificate } = await import(
+    './native-test-certificate.mjs'
+  );
+  const directory = await mkdtemp(join(tmpdir(), 'omnia-tls-fixture-'));
+  let gateway;
+  try {
+    const tls = await createNativeTestCertificate(directory);
+    gateway = await startSimulatedHttpGateway({ tls });
+    const request = (ca) =>
+      new Promise((resolve, reject) => {
+        get(`${gateway.origin}/api/sync/github/session`, { ca }, (response) => {
+          let body = '';
+          response.on('data', (chunk) => (body += chunk));
+          response.on('end', () => resolve(JSON.parse(body)));
+        }).on('error', reject);
+      });
+    await assert.rejects(request(undefined));
+    assert.equal((await request(tls.ca)).authenticated, true);
+  } finally {
+    await gateway?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
