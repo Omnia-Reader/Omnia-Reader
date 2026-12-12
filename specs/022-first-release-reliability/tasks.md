@@ -435,7 +435,7 @@ Existing scope/evidence: [Full-library benchmark](../016-library-stress-regressi
 
 ## T027 — Backlog
 
-- [ ] T027 Keep library search responsive while cover previews load
+- [x] T027 Keep library search responsive while cover previews load
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -448,6 +448,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [Search during cover loading](../016-library-stress-regressions/cover-loading-verification.md).
 
 ## T028 — Backlog
 

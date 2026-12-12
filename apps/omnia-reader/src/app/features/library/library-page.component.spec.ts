@@ -203,6 +203,89 @@ describe('LibraryPageComponent', () => {
     expect(root.textContent).not.toContain('Storage unavailable');
   });
 
+  it('applies the current search while a cover preview is still loading', async () => {
+    const createUrl = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:library-cover');
+    const revokeUrl = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => undefined);
+    let releaseCover!: (cover: Blob | null) => void;
+    repository.getLogicalBookCover.mockReturnValueOnce(
+      new Promise<Blob | null>((resolve) => {
+        releaseCover = resolve;
+      }),
+    );
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    const view = fixture.nativeElement as HTMLElement;
+    try {
+      await vi.waitFor(() =>
+        expect(repository.getLogicalBookCover).toHaveBeenCalledOnce(),
+      );
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(view.querySelector('#library-search')).toBeTruthy();
+      });
+      const search = view.querySelector<HTMLInputElement>('#library-search');
+      if (!search) throw new Error('The library search was not rendered');
+      search.value = 'no matching title';
+      search.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(view.textContent).toContain('No books match “no matching title”');
+      releaseCover(new Blob(['cover'], { type: 'image/png' }));
+      await vi.waitFor(() => {
+        expect(
+          fixture.componentInstance.coverUrls.get(
+            logicalBookFromVariant(book).id,
+          ),
+        ).toBe('blob:library-cover');
+      });
+      fixture.detectChanges();
+      expect(fixture.componentInstance.searchQuery).toBe('no matching title');
+      expect(view.querySelector('[data-testid="library-book"]')).toBeNull();
+    } finally {
+      releaseCover(null);
+      fixture.destroy();
+      createUrl.mockRestore();
+      revokeUrl.mockRestore();
+    }
+  });
+
+  it('discards a late cover after a library refresh removes its book', async () => {
+    const createUrl = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:stale-cover');
+    let releaseCover!: (cover: Blob | null) => void;
+    repository.getLogicalBookCover.mockReturnValueOnce(
+      new Promise<Blob | null>((resolve) => {
+        releaseCover = resolve;
+      }),
+    );
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    try {
+      await vi.waitFor(() =>
+        expect(repository.getLogicalBookCover).toHaveBeenCalledOnce(),
+      );
+      const component = fixture.componentInstance;
+      expect(component.displayedBooks).toHaveLength(1);
+      repository.listBooks.mockResolvedValue([]);
+      await component.retryLibraryLoad();
+      expect(component.displayedBooks).toHaveLength(0);
+
+      releaseCover(new Blob(['old cover'], { type: 'image/png' }));
+      // Let the settled preview promise complete its microtasks.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      expect(createUrl).not.toHaveBeenCalled();
+      expect(component.coverUrls.size).toBe(0);
+    } finally {
+      releaseCover(null);
+      fixture.destroy();
+      createUrl.mockRestore();
+    }
+  });
+
   it('shows the book if its optional cover cannot be read', async () => {
     repository.getLogicalBookCover.mockRejectedValueOnce(
       new Error('Cover unavailable'),

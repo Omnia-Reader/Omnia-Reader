@@ -66,6 +66,8 @@ type FormatAction =
   | 'replace'
   | 'download';
 
+const COVER_PREVIEW_BATCH_SIZE = 16;
+
 @Component({
   selector: 'omnia-library-page',
   templateUrl: './library-page.component.html',
@@ -816,16 +818,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         unresolvedVariantIds.length > 0
           ? this.repository.resolveVariantAvailability(unresolvedVariantIds)
           : Promise.resolve(new Map<string, VariantAvailability>());
-      const [covers, progressResult, resolvedAvailability, preferences] =
+      const [progressResult, resolvedAvailability, preferences] =
         await Promise.all([
-          Promise.all(
-            logicalBooks.map(async (logicalBook) => ({
-              bookId: logicalBook.id,
-              cover: await this.repository
-                .getLogicalBookCover(logicalBook.id)
-                .catch(() => null),
-            })),
-          ),
           this.repository
             .listProgress()
             .then((records) => ({ records, available: true as const }))
@@ -850,7 +844,6 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.preferences = preferences.filter(
         (preference): preference is LogicalBookFormatPreference => !!preference,
       );
-      this.replaceCoverUrls(covers);
       const bookIds = new Set(books.map((book) => book.id));
       if (progressResult.available) {
         this.progressSummaries = new Map(
@@ -885,12 +878,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       }
       this.rebuildLogicalCards();
       void this.probeUnhealthySynchronizedRecoveries();
-      this.scheduleEnrichment(
-        books,
-        new Set(
-          covers.filter((entry) => !!entry.cover).map((entry) => entry.bookId),
-        ),
-      );
+      void this.loadCoverPreviews(logicalBooks, books, isCurrent);
     } catch (error) {
       if (isCurrent()) {
         this.loadErrorMessage =
@@ -1190,19 +1178,62 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  private replaceCoverUrls(
-    covers: readonly { bookId: string; cover: Blob | null }[],
-  ): void {
-    this.revokeCoverUrls();
-    this.coverUrls = new Map(
-      covers
-        .filter(
-          (entry): entry is { bookId: string; cover: Blob } => !!entry.cover,
-        )
-        .map(
-          (entry) => [entry.bookId, URL.createObjectURL(entry.cover)] as const,
-        ),
-    );
+  private async loadCoverPreviews(
+    logicalBooks: readonly LogicalBookRecord[],
+    books: readonly BookRecord[],
+    isCurrent: () => boolean,
+  ): Promise<void> {
+    const activeIds = new Set<string>(logicalBooks.map(({ id }) => id));
+    const retainedUrls = new Map(this.coverUrls);
+    for (const [id, url] of retainedUrls) {
+      if (!activeIds.has(id)) {
+        URL.revokeObjectURL(url);
+        retainedUrls.delete(id);
+      }
+    }
+    this.coverUrls = retainedUrls;
+
+    const booksWithCovers = new Set<string>();
+    for (
+      let offset = 0;
+      offset < logicalBooks.length;
+      offset += COVER_PREVIEW_BATCH_SIZE
+    ) {
+      if (!isCurrent()) return;
+      const batch = logicalBooks.slice(
+        offset,
+        offset + COVER_PREVIEW_BATCH_SIZE,
+      );
+      const previews = await Promise.all(
+        batch.map(async ({ id }) => ({
+          id,
+          cover: await this.repository
+            .getLogicalBookCover(id)
+            .catch(() => null),
+        })),
+      );
+      if (!isCurrent()) return;
+
+      const urls = new Map(this.coverUrls);
+      for (const { id, cover } of previews) {
+        try {
+          const nextUrl = cover ? URL.createObjectURL(cover) : null;
+          const previous = urls.get(id);
+          if (previous) URL.revokeObjectURL(previous);
+          if (nextUrl) {
+            booksWithCovers.add(id);
+            urls.set(id, nextUrl);
+          } else {
+            urls.delete(id);
+          }
+        } catch {
+          // A preview failure only affects this cover.
+        }
+      }
+      this.coverUrls = urls;
+      this.changeDetector.markForCheck();
+    }
+    if (isCurrent()) this.scheduleEnrichment(books, booksWithCovers);
   }
 
   private setCoverUrl(bookId: string, cover: Blob): void {

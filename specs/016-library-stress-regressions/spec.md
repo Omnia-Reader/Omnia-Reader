@@ -30,3 +30,11 @@ and return to the full list for each action. Keep the four timing distributions
 separate. Record the workload digest, raw samples, browser, and production
 candidate. This diagnostic can be reproduced locally and does not replace the
 primary performance profile or its controlled environment and sample contract.
+
+## Search during cover loading (sprint #27)
+
+Once titles, editions, and reader state are ready, show the library and let
+readers search and filter while optional covers load. Use the existing cover
+placeholder until a cover arrives. Late cover results must not change the
+active query, resurrect removed cards, or create object URLs for a destroyed
+library. Keep background cover reads bounded when the library is large.
