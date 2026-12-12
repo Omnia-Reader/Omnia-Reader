@@ -1932,6 +1932,9 @@ test('exports and restores a complete portable library backup', async ({
     mimeType: 'application/vnd.omnia-reader.backup+zip',
     buffer: backup,
   });
+  await page
+    .getByRole('button', { name: 'Confirm restore', exact: true })
+    .press('Enter');
   await expect(
     page.getByText(
       'Backup restored: 1 added, 0 updated, 1 progress records restored, 1 device progress records restored, 1 bookmarks restored, 1 annotations restored.',
@@ -2051,6 +2054,9 @@ test('reports an occupied-format backup conflict without partial mutation and re
     mimeType: 'application/vnd.omnia-reader.backup+zip',
     buffer: backup,
   });
+  await page
+    .getByRole('button', { name: 'Confirm restore', exact: true })
+    .press('Enter');
   await expect(page.getByText(/Backup restored:/)).toBeVisible();
   await page.getByRole('link', { name: 'Library', exact: true }).click();
   await expect(

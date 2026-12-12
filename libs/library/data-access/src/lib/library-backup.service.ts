@@ -85,6 +85,15 @@ export interface LibraryBackupImportResult {
   annotationsRestored: number;
 }
 
+export interface LibraryBackupRestorePreview {
+  readonly publications: readonly BookRecord[];
+  readonly booksAdded: number;
+  readonly booksExisting: number;
+  readonly progressSkipped: number;
+  readonly conflicts: readonly LibraryBackupRestoreConflict[];
+  restore(): Promise<LibraryBackupImportResult>;
+}
+
 export type LibraryBackupRestoreConflictKind =
   | 'variant-owned-by-another-logical-book'
   | 'format-slot-occupied';
@@ -451,11 +460,57 @@ export class LibraryBackupService {
   }
 
   async importArchive(archive: Blob): Promise<LibraryBackupImportResult> {
+    return (await this.prepareRestore(archive)).restore();
+  }
+
+  async prepareRestore(archive: Blob): Promise<LibraryBackupRestorePreview> {
     const validated = await this.validateArchive(archive);
     const [existingBooks, logicalSnapshot] = await Promise.all([
       this.repository.listBooks(),
       this.repository.getLogicalLibrarySnapshot(),
     ]);
+    const conflicts = collectRestoreConflicts(
+      validated.manifest.logicalBooks,
+      logicalSnapshot.logicalBooks,
+    );
+    const existingIds = new Set(existingBooks.map((book) => book.id));
+    const booksExisting = validated.manifest.books.filter(({ record }) =>
+      existingIds.has(record.id),
+    ).length;
+    let progressSkipped = 0;
+    for (const progress of validated.manifest.progress) {
+      const current = await this.repository.getProgress(progress.bookId);
+      if (current && current.updatedAt > progress.updatedAt) progressSkipped++;
+    }
+    return {
+      publications: validated.manifest.books.map(({ record }) =>
+        structuredClone(record),
+      ),
+      booksAdded: validated.manifest.books.length - booksExisting,
+      booksExisting,
+      progressSkipped,
+      conflicts: structuredClone(conflicts),
+      restore: async () => {
+        if (conflicts.length > 0)
+          throw new LibraryBackupRestoreConflictError(conflicts);
+        const current = await this.repository.getLogicalLibrarySnapshot();
+        if (current.revision !== logicalSnapshot.revision) {
+          throw new LibraryRestoreStaleRevisionError();
+        }
+        return this.applyValidatedArchive(
+          validated,
+          existingBooks,
+          logicalSnapshot,
+        );
+      },
+    };
+  }
+
+  private async applyValidatedArchive(
+    validated: ValidatedBackup,
+    existingBooks: readonly BookRecord[],
+    logicalSnapshot: LogicalLibrarySnapshot,
+  ): Promise<LibraryBackupImportResult> {
     const conflicts = collectRestoreConflicts(
       validated.manifest.logicalBooks,
       logicalSnapshot.logicalBooks,

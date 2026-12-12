@@ -161,6 +161,59 @@
         />
       </div>
 
+      @if (restorePreview; as preview) {
+        <section
+          #restorePreviewPanel
+          tabindex="-1"
+          class="grid gap-3 rounded-xl border border-stone-300 bg-stone-50 p-4 focus-visible:outline-2 focus-visible:outline-violet-700"
+          aria-labelledby="restore-preview-heading"
+        >
+          <h3 id="restore-preview-heading" class="m-0 text-lg font-semibold">
+            Restore preview
+          </h3>
+          <p class="m-0">
+            {{ preview.publications.length }}
+            {{
+              preview.publications.length === 1 ? 'publication' : 'publications'
+            }}
+            included · {{ preview.booksAdded }} new ·
+            {{ preview.booksExisting }} already on this device
+          </p>
+          <ul class="m-0 max-h-60 overflow-auto pl-5">
+            @for (publication of preview.publications; track publication.id) {
+              <li>
+                {{ publication.title }} ({{ publication.format.toUpperCase() }})
+              </li>
+            }
+          </ul>
+          <p class="m-0">
+            {{ preview.progressSkipped }} older resume positions skipped. Newer
+            local progress will be kept.
+          </p>
+          <p class="m-0">
+            {{ preview.conflicts.length }} membership conflicts detected.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="busy || preview.conflicts.length > 0"
+              (click)="confirmRestore()"
+            >
+              Confirm restore
+            </button>
+            <button
+              mat-button
+              type="button"
+              [disabled]="busy"
+              (click)="cancelRestorePreview()"
+            >
+              Cancel restore
+            </button>
+          </div>
+        </section>
+      }
+
       @if (busy) {
         <p
           class="m-0 pl-11 text-sm text-stone-600"

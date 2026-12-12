@@ -139,6 +139,9 @@ test('restores a real exported archive into an empty profile with exact editions
       mimeType: 'application/vnd.omnia-reader.backup+zip',
       buffer: archive,
     });
+    await restored
+      .getByRole('button', { name: 'Confirm restore', exact: true })
+      .press('Enter');
     await expect(restored.getByRole('status')).toContainText(
       'Backup restored: 2 added, 0 updated,',
     );
@@ -155,9 +158,9 @@ test('restores a real exported archive into an empty profile with exact editions
     await restoredCard
       .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ })
       .click();
-    await expect(
-      restored.getByText('Page 2 of 2', { exact: true }),
-    ).toBeVisible();
+    await expect(restored.getByTestId('reader-page-status')).toHaveText(
+      'Page 2 of 2',
+    );
     await restored
       .getByRole('button', { name: 'Toggle highlights and notes' })
       .click();

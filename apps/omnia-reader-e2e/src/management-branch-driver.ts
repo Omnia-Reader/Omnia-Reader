@@ -466,12 +466,18 @@ async function restore(page: Page, backup: Buffer, success: boolean) {
         },
         timeoutMs: 60_000,
       },
-      () =>
-        page.locator('#backup-archive-input').setInputFiles({
+      async () => {
+        await page.locator('#backup-archive-input').setInputFiles({
           name: success ? 'performance.omnia-backup' : 'invalid.omnia-backup',
           mimeType: 'application/vnd.omnia-reader.backup+zip',
           buffer: success ? backup : Buffer.from('not a backup'),
-        }),
+        });
+        if (success) {
+          await page
+            .getByRole('button', { name: 'Confirm restore', exact: true })
+            .click();
+        }
+      },
     );
   } catch (error) {
     const diagnostic = await page.evaluate(() => ({

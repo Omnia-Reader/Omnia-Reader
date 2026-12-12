@@ -716,9 +716,15 @@ test('preserves local state when backup restore exceeds quota and retries', asyn
   await failNextBinaryWrite(page);
   const input = page.locator('input[type="file"]');
   await input.setInputFiles(backup);
+  await page
+    .getByRole('button', { name: 'Confirm restore', exact: true })
+    .press('Enter');
   await expect(page.getByRole('alert')).toContainText('Storage quota exceeded');
   expect(await canonicalRecoveryInventory(page)).toEqual(before);
   await input.setInputFiles(backup);
+  await page
+    .getByRole('button', { name: 'Confirm restore', exact: true })
+    .press('Enter');
   await expect(page.getByText(/Backup restored:/)).toBeVisible();
   await page.goto('/library');
   await page.getByRole('button', { name: 'Read PDF' }).press('Enter');

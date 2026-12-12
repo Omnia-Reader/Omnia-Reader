@@ -20,6 +20,7 @@ describe('SettingsPageComponent', () => {
     exportArchive: vi.fn(),
     exportArchiveTo: vi.fn(),
     importArchive: vi.fn(),
+    prepareRestore: vi.fn(),
   };
   const platform = {
     kind: 'web',
@@ -48,6 +49,15 @@ describe('SettingsPageComponent', () => {
       'omnia-reader-backup-2026-07-25.omnia-backup',
     );
     backups.importArchive.mockReset();
+    backups.prepareRestore.mockReset();
+    backups.prepareRestore.mockImplementation(async (file) => ({
+      publications: [],
+      booksAdded: 1,
+      booksExisting: 2,
+      progressSkipped: 0,
+      conflicts: [],
+      restore: () => backups.importArchive(file),
+    }));
     platform.supportsStreamingFileSave = false;
     platform.createFileSave.mockReset();
     platform.getStorageStatus.mockReset();
@@ -369,6 +379,10 @@ describe('SettingsPageComponent', () => {
     fixture.detectChanges();
 
     expect(input.value).toBe('');
+    expect(backups.importArchive).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Restore preview');
+    await fixture.componentInstance.confirmRestore();
+    fixture.detectChanges();
     expect(backups.importArchive).toHaveBeenCalledWith(file);
     expect(fixture.nativeElement.textContent).toContain(
       'Backup restored: 1 added, 2 updated, 3 progress records restored, 6 device progress records restored, 4 bookmarks restored, 5 annotations restored.',
@@ -376,7 +390,7 @@ describe('SettingsPageComponent', () => {
   });
 
   it('surfaces archive validation errors without reporting success', async () => {
-    backups.importArchive.mockRejectedValue(
+    backups.prepareRestore.mockRejectedValue(
       new Error('Backup publication failed integrity validation'),
     );
     const fixture = TestBed.createComponent(SettingsPageComponent);
@@ -399,7 +413,7 @@ describe('SettingsPageComponent', () => {
   });
 
   it('keeps a semantic restore-conflict report until dismissed or retried', async () => {
-    backups.importArchive.mockRejectedValue(
+    backups.prepareRestore.mockRejectedValue(
       new LibraryBackupRestoreConflictError([
         {
           kind: 'format-slot-occupied',

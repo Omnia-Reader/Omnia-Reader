@@ -1269,7 +1269,7 @@ Partial verification: [Interrupted binary migration](../015-sync-stability/sprin
 
 ## T074 — Backlog
 
-- [ ] T074 Show a clear backup preflight summary of included books, skipped entries, and any detected conflicts
+- [x] T074 Show a clear backup preflight summary of included books, skipped entries, and any detected conflicts
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1283,9 +1283,11 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
+Verification: [Backup restore preflight](../035-backup-preflight/verification.md).
+
 ## T075 — Backlog
 
-- [ ] T075 Exercise archive restore cancellation and stale-preview confirmation against concurrent local changes
+- [x] T075 Exercise archive restore cancellation and stale-preview confirmation against concurrent local changes
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1298,6 +1300,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Verification: [Backup restore preflight](../035-backup-preflight/verification.md).
 
 ## T076 — Deferred platform acceptance (lowest priority)
 

@@ -22,6 +22,7 @@ import {
   LibraryBackupExportProgress,
   LibraryBackupRestoreConflict,
   LibraryBackupRestoreConflictError,
+  LibraryBackupRestorePreview,
 } from '@omnia-reader/library/data-access/backup';
 import { PLATFORM_PORT } from '@omnia-reader/platform';
 import { PlatformStorageStatus } from '@omnia-reader/reader/domain';
@@ -41,8 +42,10 @@ import { SyncConnectionStatusService } from '../../sync-connection-status.servic
   ],
 })
 export class SettingsPageComponent implements OnInit {
-  @ViewChild('restoreBackupButton')
+  @ViewChild('restoreBackupButton', { read: ElementRef })
   private restoreBackupButton?: ElementRef<HTMLButtonElement>;
+  @ViewChild('restorePreviewPanel', { read: ElementRef })
+  private restorePreviewPanel?: ElementRef<HTMLElement>;
   private readonly backups = inject(LibraryBackupService);
   private readonly quarantine = inject(LibraryQuarantineService);
   private readonly platform = inject(PLATFORM_PORT);
@@ -56,6 +59,7 @@ export class SettingsPageComponent implements OnInit {
   errorMessage: string | null = null;
   statusMessage: string | null = null;
   restoreConflicts: readonly LibraryBackupRestoreConflict[] = [];
+  restorePreview: LibraryBackupRestorePreview | null = null;
   quarantineLoading = true;
   quarantineErrorMessage: string | null = null;
   quarantinedRecords: readonly QuarantinedLibraryRecord[] = [];
@@ -275,7 +279,29 @@ export class SettingsPageComponent implements OnInit {
     }
 
     await this.runBusy(async () => {
-      const result = await this.backups.importArchive(file);
+      this.restorePreview = null;
+      this.restoreConflicts = [];
+      this.restorePreview = await this.backups.prepareRestore(file);
+      this.restoreConflicts = this.restorePreview.conflicts;
+      if (this.restoreConflicts.length > 0) {
+        throw new LibraryBackupRestoreConflictError(this.restoreConflicts);
+      }
+      this.errorMessage = null;
+      this.statusMessage = null;
+    });
+    this.changeDetector.detectChanges();
+    const focusTarget =
+      this.restorePreviewPanel?.nativeElement ??
+      this.restoreBackupButton?.nativeElement;
+    focusTarget?.focus({ preventScroll: true });
+  }
+
+  async confirmRestore(): Promise<void> {
+    const preview = this.restorePreview;
+    if (!preview || preview.conflicts.length > 0 || this.busy) return;
+    await this.runBusy(async () => {
+      const result = await preview.restore();
+      this.restorePreview = null;
       this.restoreConflicts = [];
       this.errorMessage = null;
       this.statusMessage =
@@ -286,6 +312,15 @@ export class SettingsPageComponent implements OnInit {
         `${result.bookmarksRestored} bookmarks restored, ` +
         `${result.annotationsRestored} annotations restored.`;
     });
+    this.changeDetector.detectChanges();
+    this.restoreBackupButton?.nativeElement?.focus();
+  }
+
+  cancelRestorePreview(): void {
+    this.restorePreview = null;
+    this.restoreConflicts = [];
+    this.errorMessage = null;
+    this.changeDetector.markForCheck();
     this.restoreBackupButton?.nativeElement?.focus();
   }
 

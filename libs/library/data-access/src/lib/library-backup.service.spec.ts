@@ -127,6 +127,59 @@ beforeAll(() => {
 });
 
 describe('LibraryBackupService', () => {
+  it('prepares an inspectable restore before applying publication writes', async () => {
+    const source = new MemoryLibraryRepository();
+    source.books.set(BOOK.id, BOOK);
+    source.sources.set(BOOK.id, BOOK_BLOB);
+    const archive = await new LibraryBackupService(
+      source,
+      async () => BOOK_ID,
+    ).exportArchive();
+    const destination = new MemoryLibraryRepository();
+    const service = new LibraryBackupService(destination, async () => BOOK_ID);
+    const preview = await service.prepareRestore(archive.blob);
+    expect(preview.publications).toEqual([BOOK]);
+    expect(preview.booksAdded).toBe(1);
+    expect(preview.booksExisting).toBe(0);
+    expect(preview.conflicts).toEqual([]);
+    expect(await destination.listBooks()).toEqual([]);
+    await preview.restore();
+    expect(await destination.getBook(BOOK_ID)).toEqual(BOOK);
+  });
+
+  it('counts older resume positions and rejects a preview after the library changes', async () => {
+    const source = new MemoryLibraryRepository();
+    source.books.set(BOOK.id, BOOK);
+    source.sources.set(BOOK.id, BOOK_BLOB);
+    source.progress.set(BOOK.id, PROGRESS);
+    const archive = await new LibraryBackupService(
+      source,
+      async () => BOOK_ID,
+    ).exportArchive();
+    const destination = new MemoryLibraryRepository();
+    destination.books.set(BOOK.id, BOOK);
+    destination.sources.set(BOOK.id, BOOK_BLOB);
+    destination.progress.set(BOOK.id, {
+      ...PROGRESS,
+      updatedAt: '2026-08-01T00:00:00.000Z',
+    });
+    const service = new LibraryBackupService(destination, async () => BOOK_ID);
+    const preview = await service.prepareRestore(archive.blob);
+    expect(preview.booksExisting).toBe(1);
+    expect(preview.progressSkipped).toBe(1);
+    const added = logicalBookFromVariant({
+      ...BOOK,
+      id: `sha256:${'b'.repeat(64)}`,
+    });
+    destination.logicalBooks.set(added.id, added);
+    await expect(preview.restore()).rejects.toMatchObject({
+      name: 'LibraryRestoreStaleRevisionError',
+    });
+    expect(destination.progress.get(BOOK.id)?.updatedAt).toBe(
+      '2026-08-01T00:00:00.000Z',
+    );
+  });
+
   it('round-trips publication bytes, metadata, progress, bookmarks, annotations, and preferences', async () => {
     const source = new MemoryLibraryRepository();
     source.books.set(BOOK.id, BOOK);
