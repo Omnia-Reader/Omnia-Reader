@@ -403,7 +403,7 @@ Existing scope/evidence: [Library return verification](../019-library-usability/
 
 ## T025 — Backlog
 
-- [ ] T025 Make the zero-results view explain which search or filter is active and offer a clear reset action
+- [x] T025 Make the zero-results view explain which search or filter is active and offer a clear reset action
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -415,7 +415,7 @@ Acceptance criteria:
 
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
-Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+Existing scope/evidence: [Zero-results verification](../019-library-usability/zero-results-verification.md).
 
 ## T026 — Backlog
 

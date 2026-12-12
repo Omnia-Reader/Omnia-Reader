@@ -1224,12 +1224,17 @@ describe('LibraryPageComponent', () => {
 
     expect(fixture.componentInstance.displayedBooks).toEqual([]);
     expect(fixture.nativeElement.textContent).toContain('No books found');
+    expect(fixture.nativeElement.textContent).toContain(
+      'No books have reading status “Finished”.',
+    );
 
     const clearFilters = Array.from(
       fixture.nativeElement.querySelectorAll(
         'button',
       ) as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.includes('Clear filters'));
+    ).find((button) =>
+      button.textContent?.includes('Clear search and filters'),
+    );
     expect(clearFilters).toBeTruthy();
     clearFilters?.click();
     fixture.detectChanges();

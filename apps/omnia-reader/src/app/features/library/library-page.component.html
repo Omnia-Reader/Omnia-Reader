@@ -267,10 +267,10 @@
             [value]="readingStatus"
             (change)="updateReadingStatus($event)"
           >
-            <option value="all">All books</option>
-            <option value="reading">In progress</option>
-            <option value="finished">Finished</option>
-            <option value="unread">Not started</option>
+            <option value="all">{{ readingStatusLabels.all }}</option>
+            <option value="reading">{{ readingStatusLabels.reading }}</option>
+            <option value="finished">{{ readingStatusLabels.finished }}</option>
+            <option value="unread">{{ readingStatusLabels.unread }}</option>
           </select>
         </div>
 
@@ -348,15 +348,26 @@
           No books found
         </h2>
         <p class="text-stone-600">
-          Try another title, author, publisher, file name, format, or reading
-          status.
+          @if (searchQuery.trim(); as query) {
+            @if (readingStatus === 'all') {
+              No books match “{{ query }}”.
+            } @else {
+              No books match “{{ query }}” with reading status “{{
+                readingStatusLabels[readingStatus]
+              }}”.
+            }
+          } @else {
+            No books have reading status “{{
+              readingStatusLabels[readingStatus]
+            }}”.
+          }
         </p>
         <button
           mat-stroked-button
           type="button"
           (click)="clearFilters(); searchInput.focus()"
         >
-          Clear filters
+          Clear search and filters
         </button>
       </section>
     } @else {

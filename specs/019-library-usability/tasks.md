@@ -16,3 +16,5 @@
 - [x] T014 Cancel at the next file boundary, keep committed books, and verify recovery and focus. See [the verification record](cancel-import-verification.md).
 - [x] T015 Reproduce lost search, filter, and focus on return from the reader (sprint #24).
 - [x] T016 Restore the library state, keep focus usable when the result changes, and verify in browsers. See [the verification record](library-return-verification.md).
+- [x] T017 Reproduce missing active search and filter details in a zero-results view (sprint #25).
+- [x] T018 Explain active constraints and verify the reset action and focus. See [the verification record](zero-results-verification.md).

@@ -60,3 +60,10 @@ text and reading-status filter. Return focus to the card action used to open
 the book if it is still visible. If the result changed while reading and the
 card has left the filtered list, keep the filter and focus the search field
 or the library heading when no search field is present.
+
+## Explain an empty result (sprint #25)
+
+When books exist but the library shows zero matches, name the active search
+and reading-status filter with the same wording as their controls. Offer one
+reset action that clears both and returns focus to the search field. Keep the
+initial empty-library state for a library with no books.

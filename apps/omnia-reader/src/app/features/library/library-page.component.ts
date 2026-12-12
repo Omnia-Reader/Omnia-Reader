@@ -115,6 +115,12 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     new Map();
   searchQuery = '';
   readingStatus: LibraryReadingStatus = 'all';
+  readonly readingStatusLabels = {
+    all: 'All books',
+    reading: 'In progress',
+    finished: 'Finished',
+    unread: 'Not started',
+  } satisfies Record<LibraryReadingStatus, string>;
   sortMode: LibrarySortMode = this.initialViewPreferences.sortMode;
   viewMode: LibraryViewMode = this.initialViewPreferences.viewMode;
   resultSummary = '0 books';

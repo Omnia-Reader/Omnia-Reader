@@ -42,3 +42,8 @@ opening control. Capture it only on an attempt to open a readable book and
 restore it on return after the cards have loaded. Use the existing logical
 book identity and format-badge IDs for focus. Verify ordinary library navigation
 and browser Back in the production preview.
+
+For sprint #25, extend the existing zero-results view and reuse the filter
+reset handler. Share reading-status labels between the selector and the empty
+result message. Verify the explanation and its keyboard reset against a
+populated library.

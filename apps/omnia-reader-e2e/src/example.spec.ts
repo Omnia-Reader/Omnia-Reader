@@ -154,11 +154,19 @@ test('filters, sorts, and remembers the accessible library view', async ({
   await expect(page.getByText('Showing 1 of 2 books')).toBeVisible();
 
   await search.fill('not in this library');
-  await expect(
-    page.getByRole('heading', { name: 'No books found' }),
-  ).toBeVisible();
+  const noResults = page.getByRole('region', { name: 'No books found' });
+  await expect(noResults).toContainText('“not in this library”');
+  await readingStatus.selectOption('finished');
+  await expect(noResults).toContainText('“Finished”');
   await expect(page.getByText('Showing 0 of 2 books')).toBeVisible();
-  await page.getByRole('button', { name: 'Clear filters' }).click();
+  const reset = noResults.getByRole('button', {
+    name: 'Clear search and filters',
+  });
+  await reset.focus();
+  await page.keyboard.press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(readingStatus).toHaveValue('all');
   await expect(cards).toHaveCount(2);
 
   const listView = page.getByRole('button', { name: 'List view' });
