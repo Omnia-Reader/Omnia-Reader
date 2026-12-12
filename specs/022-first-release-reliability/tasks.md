@@ -1117,7 +1117,7 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T065 — Backlog
 
-- [ ] T065 Add long-offline, two-device tests for conflicting bookmarks, annotation edits, and tombstones
+- [x] T065 Add long-offline, two-device tests for conflicting bookmarks, annotation edits, and tombstones
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1130,6 +1130,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Verification: [Long offline conflicts](../015-sync-stability/sprint-022-long-offline.md).
 
 ## T066 — Deferred platform acceptance (lowest priority)
 

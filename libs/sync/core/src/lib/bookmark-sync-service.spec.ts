@@ -46,6 +46,52 @@ const BOOKMARK: PublicationBookmark = {
 };
 
 describe('BookmarkSyncService', () => {
+  for (const deleted of [false, true]) {
+    it.each([false, true])(
+      `converges two devices with reverse order %s after a month offline with a newer ${deleted ? 'tombstone' : 'edit'}`,
+      async (reverseOrder) => {
+        const remote = new MemoryTransport();
+        const older = {
+          ...BOOKMARK,
+          label: 'Older offline edit',
+          updatedAt: '2026-08-25T09:00:00.000Z',
+        };
+        const newer = {
+          ...BOOKMARK,
+          deviceId: 'device-b',
+          label: 'Newer offline edit',
+          updatedAt: '2026-08-25T10:00:00.000Z',
+          deletedAt: deleted ? '2026-08-25T10:00:00.000Z' : undefined,
+        };
+        const firstRepository = bookmarkRepository(older);
+        const secondRepository = bookmarkRepository(newer);
+        const firstJournal = new MemoryJournal([operation('first', older)]);
+        const secondJournal = new MemoryJournal([operation('second', newer)]);
+        const first = new BookmarkSyncService(
+          remote,
+          firstJournal,
+          firstRepository,
+        );
+        const second = new BookmarkSyncService(
+          remote,
+          secondJournal,
+          secondRepository,
+        );
+        const sequence = reverseOrder ? [second, first] : [first, second];
+        for (const service of [...sequence, ...sequence]) {
+          await service.synchronize();
+        }
+        expect(await firstRepository.getBookmark(BOOKMARK.id)).toEqual(newer);
+        expect(await secondRepository.getBookmark(BOOKMARK.id)).toEqual(newer);
+        expect(await firstJournal.pending()).toHaveLength(0);
+        expect(await secondJournal.pending()).toHaveLength(0);
+        expect(remote.documents.size).toBe(1);
+        expect(JSON.parse([...remote.documents.values()][0].content)).toEqual(
+          JSON.parse(JSON.stringify(newer)),
+        );
+      },
+    );
+  }
   it('pushes complete bookmark records and acknowledges their journal entries', async () => {
     const remote = new MemoryTransport();
     const journal = new MemoryJournal([operation('bookmark-op', BOOKMARK)]);

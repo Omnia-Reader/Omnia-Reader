@@ -51,6 +51,56 @@ const ANNOTATION: PublicationAnnotation = {
 };
 
 describe('AnnotationSyncService', () => {
+  for (const deleted of [false, true]) {
+    it.each([false, true])(
+      `converges two devices with reverse order %s after a month offline with a newer ${deleted ? 'tombstone' : 'edit'}`,
+      async (reverseOrder) => {
+        const remote = new MemoryTransport();
+        const older = {
+          ...ANNOTATION,
+          note: 'Older offline edit',
+          updatedAt: '2026-08-25T09:00:00.000Z',
+        };
+        const newer = {
+          ...ANNOTATION,
+          deviceId: 'device-b',
+          note: 'Newer offline edit',
+          updatedAt: '2026-08-25T10:00:00.000Z',
+          deletedAt: deleted ? '2026-08-25T10:00:00.000Z' : undefined,
+        };
+        const firstRepository = annotationRepository(older);
+        const secondRepository = annotationRepository(newer);
+        const firstJournal = new MemoryJournal([operation('first', older)]);
+        const secondJournal = new MemoryJournal([operation('second', newer)]);
+        const first = new AnnotationSyncService(
+          remote,
+          firstJournal,
+          firstRepository,
+        );
+        const second = new AnnotationSyncService(
+          remote,
+          secondJournal,
+          secondRepository,
+        );
+        const sequence = reverseOrder ? [second, first] : [first, second];
+        for (const service of [...sequence, ...sequence]) {
+          await service.synchronize();
+        }
+        expect(await firstRepository.getAnnotation(ANNOTATION.id)).toEqual(
+          newer,
+        );
+        expect(await secondRepository.getAnnotation(ANNOTATION.id)).toEqual(
+          newer,
+        );
+        expect(await firstJournal.pending()).toHaveLength(0);
+        expect(await secondJournal.pending()).toHaveLength(0);
+        expect(remote.documents.size).toBe(1);
+        expect(JSON.parse([...remote.documents.values()][0].content)).toEqual(
+          JSON.parse(JSON.stringify(newer)),
+        );
+      },
+    );
+  }
   it('pushes complete annotation records and acknowledges journal entries', async () => {
     const remote = new MemoryTransport();
     const journal = new MemoryJournal([operation('annotation-op', ANNOTATION)]);
