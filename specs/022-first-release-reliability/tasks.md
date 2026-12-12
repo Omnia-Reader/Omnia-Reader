@@ -1369,7 +1369,7 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T080 — Backlog
 
-- [ ] T080 Verify clean-profile recovery from a remote library with device exclusions, unavailable publications, and reconciled formats
+- [x] T080 Verify clean-profile recovery from a remote library with device exclusions, unavailable publications, and reconciled formats
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1381,6 +1381,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Verification: [Composite replacement-device recovery](../015-sync-stability/sprint-022-composite-replacement.md).
 
 ## T081 — Backlog
 

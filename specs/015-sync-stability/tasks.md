@@ -312,3 +312,9 @@ weakening existing synchronization semantics.
 - [x] Verify queued PDF progress survives a real service-worker update and reload.
 - [x] Restart the updated persistent profile offline and verify exact EPUB/PDF bytes, library access, PDF resume, queued operations, and reader preferences.
 - [x] Include the regression in the hosted production-PWA gate and retain [commands and artifact identities](sprint-022-pwa-update.md).
+
+## Sprint T080: composite replacement-device recovery
+
+- [x] Preserve already-published missing-edition metadata without weakening new-upload integrity guards.
+- [x] Keep format resolutions causal and their mutation records bounded to affected groupings.
+- [x] Verify clean-profile recovery, exclusions, unavailable editions, both readable formats, repeat sync, and file repair through both deterministic providers in all three browser engines. See [commands and artifact identity](sprint-022-composite-replacement.md).

@@ -551,6 +551,84 @@ describe('LogicalBookSyncService', () => {
     expect(acknowledge).not.toHaveBeenCalled();
   });
 
+  it('retains remotely published membership when its bytes are missing', async () => {
+    const remote = new MemoryTransport();
+    const publication = publicationFixture();
+    const state = mergeLogicalBookChangesIntoState(emptyLogicalBookState(), [
+      publication.change,
+    ]);
+    remote.documents.set(LOGICAL_BOOK_STATE_PATH, {
+      path: LOGICAL_BOOK_STATE_PATH,
+      content: serializeLogicalBookState(state),
+      revision: 'state-1',
+    });
+    const repository = {
+      listBooks: vi.fn().mockResolvedValue([]),
+      getBook: vi.fn().mockResolvedValue(null),
+      getBookSource: vi.fn().mockResolvedValue(null),
+      storeSyncedBookMetadata: vi.fn().mockResolvedValue(undefined),
+      replaceLogicalBookState: vi.fn().mockResolvedValue(undefined),
+    } as unknown as LogicalBookStateRepository;
+    const journal = {
+      pending: vi.fn().mockResolvedValue([]),
+      acknowledge: vi.fn(),
+    } as unknown as SyncOperationJournal;
+    await expect(
+      new LogicalBookSyncService(remote, journal, repository).synchronize(),
+    ).resolves.toMatchObject({ rejected: 1 });
+    expect(repository.storeSyncedBookMetadata).toHaveBeenCalledWith(
+      publication.variant,
+    );
+    expect(repository.replaceLogicalBookState).toHaveBeenCalledWith(
+      [publication.logicalBook],
+      [],
+      [],
+    );
+    expect(
+      parseLogicalBookState(
+        remote.documents.get(LOGICAL_BOOK_STATE_PATH)?.content ?? '',
+      ).variants,
+    ).toHaveLength(1);
+    expect(remote.objects.size).toBe(0);
+  });
+
+  it('does not publish a new local edition without its bytes', async () => {
+    const remote = new MemoryTransport();
+    const publication = publicationFixture();
+    const repository = {
+      listBooks: vi.fn().mockResolvedValue([]),
+      getBook: vi.fn().mockResolvedValue(publication.variant),
+      getBookSource: vi.fn().mockResolvedValue(null),
+      getLogicalLibrarySnapshot: vi
+        .fn()
+        .mockResolvedValue({
+          ...emptySnapshot(),
+          logicalBooks: [publication.logicalBook],
+        }),
+      storeSyncedBookMetadata: vi.fn(),
+      replaceLogicalBookState: vi.fn(),
+    } as unknown as LogicalBookStateRepository;
+    const acknowledge = vi.fn();
+    const journal = {
+      pending: vi.fn().mockResolvedValue([
+        {
+          id: 'local-missing',
+          entity: 'logical-book-change',
+          entityId: publication.change.changeId,
+          operation: 'upsert',
+          payload: publication.change,
+        },
+      ]),
+      acknowledge,
+    } as unknown as SyncOperationJournal;
+    await expect(
+      new LogicalBookSyncService(remote, journal, repository).synchronize(),
+    ).rejects.toThrow('Local publication source is unavailable');
+    expect(remote.documents.size).toBe(0);
+    expect(repository.storeSyncedBookMetadata).not.toHaveBeenCalled();
+    expect(acknowledge).not.toHaveBeenCalled();
+  });
+
   it('restores a remote-only active variant from the canonical state', async () => {
     const remote = new MemoryTransport();
     const publication = publicationFixture();

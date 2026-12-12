@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
+import { SimulatedSyncGateway } from '../simulated-sync-gateway.ts';
 import { startSimulatedHttpGateway } from './simulated-http-gateway.mjs';
 
 test('native HTTP fixture preserves binary bytes and document revisions', async () => {
@@ -115,4 +116,50 @@ test('native HTTPS fixture requires explicit trust in its ephemeral CA', async (
     await gateway?.close();
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('route fixture accepts only exact registered publications when WebKit hides the body', async () => {
+  const publications = [
+    Buffer.from('first edition'),
+    Buffer.from('second edition'),
+  ];
+  const gateway = new SimulatedSyncGateway('git', {
+    expectedPublications: publications,
+  });
+  const upload = async (declared, intercepted = null) => {
+    const sha256 = createHash('sha256').update(declared).digest('hex');
+    let result;
+    await gateway.handle({
+      request: () => ({
+        url: () =>
+          `https://fixture.test/api/sync/github/lfs/object?path=${encodeURIComponent(`.omnia-reader/objects/sha256/${sha256}`)}`,
+        method: () => 'PUT',
+        headers: () => ({
+          'x-omnia-size': String(declared.length),
+          'x-omnia-sha256': sha256,
+          'content-type': 'application/pdf',
+        }),
+        postDataBuffer: () => intercepted,
+        postDataJSON: () => ({}),
+      }),
+      fulfill: async (response) => {
+        result = response;
+      },
+    });
+    return result;
+  };
+  for (const publication of publications) {
+    const response = await upload(publication);
+    assert.equal(response.status, 200);
+    assert.equal(
+      JSON.parse(response.body).sha256,
+      createHash('sha256').update(publication).digest('hex'),
+    );
+  }
+  assert.equal((await upload(Buffer.from('unregistered'))).status, 400);
+  assert.equal(
+    (await upload(publications[0], Buffer.from('tampered actual body'))).status,
+    400,
+  );
+  assert.equal(gateway.objectPaths().length, 2);
 });

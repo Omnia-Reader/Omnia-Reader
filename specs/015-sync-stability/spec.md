@@ -749,3 +749,28 @@ profile offline before navigation, and open the existing EPUB and resumed PDF
 with non-default PDF preferences intact. The update fixture changes shell HTML
 and manifest identity; compiled application assets remain immutable. This is
 Linux Chromium browser acceptance, not live-provider or mobile acceptance.
+
+## Sprint T080: composite replacement-device recovery
+
+Recover a remote library containing associated and reconciled formats, a
+publication whose bytes are unavailable, and a removed edition with a device
+exclusion. Use a fresh profile without copying any original storage. Healthy
+formats must remain readable with exact bytes, unavailable membership must
+remain recoverable, resolved grouping must not prompt again, and the removed
+edition must not resurrect on repeat synchronization or reload. Deterministic
+provider fixtures establish this state without qualifying live providers.
+
+When a validated canonical remote state already references an edition whose
+object is absent, recover its metadata and grouping as unavailable, count it
+as a rejected transfer, and continue recovering healthy editions. Do not invent
+bytes, weaken digest checks, or publish a new local edition without its source.
+A local source replacement must repair the edition and allow later upload.
+
+A membership reconciliation must record the conflicting change IDs as causal
+parents of its resolution. A decision made after observing the conflict must
+win over that conflict's clock on later sync and on replacement devices,
+regardless of lexical ordering between device change IDs.
+
+Reconciliation must leave unrelated logical books unchanged and include only
+changed groupings in its bounded mutation and outbox record. The number of
+unrelated library books must not make a valid resolution unsynchronizable.

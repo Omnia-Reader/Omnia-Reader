@@ -45,6 +45,7 @@ interface SimulatedSyncGatewayOptions {
   conflictFirstBookManifestWrite?: boolean;
   holdFirstObjectUpload?: boolean;
   expectedPublication?: Buffer;
+  expectedPublications?: readonly Buffer[];
   selectedGitRepository?: boolean;
   existingGitRepository?: boolean;
 }
@@ -68,7 +69,7 @@ export class SimulatedSyncGateway {
   private expireGitHubAuthorizationOnRepositories: boolean;
   private rateLimitGitHubRepositories: boolean;
   private readonly forbidRepositoryCreation: boolean;
-  private readonly expectedPublication?: Buffer;
+  private readonly expectedPublications: readonly Buffer[];
   private resolveObjectUploadStarted: () => void = () => undefined;
   private readonly objectUploadStarted = new Promise<void>((resolve) => {
     this.resolveObjectUploadStarted = resolve;
@@ -111,9 +112,10 @@ export class SimulatedSyncGateway {
     this.conflictNextBookManifestWrite =
       options.conflictFirstBookManifestWrite ?? false;
     this.holdNextObjectUpload = options.holdFirstObjectUpload ?? false;
-    this.expectedPublication = options.expectedPublication
-      ? Buffer.from(options.expectedPublication)
-      : undefined;
+    this.expectedPublications = [
+      ...(options.expectedPublication ? [options.expectedPublication] : []),
+      ...(options.expectedPublications ?? []),
+    ].map((publication) => Buffer.from(publication));
     this.gitRepositories =
       options.existingGitRepository === false
         ? []
@@ -173,6 +175,12 @@ export class SimulatedSyncGateway {
       revision: this.nextRevision(),
       ...metadata,
     });
+  }
+
+  removeObject(path: string): void {
+    if (!this.objects.delete(path)) {
+      throw new Error(`Simulated publication object does not exist: ${path}`);
+    }
   }
 
   objectPaths(): readonly string[] {
@@ -729,11 +737,13 @@ export class SimulatedSyncGateway {
     // Reuse only the exact pre-registered fixture whose length and digest match
     // the browser's integrity headers; Chromium and Firefox validate the
     // intercepted request bytes directly.
-    const expected = this.expectedPublication;
-    if (
-      expected?.byteLength === declaredSize &&
-      createHash('sha256').update(expected).digest('hex') === declaredSha256
-    ) {
+    const expected = this.expectedPublications.find(
+      (publication) =>
+        publication.byteLength === declaredSize &&
+        createHash('sha256').update(publication).digest('hex') ===
+          declaredSha256,
+    );
+    if (expected) {
       return Buffer.from(expected);
     }
     return Buffer.alloc(0);

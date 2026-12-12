@@ -1064,6 +1064,7 @@ export class BrowserLibraryRepository
     }
     for (const variantId of raw.affectedVariantIds) {
       for (const [id, book] of books) {
+        if (!Object.values(book.variants).includes(variantId)) continue;
         const variants = { ...book.variants };
         if (variants.epub === variantId) delete variants.epub;
         if (variants.pdf === variantId) delete variants.pdf;
@@ -1114,12 +1115,27 @@ export class BrowserLibraryRepository
     const afterIds = new Set(after.map((book) => book.id));
     const created = [...afterIds].filter((id) => !beforeIds.has(id));
     const deleted = [...beforeIds].filter((id) => !afterIds.has(id));
-    const updated = [...afterIds].filter((id) => beforeIds.has(id));
+    const beforeById = new Map(before.map((book) => [book.id, book]));
+    const resultingBooks = after.filter(
+      (book) =>
+        JSON.stringify(book) !== JSON.stringify(beforeById.get(book.id)),
+    );
+    const updated = resultingBooks
+      .filter((book) => beforeIds.has(book.id))
+      .map((book) => book.id);
     const change = {
       ...logicalChange(
         'reconcile-membership',
-        mutationIdentity,
-        after,
+        {
+          ...mutationIdentity,
+          parents: [
+            ...new Set([
+              ...mutationIdentity.parents,
+              ...raw.conflictingChangeIds,
+            ]),
+          ].sort(),
+        },
+        resultingBooks,
         deleted,
       ),
       resolvesConflictIds: [conflictId],
@@ -1162,7 +1178,7 @@ export class BrowserLibraryRepository
       deletedLogicalBookIds: deleted,
       createdVariantIds: [],
       deletedVariantIds: [],
-      resultingBooks: after,
+      resultingBooks,
       change,
     };
   }
@@ -1408,6 +1424,30 @@ export class BrowserLibraryRepository
     }
 
     return { book: record, repaired: false };
+  }
+
+  /** Retain a validated remote edition whose publication object is missing. */
+  async storeSyncedBookMetadata(book: BookRecord): Promise<void> {
+    if (
+      !isBookRecord(book) ||
+      detectPublicationFormat(book.fileName, book.mediaType) !== book.format
+    ) {
+      throw new TypeError('Synchronized publication metadata is invalid');
+    }
+    await this.writeTransaction(
+      [BOOKS_STORE, LOGICAL_BOOKS_STORE],
+      (transaction) => {
+        const books = transaction.objectStore(BOOKS_STORE);
+        const request = books.get(book.id);
+        request.onsuccess = () => {
+          if (request.result) return;
+          books.put(book);
+          transaction
+            .objectStore(LOGICAL_BOOKS_STORE)
+            .put(logicalBookFromVariant(book));
+        };
+      },
+    );
   }
 
   async storeSyncedBook(book: BookRecord, source: BookSource): Promise<void> {

@@ -42,6 +42,7 @@ const LOGICAL_BOOKS_ROOT = `${SYNC_ROOT}/logical-books`;
 const LEGACY_CHANGES_ROOT = `${SYNC_ROOT}/logical-books/changes`;
 
 export interface LogicalBookStateRepository extends LibraryRepository {
+  storeSyncedBookMetadata(book: BookRecord): Promise<void>;
   replaceLogicalBookState(
     books: readonly LogicalBookRecord[],
     preferences: readonly LogicalBookFormatPreference[],
@@ -111,7 +112,7 @@ export class LogicalBookSyncService implements SyncWorker {
       }
     }
 
-    const { state, pushed } = await this.writeMergedState(
+    const { state, pushed, unavailable } = await this.writeMergedState(
       initialStateDocument,
       localSeed,
       allChanges,
@@ -148,7 +149,7 @@ export class LogicalBookSyncService implements SyncWorker {
       pushed: pushed + cleanup.deleted,
       conflicts: view.reconciliations.filter((item) => item.status === 'open')
         .length,
-      rejected: 0,
+      rejected: unavailable,
     };
   }
 
@@ -157,7 +158,11 @@ export class LogicalBookSyncService implements SyncWorker {
     localSeed: LogicalBookStateDocument,
     changes: readonly LogicalBookChange[],
     legacyVariantPaths: ReadonlyMap<string, string>,
-  ): Promise<{ state: LogicalBookStateDocument; pushed: number }> {
+  ): Promise<{
+    state: LogicalBookStateDocument;
+    pushed: number;
+    unavailable: number;
+  }> {
     let current = initialDocument;
     for (
       let attempt = 0;
@@ -165,6 +170,9 @@ export class LogicalBookSyncService implements SyncWorker {
       attempt += 1
     ) {
       const base = current ? parseLogicalBookState(current.content) : localSeed;
+      const publishedVariantIds = new Set(
+        current ? base.variants.map((entry) => entry.variant.id) : [],
+      );
       const state = mergeLogicalBookChangesIntoState(base, changes);
       // Older recovery code promoted unowned backups without proof that the
       // user still wanted them. Retract only those synthetic, untouched entries;
@@ -201,7 +209,11 @@ export class LogicalBookSyncService implements SyncWorker {
           !recoveryIds.has(entry.variant.id) ||
           retainedIds.has(entry.variant.id),
       );
-      await this.reconcileActiveVariants(state, legacyVariantPaths);
+      const unavailable = await this.reconcileActiveVariants(
+        state,
+        legacyVariantPaths,
+        publishedVariantIds,
+      );
       const content = serializeLogicalBookState(state);
       let pushed = 0;
       try {
@@ -228,7 +240,7 @@ export class LogicalBookSyncService implements SyncWorker {
         if (serializeLogicalBookState(parsed) !== content) {
           throw new Error('Canonical logical book state verification failed');
         }
-        return { state: parsed, pushed };
+        return { state: parsed, pushed, unavailable };
       } catch (error) {
         if (
           !isSyncConflict(error) ||
@@ -245,7 +257,9 @@ export class LogicalBookSyncService implements SyncWorker {
   private async reconcileActiveVariants(
     state: LogicalBookStateDocument,
     legacyVariantPaths: ReadonlyMap<string, string>,
-  ): Promise<void> {
+    publishedVariantIds: ReadonlySet<string>,
+  ): Promise<number> {
+    let unavailable = 0;
     for (const entry of state.variants) {
       // Logical membership remains synchronized when a device deliberately
       // removes only the remote publication backup. The book tombstone and
@@ -293,7 +307,18 @@ export class LogicalBookSyncService implements SyncWorker {
       }
       if (!descriptor) {
         const source = await this.repository.getBookSource(entry.variant.id);
-        if (!source) throw new Error('Local publication source is unavailable');
+        if (!source) {
+          // A verified remote state can outlive a lost publication object.
+          // Recover its catalog entry without inventing bytes. New local
+          // editions still require their source before publication.
+          if (!publishedVariantIds.has(entry.variant.id)) {
+            throw new Error('Local publication source is unavailable');
+          }
+          if (!local)
+            await this.repository.storeSyncedBookMetadata(entry.variant);
+          unavailable += 1;
+          continue;
+        }
         const opened = await source.open();
         const blob = opened instanceof Blob ? opened : new Blob([opened]);
         descriptor = await this.remote.uploadObject({
@@ -306,6 +331,7 @@ export class LogicalBookSyncService implements SyncWorker {
         validateRemoteVariant(entry.variant, descriptor);
       }
     }
+    return unavailable;
   }
 
   private async listLogicalEntries(): Promise<readonly RemoteSyncEntry[]> {

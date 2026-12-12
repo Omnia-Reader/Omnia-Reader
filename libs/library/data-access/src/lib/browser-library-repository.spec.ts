@@ -520,6 +520,41 @@ describe('BrowserLibraryRepository atomic backup restore', () => {
 });
 
 describe('BrowserLibraryRepository logical singleton and availability', () => {
+  it('retains valid remote metadata without inventing publication bytes', async () => {
+    const repository = new BrowserLibraryRepository();
+    const bytes = new Blob(['%PDF-1.4 unavailable remote edition'], {
+      type: 'application/pdf',
+    });
+    const book: BookRecord = {
+      id: await publicationFingerprint(bytes),
+      format: 'pdf',
+      fileName: 'missing.pdf',
+      mediaType: 'application/pdf',
+      size: bytes.size,
+      title: 'Missing remote edition',
+      authors: [],
+      importedAt: '2026-07-31T08:00:00.000Z',
+    };
+    await expect(
+      repository.storeSyncedBookMetadata({ ...book, size: -1 }),
+    ).rejects.toThrow('metadata is invalid');
+    await repository.storeSyncedBookMetadata(book);
+    expect(await repository.getBook(book.id)).toEqual(book);
+    expect(await repository.getBookSource(book.id)).toBeNull();
+    expect(await repository.findLogicalBookByVariant(book.id)).toMatchObject({
+      variants: { pdf: book.id },
+    });
+    await repository.storeSyncedBook(book, source(book.fileName, bytes));
+    await repository.storeSyncedBookMetadata({
+      ...book,
+      title: 'Stale remote title',
+    });
+    expect(await repository.getBook(book.id)).toEqual(book);
+    const restored = await (await repository.getBookSource(book.id))?.open();
+    expect(await publicationFingerprint(restored as Blob)).toBe(book.id);
+    expect((restored as Blob).size).toBe(bytes.size);
+  });
+
   it('creates one deterministic singleton for standalone and synchronized variants', async () => {
     const repository = new BrowserLibraryRepository();
     const localBytes = new Blob(['%PDF-1.4 local singleton'], {
@@ -1621,6 +1656,16 @@ describe('BrowserLibraryRepository logical-book management', () => {
     const pdfLogical = await repository.findLogicalBookByVariant(pdf.id);
     assertPresent(epubLogical);
     assertPresent(pdfLogical);
+    const unrelated = await repository.importBook(
+      source(
+        'unrelated.pdf',
+        new Blob(['%PDF-1.4 unrelated'], { type: 'application/pdf' }),
+      ),
+    );
+    const unrelatedLogical = await repository.findLogicalBookByVariant(
+      unrelated.id,
+    );
+    assertPresent(unrelatedLogical);
     const reconciliation = {
       schemaVersion: 1 as const,
       conflictId: 'membership:review',
@@ -1654,7 +1699,7 @@ describe('BrowserLibraryRepository logical-book management', () => {
       detectedAt: '2026-07-31T12:00:00.000Z',
     };
     await repository.replaceLogicalBookState(
-      [epubLogical, pdfLogical],
+      [epubLogical, pdfLogical, unrelatedLogical],
       [],
       [reconciliation],
     );
@@ -1662,10 +1707,24 @@ describe('BrowserLibraryRepository logical-book management', () => {
     await expect(
       repository.listOpenMembershipReconciliations(),
     ).resolves.toEqual([reconciliation]);
-    await repository.reconcileMembership(
+    const result = await repository.reconcileMembership(
       reconciliation.conflictId,
       { kind: 'accept-rejected', logicalBookId: pdfLogical.id },
       mutation('reconcile:accept'),
+    );
+
+    expect(result.resultingBooks).toHaveLength(1);
+    expect(result.change.resultingBooks).toEqual(result.resultingBooks);
+    expect(await repository.getLogicalBook(unrelatedLogical.id)).toEqual(
+      unrelatedLogical,
+    );
+    await expect(repository.listPendingLogicalBookChanges()).resolves.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          changeId: 'reconcile:accept',
+          parents: expect.arrayContaining(reconciliation.conflictingChangeIds),
+        }),
+      ]),
     );
 
     await expect(
