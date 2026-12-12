@@ -52,3 +52,8 @@ For sprint #28, reproduce the overflow using a real long-title association at
 360 px and 200% root text size. Use the existing card layout and controls and
 let them reflow before the title or format labels are clipped. Verify grid and
 list views, tap targets, and keyboard menu focus with the production preview.
+
+For sprint #33, translate canonical availability causes into reader-facing
+next steps without changing their classification. Use one description per
+unavailable format on the card, expose it to assistive technology, and reuse
+the explanation in the reader when opening that edition fails.

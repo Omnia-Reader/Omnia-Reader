@@ -60,6 +60,7 @@ import {
 import { AssociatePublicationDialogComponent } from './associate-publication-dialog.component';
 import { DetachPublicationDialogComponent } from './detach-publication-dialog.component';
 import { PublicationRecoveryService } from './publication-recovery.service';
+import { publicationRecoveryGuidance } from './publication-recovery-guidance';
 import { ReconcileMembershipDialogComponent } from './reconcile-membership-dialog.component';
 
 type FormatAction =
@@ -153,6 +154,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   loadErrorMessage: string | null = null;
   statusMessage: string | null = null;
   readonly formatOrder: readonly PublicationFormat[] = ['epub', 'pdf'];
+  readonly recoveryGuidance = publicationRecoveryGuidance;
 
   async ngOnInit(): Promise<void> {
     const snapshot = this.returnState.pending;
@@ -491,7 +493,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       const state = availability
         ? availabilityLabel(availability)
         : 'not ready yet';
-      this.statusMessage = `${format.toUpperCase()} for “${card.title}” is ${state}.`;
+      this.statusMessage =
+        `${format.toUpperCase()} for “${card.title}” is ${state}. ${this.recoveryGuidance(availability)}`.trim();
       this.focusFormatBadge(card.id, format);
       this.changeDetector.markForCheck();
       return;
@@ -602,7 +605,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.rebuildLogicalCards();
       this.errorMessage = `${format.toUpperCase()} is ${availabilityLabel(
         opened.availability,
-      )}.`;
+      )}. ${this.recoveryGuidance(opened.availability)}`.trim();
       this.changeDetector.markForCheck();
       await this.probeSynchronizedRecovery(variant);
       return;

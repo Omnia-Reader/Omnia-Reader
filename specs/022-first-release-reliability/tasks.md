@@ -543,7 +543,7 @@ Verification: [Removal and synchronization disclosure](../001-multi-format-books
 
 ## T033 — Backlog
 
-- [ ] T033 Distinguish missing bytes, permission failure, and integrity quarantine in recovery guidance
+- [x] T033 Distinguish missing bytes, permission failure, and integrity quarantine in recovery guidance
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -556,6 +556,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [Recovery guidance](../019-library-usability/recovery-guidance-verification.md).
 
 ## T034 — Backlog
 

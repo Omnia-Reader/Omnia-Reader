@@ -74,3 +74,11 @@ At 360 px with enlarged text, a card with a long title and both EPUB and PDF
 editions keeps its title and format labels within the card in grid and list
 views. Each format remains directly readable and its actions remain keyboard
 accessible. Opening and dismissing an action menu returns focus to its trigger.
+
+## Recovery guidance for different storage failures (sprint #33)
+
+When a format is unavailable, explain whether the local file is missing,
+storage access is blocked, or an integrity check has quarantined it. Show the
+next step next to the affected format and associate the guidance with its
+keyboard-focusable control. Preserve the existing exact-edition and verified
+synchronized recovery actions.

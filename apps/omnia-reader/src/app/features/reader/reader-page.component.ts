@@ -78,6 +78,7 @@ import { createBookSyncManifest } from '@omnia-reader/sync/core';
 import { SYNC_OPERATION_JOURNAL } from '@omnia-reader/sync/git';
 import { BackNavigationService } from '../../back-navigation.service';
 import { createOpaqueId, DEVICE_ID } from '../../device-identity';
+import { publicationRecoveryGuidance } from '../library/publication-recovery-guidance';
 import { AnnotationMarkdownExportService } from './annotation-markdown-export.service';
 import { PdfThumbnailComponent } from './pdf-thumbnail.component';
 
@@ -420,7 +421,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         throw new Error(
           `This ${book.format.toUpperCase()} source is ${availabilityMessage(
             opened.availability,
-          )}`,
+          )}. ${publicationRecoveryGuidance(opened.availability)}`.trim(),
         );
       }
       const source = opened.source;

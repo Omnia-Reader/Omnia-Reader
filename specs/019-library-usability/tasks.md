@@ -20,3 +20,5 @@
 - [x] T018 Explain active constraints and verify the reset action and focus. See [the verification record](zero-results-verification.md).
 - [x] T019 Reproduce a long card with multiple formats at narrow width and enlarged text (sprint #28).
 - [x] T020 Adjust the card reflow and verify readable labels and focus in both views. See [the verification record](long-card-verification.md).
+- [x] T021 Reproduce identical recovery guidance for missing, inaccessible, and quarantined editions (sprint #33).
+- [x] T022 Verify distinct guidance, accessible descriptions, and existing recovery behavior. See [the verification record](recovery-guidance-verification.md).

@@ -1197,6 +1197,44 @@ describe('LibraryPageComponent', () => {
     },
   );
 
+  it.each([
+    [
+      { status: 'unavailable', cause: 'missing' },
+      'The file is missing from this device.',
+    ],
+    [
+      { status: 'unavailable', cause: 'inaccessible' },
+      'Check storage permissions',
+    ],
+    [
+      { status: 'quarantined', cause: 'integrity-invalid' },
+      'The file failed its integrity check and was set aside.',
+    ],
+  ])(
+    'describes the recovery step next to the affected edition %#',
+    async (availability, message) => {
+      repository.resolveVariantAvailability.mockResolvedValue(
+        new Map([[book.id, availability]]),
+      );
+      const fixture = TestBed.createComponent(LibraryPageComponent);
+      fixture.detectChanges();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.componentInstance.loading).toBe(false);
+      });
+      const view = fixture.nativeElement as HTMLElement;
+      const badge = view.querySelector('button[data-format-badge="epub"]');
+      expect(view.textContent).toContain(message);
+      const descriptions =
+        badge?.getAttribute('aria-describedby')?.split(' ') ?? [];
+      expect(
+        descriptions
+          .map((id) => document.getElementById(id)?.textContent)
+          .join(' '),
+      ).toContain(message);
+    },
+  );
+
   it('settles a visible checking badge through authoritative verification', async () => {
     repository.resolveVariantAvailability.mockResolvedValue(
       new Map([[book.id, { status: 'checking' }]]),
