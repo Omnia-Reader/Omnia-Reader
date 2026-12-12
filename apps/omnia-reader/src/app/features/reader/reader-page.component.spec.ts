@@ -472,6 +472,42 @@ describe('ReaderPageComponent annotations', () => {
     fixture.componentInstance.toggleSearch();
     search.mockRestore();
 
+    const reader = fixture.componentInstance;
+    const originalMetadata = reader.metadata;
+    reader.book = {
+      ...BOOK,
+      format: 'epub',
+      mediaType: 'application/epub+zip',
+    };
+    reader.metadata = {
+      title: BOOK.title,
+      authors: [],
+      layout: 'pre-paginated',
+    };
+    reader.toggleSettings();
+    const settings = fixture.nativeElement.querySelector(
+      '#reader-settings-panel',
+    ) as HTMLElement;
+    expect(
+      settings.querySelector('#fixed-layout-appearance-description')
+        ?.textContent,
+    ).toContain(
+      'Use Page presentation to choose Automatic spread or Single page.',
+    );
+    expect(
+      settings.querySelector(
+        'select[aria-describedby="fixed-layout-appearance-description"]',
+      ),
+    ).not.toBeNull();
+    reader.metadata = { ...reader.metadata, layout: 'reflowable' };
+    fixture.detectChanges();
+    expect(
+      settings.querySelector('#fixed-layout-appearance-description'),
+    ).toBeNull();
+    reader.book = BOOK;
+    reader.metadata = originalMetadata;
+    reader.toggleSettings();
+
     expect(annotationsTrigger.querySelector('mat-icon')?.textContent).toBe(
       'highlight',
     );

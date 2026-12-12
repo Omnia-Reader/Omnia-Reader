@@ -2807,7 +2807,16 @@ test('preserves fixed-layout EPUB pages, RTL navigation, and safe link policy', 
     page.getByText(/fixed-layout publication.*typography.*preserved/i),
   ).toBeVisible();
   await expect(page.getByLabel('Theme')).toHaveCount(0);
-  await expect(page.getByLabel('Page presentation')).toBeVisible();
+  const presentation = page.getByLabel('Page presentation');
+  await expect(presentation).toHaveAccessibleDescription(
+    /Use Page presentation to choose Automatic spread or Single page/,
+  );
+  await expect(presentation.getByRole('option')).toHaveText([
+    'Automatic spread',
+    'Single page',
+  ]);
+  await presentation.focus();
+  await expect(presentation).toBeFocused();
   await page.getByRole('button', { name: 'Open reader settings' }).click();
 
   await frame.locator('body').press('ArrowLeft');

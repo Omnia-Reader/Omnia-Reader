@@ -1080,9 +1080,13 @@
       @if (book?.format === 'epub') {
         <div class="grid gap-5">
           @if (metadata?.layout === 'pre-paginated') {
-            <p class="m-0 rounded-lg bg-stone-100 p-3 text-sm text-stone-700">
+            <p
+              id="fixed-layout-appearance-description"
+              class="m-0 rounded-lg bg-stone-100 p-3 text-sm text-stone-700"
+            >
               This is a fixed-layout publication. Its typography, colors, and
-              page geometry are preserved as designed by the publisher.
+              page geometry are preserved as designed by the publisher. Use Page
+              presentation to choose Automatic spread or Single page.
             </p>
           }
           @if (metadata?.layout !== 'pre-paginated') {
@@ -1228,6 +1232,11 @@
             <span class="font-medium">Page presentation</span>
             <select
               class="rounded-lg border border-stone-400 bg-white px-3 py-2"
+              [attr.aria-describedby]="
+                metadata?.layout === 'pre-paginated'
+                  ? 'fixed-layout-appearance-description'
+                  : null
+              "
               [ngModel]="epubPreferences.spread"
               (ngModelChange)="updateEpubPreferences({ spread: $event })"
             >

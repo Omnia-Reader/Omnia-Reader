@@ -867,7 +867,7 @@ Verification: [Settled reader location announcements](../028-reader-location-ann
 
 ## T051 — Backlog
 
-- [ ] T051 Make EPUB fixed-layout settings explain which appearance controls are available for the open book
+- [x] T051 Make EPUB fixed-layout settings explain which appearance controls are available for the open book
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -880,6 +880,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Fixed-layout EPUB settings](../029-fixed-layout-settings/verification.md).
 
 ## T052 — Backlog
 
