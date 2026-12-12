@@ -638,3 +638,12 @@ variant object.
   separate card buttons.
 - Existing optional synchronization providers continue to be best-effort and
   local durable state remains authoritative.
+
+## Show the saved format preference (sprint #29)
+
+Mark the saved preferred format on the library card and the reader's format
+switcher. Provide a visible cue and an accessible description without changing
+the name of the action used to read or resume a format. A successful explicit
+format choice updates the marker. Opening a book from its cover keeps the
+stored preference, including when the reader must open a different available
+format. An unavailable preferred edition retains its existing recovery actions.

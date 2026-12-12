@@ -471,7 +471,7 @@ Verification: [Narrow-card behavior](../019-library-usability/long-card-verifica
 
 ## T029 — Backlog
 
-- [ ] T029 Surface the preferred reading format where the user chooses which version to open
+- [x] T029 Surface the preferred reading format where the user chooses which version to open
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -484,6 +484,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+Verification: [Preferred format marker](../001-multi-format-books/preferred-format-verification.md).
 
 ## T030 — Backlog
 

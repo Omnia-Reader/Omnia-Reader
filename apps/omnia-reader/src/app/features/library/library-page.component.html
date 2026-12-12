@@ -465,6 +465,7 @@
                       formatBadgePercentValue(book, format);
                     @let badgeLabel =
                       formatBadgeLabel(book, format, progressPercent);
+                    @let preferred = isPreferredFormat(book, format);
                     @if (variant) {
                       <div [class]="formatRowClass">
                         <button
@@ -472,8 +473,11 @@
                           [class]="formatBadgeButtonClass"
                           [id]="'format-eye-' + book.id + '-' + format"
                           [attr.data-format-badge]="format"
-                          [attr.data-preferred]="
-                            isPreferredFormat(book, format) ? 'true' : null
+                          [attr.data-preferred]="preferred ? 'true' : null"
+                          [attr.aria-describedby]="
+                            preferred
+                              ? 'preferred-' + book.id + '-' + format
+                              : null
                           "
                           [attr.aria-disabled]="
                             formatBadgeDisabled(book, format) ? 'true' : null
@@ -493,7 +497,15 @@
                             {{ formatBadgeGlyph(format) }}
                           </mat-icon>
                           <span class="min-w-0 wrap-anywhere">
-                            {{ badgeLabel }}
+                            <span>{{ badgeLabel }}</span>
+                            @if (preferred) {
+                              <span
+                                class="block text-xs font-medium"
+                                [id]="'preferred-' + book.id + '-' + format"
+                              >
+                                Preferred format
+                              </span>
+                            }
                           </span>
                           @if (progressPercent) {
                             <span

@@ -238,6 +238,23 @@ test('associates EPUB and PDF entries into one format-selectable book', async ({
     cards.first().getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF\b/ }),
   ).toBeVisible();
 
+  const pdfBadge = cards
+    .first()
+    .getByRole('button', { name: /^(Read|Resume) PDF/ });
+  await pdfBadge.click();
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+  const activePdf = page
+    .getByRole('group', { name: 'Reading format' })
+    .getByRole('button', { name: /^(?:(?:Read|Resume) )?PDF/ });
+  await expect(activePdf).toHaveAccessibleDescription('Preferred format');
+  await page.goBack();
+  await expect(
+    pdfBadge.getByText('Preferred format', { exact: true }),
+  ).toBeVisible();
+  await expect(pdfBadge).toHaveAccessibleDescription('Preferred format');
+
   const separatePdf = await libraryFormatAction(
     page,
     'Omnia EPUB Fixture',

@@ -498,3 +498,9 @@ unless the implementation departs from this plan and changes native commands.
 None. The additional logical aggregate and sync change/checkpoint model are
 required to preserve existing exact-file identities and provide atomic,
 deterministic association without weakening constitution gates.
+
+For sprint #29, describe the existing saved choice on the card's format
+control and the in-reader switcher independently of the current selection.
+Preserve the action names and variant availability rules. Remove the implicit
+preference update from cover opens and leave explicit format controls on the
+existing successful-open persistence path.

@@ -590,9 +590,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     this.returnState.pending = snapshot;
     let navigated = false;
     try {
-      navigated = await this.router.navigate(['/reader', variant.id], {
-        queryParams: { explicitFormat: 1 },
-      });
+      navigated = await this.router.navigate(
+        ['/reader', variant.id],
+        control === 'card' ? undefined : { queryParams: { explicitFormat: 1 } },
+      );
     } finally {
       if (!navigated && this.returnState.pending === snapshot) {
         this.returnState.pending = undefined;
@@ -614,7 +615,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     card: LogicalLibraryCard,
     format: PublicationFormat,
   ): boolean {
-    return this.preferredFormat(card) === format;
+    return this.hasMultipleVariants(card) && card.preferredFormat === format;
   }
 
   isFormatActionDisabled(): boolean {

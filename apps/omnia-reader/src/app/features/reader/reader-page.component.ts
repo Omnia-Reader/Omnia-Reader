@@ -256,6 +256,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   book: BookRecord | null = null;
   logicalBook: LogicalBookRecord | null = null;
+  preferredReadingFormat: PublicationFormat | null = null;
   metadata: PublicationMetadata | null = null;
   tableOfContents: readonly TocEntry[] = [];
   tocItems: readonly FlattenedTocEntry[] = [];
@@ -493,6 +494,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           book.format,
           readerMutationIdentity(this.deviceId),
         );
+        this.preferredReadingFormat = book.format;
         if (change) {
           try {
             await this.syncJournal.append({
@@ -505,6 +507,11 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
             // The successful local preference remains pending while sync is unavailable.
           }
         }
+      } else if (logicalBook && this.hasMultipleFormats()) {
+        const preference = await this.repository
+          .getLogicalBookFormatPreference(logicalBook.id)
+          .catch(() => null);
+        this.preferredReadingFormat = preference?.preferredFormat ?? null;
       }
       this.book = await this.repository.updateMetadata(
         book.id,

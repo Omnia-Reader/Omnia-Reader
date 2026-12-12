@@ -882,6 +882,15 @@ describe('LibraryPageComponent', () => {
     expect(repository.openHealthyVariant).not.toHaveBeenCalledWith(
       secondBook.id,
     );
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(
+      ['/reader', book.id],
+      undefined,
+    );
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-format-badge="pdf"]')
+        .textContent,
+    ).toContain('Preferred format');
   });
 
   it('verifies a checking preferred format when its cover is opened', async () => {
