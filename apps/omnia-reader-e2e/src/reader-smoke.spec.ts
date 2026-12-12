@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createEpubFixture, createPdfFixture } from './publication-fixtures';
 import { openLibraryPublication } from './reader-state-helpers';
 
@@ -145,6 +146,57 @@ test('dismisses reader panels with Escape and returns to their opener', async ({
   await expect(page.getByTestId('reader-root')).toBeVisible();
 });
 
+test('keeps reader controls usable in narrow landscape with large text and PDF zoom', async ({
+  page,
+}, testInfo) => {
+  const width = 568;
+  const height = 320;
+  await page.setViewportSize({ width, height });
+  await importAndOpen(
+    page,
+    'Omnia PDF Fixture',
+    'landscape.pdf',
+    'application/pdf',
+    createPdfFixture(),
+  );
+  await page.locator('html').evaluate((root) => {
+    root.style.fontSize = '24px';
+  });
+  const activate = (target: Locator) =>
+    activateReaderControl(target, testInfo.project.use.hasTouch);
+  const actions = page.getByRole('button', { name: 'Toggle reader actions' });
+  const tools = page.getByRole('navigation', { name: 'Mobile reader tools' });
+  await activate(actions);
+  await activate(tools.getByRole('button', { name: 'Reader settings' }));
+  const settings = page.getByRole('complementary', { name: 'Reader settings' });
+  await activate(settings.getByRole('button', { name: 'Custom', exact: true }));
+  const zoom = settings.getByRole('slider', { name: 'Custom zoom' });
+  await zoom.fill('200');
+  await expect(zoom).toHaveValue('200');
+  const close = settings.getByRole('button', { name: 'Close reader settings' });
+  await activate(close);
+  await expect(settings).toBeHidden();
+  await expect(actions).toBeFocused();
+
+  const footer = page.getByTestId('reader-footer');
+  const next = footer.getByRole('button', { name: 'Next page' });
+  const previous = footer.getByRole('button', { name: 'Previous page' });
+  const status = footer.getByTestId('reader-page-status');
+  await expect(status).toHaveText('Page 1 of 2');
+  for (const control of [actions, previous, next]) {
+    const box = await control.boundingBox();
+    assert(box, 'Reader control was missing');
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+  }
+  await activate(next);
+  await expect(status).toHaveText('Page 2 of 2');
+  await activate(previous);
+  await expect(status).toHaveText('Page 1 of 2');
+});
+
 test('retains the same-book search query and draft when search is reopened', async ({
   page,
 }, testInfo) => {
@@ -189,6 +241,21 @@ test('retains the same-book search query and draft when search is reopened', asy
     panel.getByRole('button', { name: /Page 1.*Reader name/ }),
   ).toBeVisible();
 });
+
+async function activateReaderControl(
+  target: Locator,
+  touch: boolean | undefined,
+): Promise<void> {
+  // Trial click checks hit-testing before keyboard or touch activation.
+  await target.click({ trial: true });
+  if (touch) {
+    await target.tap();
+  } else {
+    await target.focus();
+    await expect(target).toBeFocused();
+    await target.press('Enter');
+  }
+}
 
 async function openPanel(
   page: Page,

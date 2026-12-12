@@ -1011,7 +1011,7 @@ Verification: [Annotation Markdown export](../018-annotation-review-fixes/export
 
 ## T059 — Backlog
 
-- [ ] T059 Test keyboard and touch access to reader controls at high zoom, large text, and narrow landscape widths
+- [x] T059 Test keyboard and touch access to reader controls at high zoom, large text, and narrow landscape widths
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -1024,6 +1024,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Narrow landscape reader controls](../033-reader-landscape-controls/verification.md).
 
 ## T060 — Backlog
 

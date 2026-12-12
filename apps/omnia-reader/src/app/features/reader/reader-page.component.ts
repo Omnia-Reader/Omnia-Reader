@@ -136,7 +136,7 @@ function readerMutationIdentity(deviceId: string): LogicalMutationIdentity {
   templateUrl: './reader-page.component.html',
   styleUrl: './reader-page.component.css',
   host: {
-    class: 'block h-[calc(100vh-64px)]',
+    class: 'block h-[calc(100vh-var(--app-toolbar-height,4rem))]',
     '(document:keydown)': 'onDocumentKeydown($event)',
     '(document:fullscreenchange)': 'onFullscreenChange()',
   },
