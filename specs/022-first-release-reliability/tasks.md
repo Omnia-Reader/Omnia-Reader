@@ -1675,6 +1675,8 @@ Prerequisites: [T001](#t001--sprint-commitment)
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
 
+Partial verification: [Unsigned desktop inventories](../021-dependency-refresh/sprint-022-native-scan.md) and [bridge scan and remediation](../021-dependency-refresh/sprint-022-bridge-scan.md). Coordinated release scans remain pending.
+
 ## T098 — Backlog
 
 - [ ] T098 Rehearse signed artifact promotion and rollback in the protected staging workflow using immutable digests
