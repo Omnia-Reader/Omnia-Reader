@@ -33,15 +33,15 @@ launcher with `PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH`.
 
 ## Choose the shortest relevant command
 
-| Goal                                      | Command                  | Scope                                                                                      |
-| ----------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
-| Local-only development                    | `npm start`              | Port 4300; browser storage; remote sync disabled                                           |
-| Full-stack development                    | `npm run start:full`     | Angular plus same-origin gateway; configure the local gateway file below first             |
-| Reader unit, lint, production/budget gate | `npm run verify:local`   | App, reader, library, platform; also lints E2E code                                        |
-| Credential-free Chromium smoke            | `npm run verify:smoke`   | Separate production output and port 4301                                                   |
-| Desktop native smoke                      | `npm run native:e2e`     | Builds the debug host with embedded WebDriver; requires native prerequisites               |
-| Release tooling tests                     | `npm run release:test`   | Release verifier contracts                                                                 |
-| Source release artifacts                  | `npm run release:verify` | Rebuilds web/gateway and checks versions, audit, licenses, SBOMs and hashes; requires Rust |
+| Goal                             | Command                  | Scope                                                                                      |
+| -------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
+| Local-only development           | `npm start`              | Port 4300; browser storage; remote sync disabled                                           |
+| Full-stack development           | `npm run start:full`     | Angular plus same-origin gateway; configure the local gateway file below first             |
+| Default contributor verification | `npm run verify:local`   | App, reader, library and platform tests/lint/build; critical Firefox when installed        |
+| Credential-free Chromium smoke   | `npm run verify:smoke`   | Separate production output and port 4301                                                   |
+| Desktop native smoke             | `npm run native:e2e`     | Builds the debug host with embedded WebDriver; requires native prerequisites               |
+| Release tooling tests            | `npm run release:test`   | Release verifier contracts                                                                 |
+| Source release artifacts         | `npm run release:verify` | Rebuilds web/gateway and checks versions, audit, licenses, SBOMs and hashes; requires Rust |
 
 For full-stack development, copy
 `apps/sync-gateway/.env.local.example` to `apps/sync-gateway/.env.local` and
@@ -51,6 +51,16 @@ waits up to 60 seconds for readiness. See [the gateway contract](sync-gateway-ap
 and [MEGA bridge contract](mega-sdk-bridge.md) for provider prerequisites.
 
 ## Browser and PWA checks
+
+`npm run verify:local` runs the critical Firefox reader/library subset after its
+production build when the matching Playwright Firefox binary is installed. It
+honors `PLAYWRIGHT_BROWSERS_PATH`, enables the Firefox project automatically,
+uses one worker and zero retries, and retains traces on failure. A missing
+binary prints installation guidance and leaves the unit/lint/build result
+usable. An installed browser that cannot launch or fails a test fails the
+command; it is not silently skipped. Install with
+`npx playwright install --with-deps firefox`. No download occurs during verification.
+The separate `verify:smoke` command continues to provide Chromium smoke.
 
 Repeat the production build after application source changes. After that
 preflight, run the critical desktop journeys in

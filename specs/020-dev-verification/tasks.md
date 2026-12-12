@@ -21,3 +21,11 @@
 - [ ] Verify real discovery gives an exact disjoint cover, then run the changed hosted shards and record observed durations.
 
 Evidence: [Browser file timing and shard allocation](sprint-022-browser-shards.md).
+
+## Sprint T085: default contributor Firefox subset
+
+- [x] Include the existing critical Firefox subset in verify:local when its matching binary is installed.
+- [x] Verify missing-binary guidance and installed-browser failure propagation.
+- [x] Run the default contributor command with Firefox and record exact counts and boundaries.
+
+Evidence: [Default contributor Firefox verification](sprint-022-default-firefox.md).

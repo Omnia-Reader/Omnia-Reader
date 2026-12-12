@@ -69,6 +69,9 @@ jobs:
       - name: Test browser shard planning
         run: node --test tools/ci/browser-shards.spec.mjs
 
+      - name: Test contributor Firefox preflight
+        run: node --test tools/verify-firefox.spec.mjs
+
       - name: Test release verification
         run: npm run release:test
 

@@ -26,3 +26,10 @@ the current corpus for every plan so new files are included automatically, and
 verify that the two shards form an exact, disjoint cover of discovery. Preserve
 existing assertions, worker count, retries, traces, and platform/provider gates.
 Timings estimate scheduling cost; they are not performance acceptance metrics.
+
+For sprint T085, the default `verify:local` contributor command runs the critical
+Firefox reader/library subset when the matching Playwright Firefox binary is
+installed. Missing binaries produce explicit installation guidance without
+downloading or blocking browser-free verification. If installed Firefox cannot
+launch or a test fails, the command fails; availability detection must not mask
+a broken host or failed assertions. Existing dedicated Chromium smoke remains.

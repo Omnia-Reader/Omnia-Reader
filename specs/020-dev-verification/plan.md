@@ -35,3 +35,15 @@ single-worker progress timestamps in the last green hosted run; future
 refreshes use exact result.duration fields from retained JSON. Summaries omit
 attachments, stdout, errors, and publication content. Always retain timings,
 including failed attempts, and distinguish retries/skips from passing work.
+
+## Sprint T085: default Firefox contributor coverage
+
+Append a small Node launcher to the existing `verify:local` command after its
+production build. Resolve Firefox via Playwright's public executablePath API
+and check binary presence, honoring the normal browser cache configuration.
+Run the same critical reader-smoke/library-navigation files as hosted Firefox,
+with one worker, zero retries and retained failure traces. Explicitly enable
+the Firefox project for that child process and propagate launch/test failures.
+Do not download binaries or silently skip an installed but broken Firefox.
+Verify missing-binary and failure-propagation branches and exercise the real
+default command with the installed browser.

@@ -1454,7 +1454,7 @@ Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-de
 
 ## T085 — Backlog
 
-- [ ] T085 Make the critical Firefox subset part of the default contributor verification where its browser binary is available
+- [x] T085 Make the critical Firefox subset part of the default contributor verification where its browser binary is available
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1466,6 +1466,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+Verification: [Default contributor Firefox verification](../020-dev-verification/sprint-022-default-firefox.md).
 
 ## T086 — Backlog
 
