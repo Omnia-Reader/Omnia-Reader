@@ -1083,7 +1083,7 @@ Verification: [Retry time presentation](../015-sync-stability/sprint-022-retry-t
 
 ## T063 — Backlog
 
-- [ ] T063 Verify cancellation of both upload and download retains the correct retryable work
+- [x] T063 Verify cancellation of both upload and download retains the correct retryable work
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1096,6 +1096,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+Verification: [Transfer cancellation](../015-sync-stability/sprint-022-transfer-cancellation.md).
 
 ## T064 — Backlog
 

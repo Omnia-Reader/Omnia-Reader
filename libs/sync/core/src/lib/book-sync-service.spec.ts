@@ -516,6 +516,43 @@ describe('BookSyncService', () => {
     expect(remote.objects.size).toBe(0);
     expect(remote.documents.size).toBe(0);
     expect(await journal.pending()).toHaveLength(1);
+    await expect(service.push()).resolves.toMatchObject({
+      pushed: 1,
+      rejected: 0,
+    });
+    expect(await journal.pending()).toHaveLength(0);
+    expect(remote.objectContents.get(fixture.manifest.objectPath)).toEqual(
+      fixture.blob,
+    );
+  });
+
+  it('discards a cancelled download and restores the exact publication on retry', async () => {
+    const remote = new MemoryTransport();
+    remote.seed(fixture.manifest, fixture.blob);
+    const repository = new MemoryRepository();
+    const journal = new MemoryJournal();
+    const service = new BookSyncService(remote, journal, repository);
+    const controller = new AbortController();
+    await expect(
+      service.pull({
+        signal: controller.signal,
+        onTransferProgress: () =>
+          controller.abort(
+            new DOMException('Download cancelled', 'AbortError'),
+          ),
+      }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(await repository.listBooks()).toHaveLength(0);
+    expect(await repository.getBookSource(fixture.book.id)).toBeNull();
+    expect(remote.documents.has(bookManifestPath(fixture.manifest))).toBe(true);
+    await expect(service.pull()).resolves.toMatchObject({
+      pulled: 1,
+      rejected: 0,
+    });
+    expect(await repository.listBooks()).toHaveLength(1);
+    expect(
+      await (await repository.getBookSource(fixture.book.id))?.open(),
+    ).toEqual(fixture.blob);
   });
 
   it('converges two offline libraries without losing either publication', async () => {
