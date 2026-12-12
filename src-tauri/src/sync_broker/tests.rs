@@ -805,6 +805,80 @@ async fn disconnect_invalidates_local_authority_even_without_server_deletion() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn locked_store_still_sends_logout_and_reports_local_failure() {
+    use crate::sync_session::{ProtectedSessionStore, SessionPersistenceError};
+    use reqwest::cookie::CookieStore;
+
+    #[derive(Default)]
+    struct LockedAfterLogin(Mutex<Option<Vec<u8>>>);
+    impl ProtectedSessionStore for LockedAfterLogin {
+        fn is_os_protected(&self) -> bool {
+            true
+        }
+
+        fn load(&self) -> Result<Option<Vec<u8>>, SessionPersistenceError> {
+            Ok(self.0.lock().unwrap().clone())
+        }
+
+        fn store(&self, value: &[u8]) -> Result<(), SessionPersistenceError> {
+            let mut record = self.0.lock().unwrap();
+            if record.is_some() {
+                return Err(SessionPersistenceError);
+            }
+            *record = Some(value.to_vec());
+            Ok(())
+        }
+
+        fn clear(&self) -> Result<(), SessionPersistenceError> {
+            Err(SessionPersistenceError)
+        }
+    }
+
+    for status in ["204 No Content", "401 Unauthorized"] {
+        let (origin, requests, server) = spawn_server(1, move |_, _| TestResponse {
+            status,
+            headers: vec![],
+            body: vec![],
+            delay: Duration::ZERO,
+        });
+        let mut broker = SyncBroker::from_origin(&origin, true).unwrap();
+        let store = Arc::new(LockedAfterLogin::default());
+        broker.session =
+            SyncSession::with_protected_store(broker.origin.clone(), store.clone(), unix_time_ms());
+        let jar = broker.session.jar().unwrap();
+        let url = broker.url(Provider::Git, "/session", &[]).unwrap();
+        jar.add_cookie_str("id=git; Path=/api/sync/github; Max-Age=3600", &url);
+        broker.client = Mutex::new(build_client(false, jar).unwrap());
+        broker.persist_session().unwrap();
+
+        let failure = broker
+            .disconnect_provider("locked-disconnect", Provider::Git)
+            .await
+            .unwrap_err();
+        assert_eq!(failure.code, "transport-unavailable");
+        assert!(
+            broker
+                .session
+                .status()
+                .unwrap()
+                .restart_requires_reauthentication
+        );
+        assert!(broker.session.jar().unwrap().cookies(&url).is_none());
+        assert!(store.load().unwrap().is_some());
+
+        let captured = requests.lock().unwrap();
+        assert_eq!(captured.len(), 1);
+        assert_eq!(captured[0].method, "DELETE");
+        assert_eq!(captured[0].path, "/api/sync/github/session");
+        assert!(captured[0]
+            .headers
+            .get("cookie")
+            .is_some_and(|value| value == "id=git"));
+        server.join().unwrap();
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cancelled_disconnect_has_already_invalidated_local_authority() {
     use reqwest::cookie::CookieStore;
     let (origin, received, server) = spawn_server(1, |_, _| TestResponse {

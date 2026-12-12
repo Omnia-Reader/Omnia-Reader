@@ -656,11 +656,12 @@ impl SyncBroker {
                 *client = replacement;
                 request
             };
-            // Local logout must precede the remote request, including when
-            // the request is cancelled or the provider cannot be reached.
-            self.persist_session()?;
-            let response = self.send(builder, signal.clone(), &[]).await?;
-            bounded_body(response, 0, Some(signal)).await?;
+            // Attempt local logout first. A locked store may retain the old
+            // credential, so still try to revoke it with the detached client.
+            let local = self.persist_session();
+            let remote = self.send(builder, signal.clone(), &[]).await;
+            local?;
+            bounded_body(remote?, 0, Some(signal)).await?;
             Ok(())
         })
         .await
