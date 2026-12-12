@@ -286,3 +286,18 @@ approved profiles produces an aggregate pass.
 - Node v26.5.0 and the checked-in lockfile are available locally.
 - Profile drivers will consume the preflight report and raw-result contract in
   later independently specified slices rather than reimplementing validation.
+
+## Sprint T087: production bundle inventory
+
+Record exact-commit build-size evidence separately from runtime performance
+acceptance. Retain the successful production build's initial JS/CSS dependency
+closure, EPUB/PDF entry and shared chunks, and built/copied worker sizes with
+byte counts and hashes. Use builder metadata and real artifact files, include
+shared dependencies once per category, and exclude lazy imports from initial
+size. Missing metadata, artifacts or required engine/worker entries fail
+collection. Keep existing Angular budget enforcement unchanged. CI retains
+compact comparable summaries and raw build metadata for each candidate.
+
+The collector verifies the actual checkout HEAD and records source cleanliness.
+CI rejects dirty source; local working-tree observations remain explicitly
+labelled and cannot masquerade as clean committed build evidence.

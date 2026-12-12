@@ -175,3 +175,20 @@ changes.
 ## Complexity and Exceptions
 
 No constitution exception.
+
+## Sprint T087: comparable build-size reports
+
+Enable the production application builder's statsJson output. Add a dependency-
+free Node collector under tools/ci that reads the installed builder's browser
+stats, computes static-import closures from generated index entries and engine
+entry points, and verifies output byte counts against the emitted artifacts.
+Record per-output SHA-256, explicit shared category membership, engine entry
+identity and worker assets. Retain JSON/Markdown plus raw metadata in CI after
+the successful production build, with exact commit and lockfile identities.
+Verify known graphs, lazy-vs-static imports, shared chunks, changed artifact
+bytes, and missing required entries before collection on a fresh production
+build. These are build-size observations and cannot qualify runtime profiles.
+
+Verify HEAD against the supplied candidate through bounded read-only Git
+commands. Require clean source in CI and mark local dirty observations in JSON
+and Markdown without exposing changed paths or file contents.

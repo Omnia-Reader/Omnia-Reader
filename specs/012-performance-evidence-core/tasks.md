@@ -206,3 +206,11 @@ measurement profiles.
 - Leave desktop-web, mobile-web, packaged-desktop, Android, emulator/device, and
   aggregate profile acceptance explicitly `UNVERIFIED` until exact drivers run.
 - Keep the slice dependency-free and outside application bundles.
+
+## Sprint T087: production bundle inventory
+
+- [x] Verify deterministic initial/static engine closures, workers, artifact integrity and missing-entry failure branches.
+- [x] Enable production stats and retain exact-candidate JSON/Markdown size reports in CI.
+- [x] Collect a fresh production report, verify totals against the builder, and retain exact artifact evidence without claiming runtime performance acceptance.
+
+Evidence: [Production build-size inventory](sprint-022-bundle-inventory.md). Hosted publication remains pending.

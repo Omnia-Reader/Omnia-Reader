@@ -177,3 +177,6 @@ run/commit provenance in `source`. Sum a file's rows if it appears in more than
 one input; do not combine browsers or silently drop failed/retried attempts.
 Rerun `node --test tools/ci/browser-shards.spec.mjs` and inspect new allocation
 lists before committing a refresh.
+
+For initial JS/CSS, engine chunks, worker sizes and exact build identities, see
+[Compare production build sizes](build-size-reports.md).

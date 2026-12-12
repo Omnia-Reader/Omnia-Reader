@@ -41,6 +41,27 @@ jobs:
       - name: Run the local reader verification gate
         run: npm run verify:local
 
+      - name: Test production bundle reporting
+        run: node --test tools/ci/bundle-report.spec.mjs
+
+      - name: Record production bundle sizes
+        run: |
+          node tools/ci/bundle-report.mjs dist/apps/omnia-reader/browser \
+            dist/apps/omnia-reader/browser-stats.json "$GITHUB_SHA" \
+            package-lock.json dist/bundle-sizes --require-clean
+          cat dist/bundle-sizes/bundle-sizes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain production bundle size evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: production-bundle-sizes-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            dist/bundle-sizes/
+            dist/apps/omnia-reader/browser-stats.json
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Test gateway and synchronization projects
         run: >-
           npx nx run-many -t test -p sync-gateway sync-core sync-git sync-mega sync-native
