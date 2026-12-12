@@ -390,7 +390,7 @@ export async function createMalformedEpubFixture(): Promise<Buffer> {
   });
 }
 
-export function createPdfFixture(): Buffer {
+export function createPdfFixture(title = 'Omnia PDF Fixture'): Buffer {
   const pages = [
     `BT /F1 18 Tf 72 720 Td (Omnia PDF Fixture - Page One) Tj ET
 BT /F1 12 Tf 72 660 Td (Reader name:) Tj ET
@@ -398,7 +398,7 @@ BT /F1 12 Tf 72 610 Td (Visit the external reference) Tj ET
 BT /F1 12 Tf 72 565 Td (Continue to page two) Tj ET`,
     'BT /F1 18 Tf 72 720 Td (Omnia PDF Fixture - Page Two) Tj ET',
   ];
-  return buildPdfFixture(pages, 'Omnia PDF Fixture', true);
+  return buildPdfFixture(pages, title, true);
 }
 
 export function createMalformedPdfFixture(): Buffer {

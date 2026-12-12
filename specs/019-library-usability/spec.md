@@ -67,3 +67,10 @@ When books exist but the library shows zero matches, name the active search
 and reading-status filter with the same wording as their controls. Offer one
 reset action that clears both and returns focus to the search field. Keep the
 initial empty-library state for a library with no books.
+
+## Long cards at narrow widths (sprint #28)
+
+At 360 px with enlarged text, a card with a long title and both EPUB and PDF
+editions keeps its title and format labels within the card in grid and list
+views. Each format remains directly readable and its actions remain keyboard
+accessible. Opening and dismissing an action menu returns focus to its trigger.

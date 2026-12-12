@@ -18,3 +18,5 @@
 - [x] T016 Restore the library state, keep focus usable when the result changes, and verify in browsers. See [the verification record](library-return-verification.md).
 - [x] T017 Reproduce missing active search and filter details in a zero-results view (sprint #25).
 - [x] T018 Explain active constraints and verify the reset action and focus. See [the verification record](zero-results-verification.md).
+- [x] T019 Reproduce a long card with multiple formats at narrow width and enlarged text (sprint #28).
+- [x] T020 Adjust the card reflow and verify readable labels and focus in both views. See [the verification record](long-card-verification.md).

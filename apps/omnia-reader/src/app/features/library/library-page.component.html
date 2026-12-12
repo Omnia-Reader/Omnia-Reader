@@ -395,6 +395,7 @@
             <div
               class="min-w-0 flex-1 text-left text-inherit"
               [class.flex]="viewMode === 'list'"
+              [class.flex-wrap]="viewMode === 'list'"
             >
               <button
                 type="button"
@@ -443,9 +444,13 @@
                 }
               </button>
 
-              <div [class]="viewMode === 'grid' ? 'p-3' : 'min-w-0 flex-1 p-3'">
+              <div
+                [class]="
+                  viewMode === 'grid' ? 'p-3' : 'min-w-0 flex-[1_1_12rem] p-3'
+                "
+              >
                 <h2
-                  class="mt-0 mb-0 min-w-0 text-base leading-snug font-semibold break-words"
+                  class="mt-0 mb-0 min-w-0 text-base leading-snug font-semibold wrap-anywhere"
                 >
                   {{ book.title }}
                 </h2>
@@ -487,7 +492,7 @@
                           >
                             {{ formatBadgeGlyph(format) }}
                           </mat-icon>
-                          <span class="min-w-0">
+                          <span class="min-w-0 wrap-anywhere">
                             {{ badgeLabel }}
                           </span>
                           @if (progressPercent) {
@@ -502,7 +507,7 @@
                         <button
                           #formatActions="matMenuTrigger"
                           matIconButton
-                          class="!size-11 !shrink-0"
+                          class="ml-auto !size-11 !shrink-0"
                           type="button"
                           [matMenuTriggerFor]="formatMenu"
                           [attr.aria-label]="

@@ -453,7 +453,7 @@ Verification: [Search during cover loading](../016-library-stress-regressions/co
 
 ## T028 — Backlog
 
-- [ ] T028 Improve narrow-screen library cards for long titles, enlarged text, and multiple formats
+- [x] T028 Improve narrow-screen library cards for long titles, enlarged text, and multiple formats
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -466,6 +466,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [Narrow-card behavior](../019-library-usability/long-card-verification.md).
 
 ## T029 — Backlog
 

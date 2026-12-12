@@ -85,6 +85,78 @@ test('keeps format actions usable at narrow widths and returns focus after Escap
   ).toBeLessThanOrEqual(720);
 });
 
+test('fits a long title and both format controls at narrow width with enlarged text', async ({
+  page,
+}) => {
+  const title =
+    'The Field Guide to ExtraordinarilyLongUninterruptedTitles and Two Reading Formats';
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/library');
+  const pdf = {
+    name: 'long-title.pdf',
+    mimeType: 'application/pdf',
+    buffer: createPdfFixture(title),
+  };
+  const epub = {
+    name: 'second-format.epub',
+    mimeType: 'application/epub+zip',
+    buffer: await createEpubFixture(),
+  };
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import books' }).click();
+  await (await picker).setFiles([pdf, epub]);
+  const cards = page.getByTestId('library-book');
+  await expect(cards).toHaveCount(2);
+  const addition = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: `Add EPUB for ${title}` }).click();
+  await (await addition).setFiles(epub);
+  const dialog = page.getByRole('dialog', {
+    name: 'Associate an existing book',
+  });
+  await dialog.getByRole('radio', { name: /Omnia EPUB Fixture/ }).check();
+  await dialog.getByRole('button', { name: 'Associate books' }).click();
+  await expect(cards).toHaveCount(1);
+  await page.locator('html').evaluate((root) => {
+    root.style.fontSize = '32px';
+  });
+
+  for (const mode of ['Grid', 'List']) {
+    await page.getByRole('button', { name: `${mode} view` }).click();
+    const card = cards.first();
+    const boundary = await card.boundingBox();
+    expect(boundary).not.toBeNull();
+    for (const label of [title, 'Read EPUB', 'Read PDF']) {
+      const text = card.getByText(label, { exact: true });
+      await expect(text).toBeVisible();
+      const bounds = await text.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const { left, right } = range.getBoundingClientRect();
+        return { left, right };
+      });
+      expect(bounds.left).toBeGreaterThanOrEqual(boundary?.x ?? 0);
+      expect(bounds.right).toBeLessThanOrEqual(
+        (boundary?.x ?? 0) + (boundary?.width ?? 0),
+      );
+    }
+    const menu = card.getByRole('button', {
+      name: `Actions for PDF of ${title}`,
+    });
+    const menuBounds = await menu.boundingBox();
+    expect(menuBounds?.height).toBeGreaterThanOrEqual(44);
+    expect(
+      (menuBounds?.x ?? 360) + (menuBounds?.width ?? 0),
+    ).toBeLessThanOrEqual(360);
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('menuitem', { name: `Export PDF for ${title}` }),
+    ).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+  }
+});
+
 test('shows each mixed import outcome and lets a keyboard user replace one failed file', async ({
   page,
 }) => {

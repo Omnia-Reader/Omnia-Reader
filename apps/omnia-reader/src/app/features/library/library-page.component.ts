@@ -76,10 +76,10 @@ const COVER_PREVIEW_BATCH_SIZE = 16;
 })
 export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly formatBadgeButtonClass =
-    'flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-stone-300 bg-white px-2 py-1 text-left text-sm font-medium text-stone-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-violet-700 data-[preferred=true]:border-violet-700 data-[preferred=true]:bg-violet-50 aria-disabled:text-stone-600';
+    'flex min-h-11 min-w-0 flex-[1_1_9rem] items-center gap-2 rounded-lg border border-stone-300 bg-white px-2 py-1 text-left text-sm font-medium text-stone-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-violet-700 data-[preferred=true]:border-violet-700 data-[preferred=true]:bg-violet-50 aria-disabled:text-stone-600';
   readonly formatBadgeMissingClass =
     'flex min-h-11 w-full items-center gap-2 rounded-lg border border-dashed border-stone-300 px-2 text-sm text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-violet-700 disabled:opacity-60';
-  readonly formatRowClass = 'flex w-full min-w-0 items-center gap-1';
+  readonly formatRowClass = 'flex w-full min-w-0 flex-wrap items-center gap-1';
   readonly formatBadgeGlyphClass =
     '!size-[18px] shrink-0 !text-[18px] text-stone-500';
 
