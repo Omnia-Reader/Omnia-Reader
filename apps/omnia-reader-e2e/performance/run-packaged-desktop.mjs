@@ -29,6 +29,10 @@ import {
   launchPackagedDesktopEnvironment,
   preparePackagedDesktopApplication,
 } from './packaged-desktop-environment.mjs';
+import {
+  preparePackagedDesktopDriver,
+  verifyPackagedExecutable,
+} from './packaged-desktop-tool-identity.mjs';
 import { assertManagementWorkload } from './management-workload.mjs';
 import { evaluatePreflight } from './profile-preflight.mjs';
 import { captureHostConstraints } from './sampling-identity.mjs';
@@ -362,6 +366,13 @@ export async function runPackagedDesktopCli(arguments_) {
         'profileSet.profiles',
       );
     }
+    if (profile.qualification !== 'complete') {
+      return writeUnavailable(
+        'PROFILE_IDENTITY_UNRESOLVED',
+        'Reviewed packaged desktop requirements are unresolved: ' +
+          profile.unresolvedRequirements.join(', '),
+      );
+    }
     const missing = missingLivePrerequisites(options);
     if (missing.length > 0) {
       return writeUnavailable(
@@ -378,6 +389,7 @@ export async function runPackagedDesktopCli(arguments_) {
     await Promise.all([
       assertRequiredFile(options.artifactPath, 'release artifact'),
       assertRequiredFile(options.provenancePath, 'artifact provenance'),
+      assertExecutablePath(options.tauriDriverPath, 'tauri-driver'),
     ]);
     const provenance = assertArtifactProvenance(
       await readJsonFile(options.provenancePath),
@@ -404,7 +416,21 @@ export async function runPackagedDesktopCli(arguments_) {
     const onSigterm = () => onSignal('SIGTERM');
     process.once('SIGINT', onSigint);
     process.once('SIGTERM', onSigterm);
+    let smokeOutcome;
     try {
+      const driver = await preparePackagedDesktopDriver({
+        sourcePath: options.tauriDriverPath,
+        ownedRoot: prepared.ownedRoot,
+        requirements: profile.requirements,
+      });
+      const captureExecutables = async () => {
+        await verifyPackagedExecutable(
+          prepared.applicationPath,
+          provenance.artifact,
+          'AppImage',
+        );
+        return driver.capture();
+      };
       const captureEnvironment = async () => {
         const currentGit = captureGitState();
         if (currentGit.commit !== provenance.source.commit) {
@@ -420,6 +446,7 @@ export async function runPackagedDesktopCli(arguments_) {
           observations: await capturePackagedDesktopObservations({
             options,
             provenance,
+            captureExecutables,
           }),
         });
       };
@@ -433,6 +460,8 @@ export async function runPackagedDesktopCli(arguments_) {
             options,
             environment,
             applicationPath: prepared.applicationPath,
+            driverPath: driver.path,
+            captureExecutables,
           }),
         recapture: async ({ session }) => {
           await session.assertRunning();
@@ -441,23 +470,24 @@ export async function runPackagedDesktopCli(arguments_) {
         cleanup: async ({ session }) => session?.cleanup(),
       };
       if (options.smoke) {
-        const outcome = await runPackagedDesktopSmokeProcess(lifecycle);
-        process.stdout.write(`${canonicalStringify(outcome.marker)}\n`);
-        return outcome.exitCode;
+        smokeOutcome = await runPackagedDesktopSmokeProcess(lifecycle);
+      } else {
+        const preflight = evaluatePreflight(profileSet, environment);
+        if (preflight.status !== 'READY' || preflight.mayMeasure !== true) {
+          throw new PackagedDesktopQualificationError(preflight);
+        }
+        return writeUnavailable(
+          'PACKAGED_DESKTOP_PRIMARY_RUNNER_UNAVAILABLE',
+          'The external-WebDriver primary workload runner is not yet available',
+        );
       }
-      const preflight = evaluatePreflight(profileSet, environment);
-      if (preflight.status !== 'READY' || preflight.mayMeasure !== true) {
-        throw new PackagedDesktopQualificationError(preflight);
-      }
-      return writeUnavailable(
-        'PACKAGED_DESKTOP_PRIMARY_RUNNER_UNAVAILABLE',
-        'The external-WebDriver primary workload runner is not yet available',
-      );
     } finally {
       process.off('SIGINT', onSigint);
       process.off('SIGTERM', onSigterm);
       await prepared.cleanup();
     }
+    process.stdout.write(canonicalStringify(smokeOutcome.marker) + '\n');
+    return smokeOutcome.exitCode;
   } catch (error) {
     if (
       error &&
@@ -597,7 +627,11 @@ function missingLivePrerequisites(options) {
     .map(([name]) => name);
 }
 
-async function capturePackagedDesktopObservations({ options, provenance }) {
+async function capturePackagedDesktopObservations({
+  options,
+  provenance,
+  captureExecutables,
+}) {
   const constraints = await captureHostConstraints({
     readText: (path) => readFile(path, 'utf8'),
     listDirectory: (path) => readdir(path),
@@ -607,9 +641,9 @@ async function capturePackagedDesktopObservations({ options, provenance }) {
       `Exact host constraints are unavailable: ${boundedMessage(error)}`,
     );
   });
-  const [tauriDriverVersion, nativeDriverVersion, cargoLock, packageLock] =
+  const [driverIdentity, nativeDriverVersion, cargoLock, packageLock] =
     await Promise.all([
-      executableVersion(options.tauriDriverPath, 'tauri-driver'),
+      captureExecutables(),
       executableVersion(options.nativeDriverPath, 'native WebDriver'),
       readFile(join(REPOSITORY_ROOT, 'src-tauri/Cargo.lock')),
       readFile(join(REPOSITORY_ROOT, 'package-lock.json')),
@@ -646,7 +680,7 @@ async function capturePackagedDesktopObservations({ options, provenance }) {
     runtime: {
       wryVersion,
       webkitVersion: semanticVersion(nativeDriverVersion, 'native WebDriver'),
-      tauriDriverVersion: semanticVersion(tauriDriverVersion, 'tauri-driver'),
+      ...driverIdentity,
       nativeDriverVersion: semanticVersion(
         nativeDriverVersion,
         'native WebDriver',
@@ -664,6 +698,8 @@ async function launchLivePackagedDesktopSession({
   options,
   environment,
   applicationPath,
+  driverPath,
+  captureExecutables,
 }) {
   const endpoint = `http://127.0.0.1:${options.driverPort}`;
   const nativeEndpoint = `http://127.0.0.1:${options.nativeDriverPort}`;
@@ -682,8 +718,9 @@ async function launchLivePackagedDesktopSession({
         );
       }
       const diagnostics = boundedDiagnostics();
+      await captureExecutables();
       const driver = spawn(
-        options.tauriDriverPath,
+        driverPath,
         [
           '--port',
           String(options.driverPort),

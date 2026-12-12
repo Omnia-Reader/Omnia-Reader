@@ -234,3 +234,14 @@ counter scope. Run actual cycles and E2E lint, then retain clean-commit evidence
 Regression: use a deferred location generator to assert book destruction waits
 for its active task. Re-run the failing repeated-close browser probe after a
 fresh production build, plus EPUB unit tests and affected lint.
+
+## Sprint T090: verified external-driver copy
+
+Require v2-only driver SHA/size beside its declared version in the profile
+contract; update v2 fixtures and negative validation cases. Add a dedicated
+packaged-driver identity helper for regular-file/path/hash checks and an owned
+verified executable copy. Replace the unsupported version query only for the
+external driver, preserving other tool/runtime checks. Test mutation, symlink,
+missing identity and copy cleanup failures; rerun v1 compatibility/evaluator
+and packaged-driver contracts. Actual release qualification stays unavailable
+until exact reviewed profiles, native driver and installer evidence exist.

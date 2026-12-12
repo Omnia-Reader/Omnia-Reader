@@ -164,3 +164,11 @@ Evidence: [Supplemental reference reader timings](sprint-022-reader-lifecycle.md
 - [x] Add an opt-in reference EPUB/PDF repeated-cycle profiler with raw active/closed samples and source/artifact identity.
 - [x] Run two warmups and ten measured cycles per format, inspect baseline deltas, preserve exact commands and unavailable boundaries.
 - [x] Review probe side effects and lifecycle cleanup; run E2E lint and retain clean-commit observations.
+
+## Sprint T090: external-driver identity
+
+- [x] Require exact external-driver SHA/size in v2 without changing frozen v1 validation.
+- [x] Verify and launch an owned driver copy; reject unsupported identity, symlinks and byte changes.
+- [x] Run v1/profile and packaged-helper contracts; retain unavailable actual qualification gates.
+
+[Driver identity checks and outstanding qualification](sprint-022-packaged-qualification.md).

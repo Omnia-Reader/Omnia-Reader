@@ -12,6 +12,7 @@ import {
   assertRecord,
   assertSafeInteger,
   assertString,
+  assertTauriDriverIdentity,
   canonicalStringify,
 } from './performance-contract.mjs';
 import { PLATFORM_LIMITS } from './platform-contract.mjs';
@@ -289,7 +290,10 @@ export function createPackagedDesktopEnvironment(options) {
   }
   assertRecord(options.git, 'options.git');
   assertExactKeys(options.git, ['commit', 'dirty'], 'options.git');
-  const observations = assertPackagedDesktopObservations(options.observations);
+  const observations = assertPackagedDesktopObservations(
+    options.observations,
+    profileId === 'packaged-desktop-v2',
+  );
   const candidateValues = {
     'artifact.kind': observations.artifact.kind,
     'artifact.sha256': observations.artifact.sha256,
@@ -305,6 +309,8 @@ export function createPackagedDesktopEnvironment(options) {
     'environment.profileMarker': profileId,
     'runtime.nativeDriverVersion': observations.runtime.nativeDriverVersion,
     'runtime.tauriDriverVersion': observations.runtime.tauriDriverVersion,
+    'runtime.tauriDriverSha256': observations.runtime.tauriDriverSha256,
+    'runtime.tauriDriverSizeBytes': observations.runtime.tauriDriverSizeBytes,
     'runtime.webkitVersion': observations.runtime.webkitVersion,
     'runtime.wryVersion': observations.runtime.wryVersion,
     'source.cargoLockSha256': observations.source.cargoLockSha256,
@@ -455,7 +461,7 @@ function assertTransport(value) {
   }
 }
 
-function assertPackagedDesktopObservations(value) {
+function assertPackagedDesktopObservations(value, requirePinnedDriver) {
   assertRecord(value, 'observations');
   assertExactKeys(
     value,
@@ -528,11 +534,21 @@ function assertPackagedDesktopObservations(value) {
       'wryVersion',
       'webkitVersion',
       'tauriDriverVersion',
+      ...(requirePinnedDriver
+        ? ['tauriDriverSha256', 'tauriDriverSizeBytes']
+        : []),
       'nativeDriverVersion',
     ],
     'observations.runtime',
   );
-  for (const key of Object.keys(value.runtime)) {
+  if (requirePinnedDriver)
+    assertTauriDriverIdentity(value.runtime, 'observations.runtime');
+  for (const key of [
+    'wryVersion',
+    'webkitVersion',
+    'nativeDriverVersion',
+    'tauriDriverVersion',
+  ]) {
     assertString(value.runtime[key], 1, 256, `observations.runtime.${key}`);
   }
 

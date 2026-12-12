@@ -633,6 +633,37 @@ function assertProfile(value, expectedId, recipeDigest) {
     );
   }
   assertRequirements(value.requirements, `${path}.requirements`, 128);
+  if (
+    expectedId === 'packaged-desktop-v2' &&
+    value.qualification === 'complete'
+  ) {
+    const requirements = value.requirements;
+    const prefix = path + '.requirements.';
+    assertEqual(
+      requirements['artifact.kind'],
+      'linux-appimage',
+      prefix + 'artifact.kind',
+    );
+    assertPattern(
+      requirements['artifact.sha256'],
+      SHA256_PATTERN,
+      prefix + 'artifact.sha256',
+    );
+    assertSafeInteger(
+      requirements['artifact.sizeBytes'],
+      1,
+      1024 ** 3,
+      prefix + 'artifact.sizeBytes',
+    );
+    assertTauriDriverIdentity(
+      {
+        tauriDriverVersion: requirements['runtime.tauriDriverVersion'],
+        tauriDriverSha256: requirements['runtime.tauriDriverSha256'],
+        tauriDriverSizeBytes: requirements['runtime.tauriDriverSizeBytes'],
+      },
+      prefix + 'runtime',
+    );
+  }
   for (const requirement of unresolved) {
     if (!Object.hasOwn(value.requirements, requirement)) {
       throw new EvidenceValidationError(
@@ -645,6 +676,25 @@ function assertProfile(value, expectedId, recipeDigest) {
     value.requirements['dataset.recipeDigest'],
     recipeDigest,
     `${path}.requirements.dataset.recipeDigest`,
+  );
+}
+
+export function assertTauriDriverIdentity(runtime, path) {
+  assertPattern(
+    runtime.tauriDriverVersion,
+    /^(?:0|[1-9]\d{0,8})\.(?:0|[1-9]\d{0,8})\.(?:0|[1-9]\d{0,8})$/,
+    path + '.tauriDriverVersion',
+  );
+  assertPattern(
+    runtime.tauriDriverSha256,
+    SHA256_PATTERN,
+    path + '.tauriDriverSha256',
+  );
+  assertSafeInteger(
+    runtime.tauriDriverSizeBytes,
+    1,
+    1024 ** 3,
+    path + '.tauriDriverSizeBytes',
   );
 }
 

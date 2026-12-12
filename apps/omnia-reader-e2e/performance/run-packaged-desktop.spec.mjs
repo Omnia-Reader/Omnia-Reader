@@ -186,6 +186,40 @@ test('runs supplemental external-driver smoke without creating primary evidence'
   );
 });
 
+test('driver drift or cleanup failure prevents the smoke marker', async () => {
+  for (const failure of ['before-smoke', 'after-smoke', 'cleanup']) {
+    const fixture = await qualifiedProcessFixture(
+      'omnia-packaged-driver-drift-',
+    );
+    let smokeCalls = 0;
+    let cleanupCalls = 0;
+    fixture.launch = async () => ({
+      ...sessionFixture(),
+      runSmoke: async () => {
+        smokeCalls++;
+      },
+    });
+    fixture.recapture = async ({ phase }) => {
+      const current = structuredClone(fixture.environment);
+      if (phase === failure)
+        current.values['runtime.tauriDriverSha256'] =
+          'sha256:' + '0'.repeat(64);
+      return current;
+    };
+    fixture.cleanup = async () => {
+      cleanupCalls++;
+      if (failure === 'cleanup') throw new Error('owned driver cleanup failed');
+    };
+    await assert.rejects(
+      runPackagedDesktopSmokeProcess(fixture),
+      failure === 'cleanup' ? /cleanup failed/ : /identity drift/,
+    );
+    assert.equal(smokeCalls, failure === 'before-smoke' ? 0 : 1);
+    assert.equal(cleanupCalls, 1);
+    assert.deepEqual(await readdir(fixture.resultsRoot), []);
+  }
+});
+
 test('records incomplete cardinality as FAIL and rejects evaluator-forged output', async () => {
   const incomplete = await qualifiedProcessFixture(
     'omnia-packaged-cardinality-',

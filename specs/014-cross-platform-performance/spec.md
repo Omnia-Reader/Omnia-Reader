@@ -342,3 +342,13 @@ The first real profile exposed EPUB location generation continuing while close
 destroys section hooks. Close must retain the book until any started location
 generation settles; an aborted/stale mount must not start new generation. Keep
 this lifecycle fix in the EPUB engine and preserve cancellation and error handling.
+
+## Sprint T090: external-driver identity correction
+
+Released external tauri-driver tools do not expose --version. A v2 packaged
+profile must bind its declared driver version to exact SHA-256 and size; unknown,
+missing, modified or symlinked binaries remain non-measurable. Verify and launch
+an owned exact-byte copy and recheck before/after use. Preserve the frozen v1
+contract and do not invent missing platform profiles or accept unrelated Cargo
+receipts as executable identity. This enables safe qualification when the
+separate release-installer/native-driver/profile prerequisites become available.

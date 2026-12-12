@@ -18,6 +18,7 @@ import {
   captureCurrentEnvironment,
   evaluatePreflight,
 } from './validate-profile.mjs';
+import { profileSetV2Fixture } from './platform-test-fixtures.mjs';
 import { environmentFixture, profileSetFixture } from './test-fixtures.mjs';
 
 test('derives canonical profile identity while rejecting semantic drift', () => {
@@ -235,4 +236,49 @@ test('preflight CLI exits 0 only for READY and emits canonical JSON', async () =
       message: 'arguments: unknown option --unknown',
     },
   });
+});
+
+test('requires exact installer and driver bytes for a complete packaged v2 profile', () => {
+  const valid = profileSetV2Fixture();
+  assert.equal(assertProfileSet(valid), valid);
+  for (const [field, value] of [
+    ['runtime.tauriDriverVersion', 'latest'],
+    ['runtime.tauriDriverSha256', { format: 'sha256' }],
+    ['runtime.tauriDriverSha256', 'not-a-digest'],
+    ['runtime.tauriDriverSizeBytes', 0],
+    ['runtime.tauriDriverSizeBytes', 1.5],
+    ['artifact.kind', 'linux-deb'],
+    ['artifact.sha256', { format: 'sha256' }],
+    ['artifact.sizeBytes', -1],
+  ]) {
+    const candidate = structuredClone(valid);
+    const profile = candidate.profiles.find(
+      ({ id }) => id === 'packaged-desktop-v2',
+    );
+    profile.requirements[field] = value;
+    assert.throws(
+      () => assertProfileSet(attachProfileSetDigest(candidate)),
+      /packaged-desktop-v2.*requirements/,
+    );
+    delete profile.requirements[field];
+    assert.throws(
+      () => assertProfileSet(attachProfileSetDigest(candidate)),
+      /packaged-desktop-v2.*requirements/,
+    );
+  }
+});
+
+test('keeps unresolved v2 driver identity non-measurable', () => {
+  const set = profileSetV2Fixture();
+  const profile = set.profiles.find(({ id }) => id === 'packaged-desktop-v2');
+  profile.qualification = 'unresolved';
+  profile.unresolvedRequirements = ['runtime.tauriDriverSha256'];
+  profile.requirements['runtime.tauriDriverSha256'] = null;
+  const unresolved = attachProfileSetDigest(set);
+  const result = evaluatePreflight(
+    unresolved,
+    environmentFixture(unresolved, profile.id),
+  );
+  assert.equal(result.status, 'UNVERIFIED');
+  assert.equal(result.mayMeasure, false);
 });

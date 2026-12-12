@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
   access,
+  chmod,
+  unlink,
   mkdir,
   mkdtemp,
   readFile,
@@ -22,7 +24,15 @@ import {
   launchPackagedDesktopEnvironment,
   preparePackagedDesktopApplication,
 } from './packaged-desktop-environment.mjs';
-import { profileSetV2Fixture } from './platform-test-fixtures.mjs';
+import {
+  preparePackagedDesktopDriver,
+  verifyPackagedExecutable,
+} from './packaged-desktop-tool-identity.mjs';
+import { attachProfileSetDigest } from './performance-contract.mjs';
+import {
+  profileSetV1Fixture,
+  profileSetV2Fixture,
+} from './platform-test-fixtures.mjs';
 
 const ownedDirectories = new Set();
 
@@ -267,6 +277,29 @@ test('bounds a hung close and removes only the owned application', async () => {
   assert.equal(foreign.running, true);
 });
 
+test('preserves the original v1 observation shape without v2 driver fields', () => {
+  const profileSet = profileSetV1Fixture();
+  const profile = profileSet.profiles.find(
+    ({ id }) => id === 'packaged-desktop-v1',
+  );
+  delete profile.requirements['environment.arch'];
+  profile.requirements['runtime.tauriDriverVersion'] = '2.0.5';
+  const observations = observationFixture();
+  delete observations.runtime.tauriDriverSha256;
+  delete observations.runtime.tauriDriverSizeBytes;
+  const environment = createPackagedDesktopEnvironment({
+    profileSet: attachProfileSetDigest(profileSet),
+    profileId: profile.id,
+    git: { commit: 'c'.repeat(40), dirty: false },
+    observations,
+  });
+  assert.equal(environment.values['runtime.tauriDriverVersion'], '2.0.5');
+  assert.equal(
+    Object.hasOwn(environment.values, 'runtime.tauriDriverSha256'),
+    false,
+  );
+});
+
 test('binds package, runtime, source, resource, and power identity', () => {
   const profileSet = profileSetV2Fixture();
   const environment = createPackagedDesktopEnvironment({
@@ -287,6 +320,8 @@ test('binds package, runtime, source, resource, and power identity', () => {
 
   for (const [key, value] of [
     ['environment.profileMarker', 'wrong-profile'],
+    ['runtime.tauriDriverSha256', 'sha256:' + 'd'.repeat(64)],
+    ['runtime.tauriDriverSizeBytes', 42],
     ['source.packageLockSha256', `sha256:${'d'.repeat(64)}`],
   ]) {
     const drifted = structuredClone(environment);
@@ -318,6 +353,8 @@ function observationFixture() {
       wryVersion: '0.55.1',
       webkitVersion: '2.52.3',
       tauriDriverVersion: '2.0.5',
+      tauriDriverSha256: 'sha256:' + 'f'.repeat(64),
+      tauriDriverSizeBytes: 1_234_567,
       nativeDriverVersion: '2.52.3',
     },
     source: {
@@ -373,3 +410,110 @@ async function temporaryDirectory(prefix) {
   ownedDirectories.add(directory);
   return directory;
 }
+
+test(
+  'attests the owned driver copy by its reviewed bytes and removes it with the installer',
+  { skip: process.platform !== 'linux' },
+  async () => {
+    const root = await temporaryDirectory('omnia-tool-identity-');
+    const sourcePath = join(root, 'fixture.AppImage');
+    const bytes = appImageBytes('release');
+    await writeFile(sourcePath, bytes, { mode: 0o700 });
+    const prepared = await preparePackagedDesktopApplication({
+      sourcePath,
+      destinationRoot: root,
+      provenance: provenanceFixture(sourcePath, bytes),
+      platform: 'linux',
+      architecture: 'x64',
+    });
+    const original = join(root, 'external-driver');
+    const driverBytes = Buffer.alloc(1024 * 1024 + 128, 0x5a);
+    driverBytes[driverBytes.length - 1] = 0x21;
+    await writeFile(original, driverBytes, { mode: 0o700 });
+    const digest =
+      'sha256:' + createHash('sha256').update(driverBytes).digest('hex');
+    const requirements = {
+      'runtime.tauriDriverSha256': digest,
+      'runtime.tauriDriverSizeBytes': driverBytes.length,
+      'runtime.tauriDriverVersion': '2.0.6',
+    };
+    const owned = await preparePackagedDesktopDriver({
+      sourcePath: original,
+      ownedRoot: prepared.ownedRoot,
+      requirements,
+    });
+    assert.equal(owned.path, join(prepared.ownedRoot, 'tauri-driver'));
+    await unlink(original);
+    assert.deepEqual(await owned.capture(), {
+      tauriDriverSha256: digest,
+      tauriDriverSizeBytes: driverBytes.length,
+      tauriDriverVersion: '2.0.6',
+    });
+    await chmod(owned.path, 0o700);
+    driverBytes[0] ^= 1;
+    await writeFile(owned.path, driverBytes);
+    await assert.rejects(owned.capture(), /digest does not match/);
+    await writeFile(owned.path, 'truncated');
+    await assert.rejects(owned.capture(), /size does not match/);
+    await unlink(owned.path);
+    await symlink(sourcePath, owned.path);
+    await assert.rejects(owned.capture(), /symbolic links/);
+    await chmod(prepared.applicationPath, 0o700);
+    await writeFile(prepared.applicationPath, Buffer.alloc(bytes.length));
+    await assert.rejects(
+      verifyPackagedExecutable(
+        prepared.applicationPath,
+        prepared.provenance.artifact,
+        'AppImage',
+      ),
+      /digest does not match/,
+    );
+    await prepared.cleanup();
+    await assert.rejects(access(prepared.ownedRoot), { code: 'ENOENT' });
+    assert.deepEqual(await readFile(sourcePath), bytes);
+  },
+);
+
+test(
+  'rejects unapproved driver bytes and symbolic paths without overwriting existing files',
+  { skip: process.platform !== 'linux' },
+  async () => {
+    const root = await temporaryDirectory('omnia-tool-negative-');
+    const sourcePath = join(root, 'driver');
+    const bytes = Buffer.from('driver');
+    await writeFile(sourcePath, bytes, { mode: 0o700 });
+    const requirements = {
+      'runtime.tauriDriverVersion': '2.0.6',
+      'runtime.tauriDriverSha256': 'sha256:' + 'f'.repeat(64),
+      'runtime.tauriDriverSizeBytes': bytes.length,
+    };
+    const ownedRoot = await mkdtemp(join(root, 'owned-'));
+    const options = { sourcePath, ownedRoot, requirements };
+    await assert.rejects(
+      preparePackagedDesktopDriver(options),
+      /digest does not match/,
+    );
+    const link = join(root, 'link');
+    await symlink(root, link);
+    const other = await mkdtemp(join(root, 'other-'));
+    await assert.rejects(
+      preparePackagedDesktopDriver({
+        ...options,
+        sourcePath: join(link, 'driver'),
+        ownedRoot: other,
+      }),
+      /symbolic links/,
+    );
+    await assert.rejects(
+      preparePackagedDesktopDriver({ ...options, ownedRoot: link }),
+      /private real directory/,
+    );
+    const collision = await mkdtemp(join(root, 'collision-'));
+    await symlink(sourcePath, join(collision, 'tauri-driver'));
+    await assert.rejects(
+      preparePackagedDesktopDriver({ ...options, ownedRoot: collision }),
+      { code: 'EEXIST' },
+    );
+    assert.deepEqual(await readFile(sourcePath), bytes);
+  },
+);

@@ -30,6 +30,16 @@ export function profileSetV2Fixture() {
       qualification: 'complete',
       unresolvedRequirements: [],
       requirements: {
+        ...(id === 'packaged-desktop-v2'
+          ? {
+              'artifact.kind': 'linux-appimage',
+              'artifact.sha256': 'sha256:' + 'e'.repeat(64),
+              'artifact.sizeBytes': 16_020_112,
+              'runtime.tauriDriverVersion': '2.0.5',
+              'runtime.tauriDriverSha256': 'sha256:' + 'f'.repeat(64),
+              'runtime.tauriDriverSizeBytes': 1_234_567,
+            }
+          : {}),
         'dataset.recipeDigest': v1.dataset.recipeDigest,
         'environment.profileMarker': id,
         'source.nodeVersion': 'v26.5.0',
