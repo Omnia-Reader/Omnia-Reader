@@ -4,3 +4,12 @@
 - [x] T002 Split the public backup entrypoint from the eager repository barrel; update Settings and its tests without changing implementation behavior.
 - [x] T003 Run app/data-access tests and lint, production measurement, EPUB/PDF startup, clean-profile backup restore, and PWA offline verification.
 - [x] T004 Record the [candidate, measurements, and verification](bundle-verification.md) for #19 in the dev history.
+
+## Sprint independent dependency and artifact reviews
+
+- [ ] T092 Evaluate EPUB and PDF updates separately against locators, accessibility and offline behavior.
+- [ ] T093 Evaluate archive updates against old backups, malformed inputs, cancellation and observed memory use.
+- [ ] T094 Evaluate ESLint, Vitest, jsdom and SWC separately against actual workspace gates.
+- [ ] T095 Recheck stable Tauri/WebDriver resolver compatibility; preserve compatible pins if blocked.
+- [ ] T096 Review SDK/bridge pins separately and rebuild the linked bridge and container smoke.
+- [ ] T097 Generate/review SBOMs and scan exact native/bridge artifacts before signing; retain unavailable gates.

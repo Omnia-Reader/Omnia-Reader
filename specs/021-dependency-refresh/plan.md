@@ -321,3 +321,20 @@ initialization and historical-schema tests explicit. Verify the management
 seeder accepts newer preinitialized library and sync databases without
 downgrading them and rejects a missing application library without creating one. Record the
 bounded evidence in [the schema-ownership audit](sprint-022-schema-ownership.md).
+
+## Sprint T092–T097: separate evaluation method
+
+Use immutable source snapshots and isolated package replacements for each
+renderer/archive/tooling candidate. Verify resolved artifact versions rather
+than trusting install intent or symlink paths. Run relevant baseline/candidate
+contracts independently; use matched private builds before attributing bundle
+deltas. Retain small machine-readable measurements with exact commands and
+limits. Archive evaluation adds hostile ZIP cases to existing backup-service
+tests without changing production parsing semantics, plus a bounded Node stream
+probe whose memory observations do not claim browser behavior.
+
+Keep Tauri/WebDriver stable compatibility a separate resolver gate. Review SDK
+and bridge pins separately, rebuild the actual SDK-linked executable and run
+container smoke when available. Scope SBOM/scanning to exact identified packaged
+bytes; never mark unavailable signing or promotion gates passed. Record decisions
+in separate sprint evidence files and reconcile canonical tasks after delivery.

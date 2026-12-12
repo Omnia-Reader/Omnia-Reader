@@ -24,3 +24,19 @@ behavior, security checks, and offline support.
 
 This scope does not promise to eliminate the entire initial warning or alter
 provider maturity. Other dependency groups remain separate work.
+
+## Sprint T092–T097: independent dependency and artifact reviews
+
+Evaluate renderer, archive, tooling, native/WebDriver and MEGA bridge groups
+independently. Record exact locked/current versions and compatibility decisions
+from current primary sources and actual applicable contracts. Keep source and
+artifact provenance separate; private candidate overrides are evaluation inputs,
+not changes to the development lockfile. Preserve locators, accessibility,
+offline behavior, schemas 1–4, malformed-input rejection, cancellation and
+bounded streaming. Add missing malformed-archive tests at the repository boundary.
+
+Select updates only after their own gates pass. Preserve existing pins when
+stable compatibility fails, with reproducible resolver evidence. Review and scan
+exact native/bridge artifacts before signing; unavailable release/staging/runtime
+gates stay pending. Do not infer cross-platform/provider promotion from local
+unit tests, source SBOMs, package metadata or debug artifacts.
