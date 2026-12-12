@@ -52,7 +52,10 @@ import {
   PublicationImportResult,
   PublicationImportService,
 } from './publication-import.service';
-import { RemovePublicationDialogComponent } from './remove-publication-dialog.component';
+import {
+  RemovePublicationDialogComponent,
+  RemovePublicationDialogData,
+} from './remove-publication-dialog.component';
 import { AssociatePublicationDialogComponent } from './associate-publication-dialog.component';
 import { DetachPublicationDialogComponent } from './detach-publication-dialog.component';
 import { PublicationRecoveryService } from './publication-recovery.service';
@@ -309,25 +312,38 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     if (this.exportingBookId || this.removingBookId) {
       return;
     }
+    const owner = this.logicalBooks.find(
+      (entry) => entry.variants[book.format] === book.id,
+    );
+    if (!owner) {
+      this.errorMessage = 'The selected library entry is no longer available.';
+      this.changeDetector.markForCheck();
+      return;
+    }
+    const remainingFormat =
+      this.formatOrder.find(
+        (format) => format !== book.format && owner.variants[format],
+      ) ?? null;
 
     const confirmed = await firstValueFrom(
       this.dialog
-        .open<RemovePublicationDialogComponent, BookRecord, boolean>(
+        .open<
           RemovePublicationDialogComponent,
-          {
-            data: book,
-            autoFocus: 'first-tabbable',
-            restoreFocus: !focusTarget,
-            width: 'min(32rem, calc(100vw - 2rem))',
-          },
-        )
+          RemovePublicationDialogData,
+          boolean
+        >(RemovePublicationDialogComponent, {
+          data: { book, remainingFormat },
+          autoFocus: 'first-tabbable',
+          restoreFocus: !focusTarget,
+          width: 'min(32rem, calc(100vw - 2rem))',
+        })
         .afterClosed(),
     );
     focusTarget?.focus();
     if (!confirmed) {
       return;
     }
-    await this.removeBook(book);
+    await this.removeBook(book, owner);
   }
 
   async exportBook(book: BookRecord): Promise<void> {
@@ -900,7 +916,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async removeBook(book: BookRecord): Promise<void> {
+  private async removeBook(
+    book: BookRecord,
+    expectedOwner: LogicalBookRecord,
+  ): Promise<void> {
     this.removingBookId = book.id;
     this.errorMessage = null;
     this.statusMessage = null;
@@ -911,6 +930,18 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       );
       if (!logicalBook) {
         throw new Error('The selected library entry is no longer available');
+      }
+      if (
+        logicalBook.id !== expectedOwner.id ||
+        this.formatOrder.some(
+          (format) =>
+            logicalBook.variants[format] !== expectedOwner.variants[format],
+        )
+      ) {
+        await this.reload();
+        throw new Error(
+          'The book’s formats changed. Review the current card and confirm again.',
+        );
       }
       const result = await this.associations.deleteVariant(
         logicalBook.id,

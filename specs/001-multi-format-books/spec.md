@@ -656,3 +656,11 @@ book. If the destination has no saved choice, explain the existing default
 format order. Tell readers that progress, bookmarks, and annotations remain
 with the edition where they were created. Give this explanation before the
 confirm action while preserving cancellation and the existing mutation.
+
+## Confirm which format is removed (sprint #31)
+
+Identify the selected edition and file in the removal dialog. When another
+format is part of the same book, name that edition and explain that its local
+reading state stays. If the selected edition is the last format, explain that
+the book leaves the library. Recheck membership after confirmation so a change
+while the dialog was open requires a fresh decision.

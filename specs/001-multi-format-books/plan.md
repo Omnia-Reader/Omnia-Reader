@@ -509,3 +509,8 @@ For sprint #30, pass the destination card's saved preference into the existing
 association dialog. Describe retained preference and edition-specific state
 using the current repository merge rules. Verify the explanation before
 confirmation and leave the storage and synchronization operations intact.
+
+For sprint #31, put the selected edition and remaining format into the existing
+removal confirmation. Check the owning book's membership again before invoking
+its existing removal operation. Verify the non-last deletion with an offline
+restart and use the standalone backup journey to cover the last-format message.

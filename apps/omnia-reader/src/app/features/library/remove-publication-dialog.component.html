@@ -4,8 +4,16 @@
 
 <mat-dialog-content class="!text-stone-900">
   <p class="mt-0 text-stone-900">
-    This permanently removes the publication file and its reading progress,
+    This permanently removes “{{ book.fileName }}” and its reading progress,
     bookmarks, highlights, and notes from this device.
+  </p>
+  <p>
+    @if (data.remainingFormat; as remaining) {
+      The {{ remaining.toUpperCase() }} edition stays in your library with its
+      reading progress, bookmarks, and annotations.
+    } @else {
+      This is the last format, so the book will leave your library.
+    }
   </p>
   <p class="mb-0 text-sm text-stone-600">
     If this edition is synchronized, its remote publication file is deleted
@@ -29,6 +37,10 @@
     type="button"
     [mat-dialog-close]="true"
   >
-    Remove book
+    {{
+      data.remainingFormat
+        ? 'Remove ' + book.format.toUpperCase()
+        : 'Remove book'
+    }}
   </button>
 </mat-dialog-actions>

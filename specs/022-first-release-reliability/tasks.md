@@ -507,7 +507,7 @@ Verification: [Association disclosure and cancellation](../001-multi-format-book
 
 ## T031 — Backlog
 
-- [ ] T031 Make it clear which local format will be removed and whether another format will remain
+- [x] T031 Make it clear which local format will be removed and whether another format will remain
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -520,6 +520,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+Verification: [Removal scope](../001-multi-format-books/remove-format-verification.md).
 
 ## T032 — Backlog
 

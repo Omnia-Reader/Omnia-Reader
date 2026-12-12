@@ -1449,6 +1449,26 @@ describe('LibraryPageComponent', () => {
     );
   });
 
+  it('rejects a confirmed removal when the book gained another format', async () => {
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    await vi.waitFor(() => expect(component.displayedBooks).toHaveLength(1));
+    const owner = logicalBookFromVariant(book);
+    const associated = {
+      ...owner,
+      variants: { ...owner.variants, pdf: secondBook.id },
+    };
+    repository.listBooks.mockResolvedValue([book, secondBook]);
+    repository.listLogicalBooks.mockResolvedValue([associated]);
+    repository.findLogicalBookByVariant.mockResolvedValue(associated);
+    await component['removeBook'](book, owner);
+
+    expect(associations.deleteVariant).not.toHaveBeenCalled();
+    expect(component.errorMessage).toContain('The book’s formats changed.');
+    expect(component.displayedBooks[0].variants.pdf?.id).toBe(secondBook.id);
+  });
+
   it('keeps the original reader navigation when the opening control is activated twice', async () => {
     const fixture = TestBed.createComponent(LibraryPageComponent);
     fixture.detectChanges();

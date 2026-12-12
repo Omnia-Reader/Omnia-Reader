@@ -324,7 +324,8 @@ async function remove(page: Page, fixture: RequiredFixture, success: boolean) {
         },
         timeoutMs: 20_000,
       },
-      () => dialog.getByRole('button', { name: 'Remove book' }).click(),
+      () =>
+        dialog.getByRole('button', { name: /^Remove (?:book|PDF)$/ }).click(),
     );
     if (success) {
       await expect(page.getByTestId('library-status')).toContainText('removed');

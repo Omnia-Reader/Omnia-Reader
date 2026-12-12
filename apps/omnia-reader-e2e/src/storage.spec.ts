@@ -182,7 +182,7 @@ test('REC-delete-non-last-post-commit-pre-journal keeps durable outbox work acro
     .getByRole('dialog', {
       name: 'Remove the PDF version of “Omnia PDF Fixture”?',
     })
-    .getByRole('button', { name: 'Remove book' })
+    .getByRole('button', { name: 'Remove PDF' })
     .click();
   await expect(page.getByTestId('library-status')).toContainText(
     '“Omnia PDF Fixture” removed',

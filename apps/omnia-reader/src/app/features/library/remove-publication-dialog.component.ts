@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import type { BookRecord } from '@omnia-reader/reader/domain';
+import type {
+  BookRecord,
+  PublicationFormat,
+} from '@omnia-reader/reader/domain';
+
+export interface RemovePublicationDialogData {
+  book: BookRecord;
+  remainingFormat: PublicationFormat | null;
+}
 
 @Component({
   selector: 'omnia-remove-publication-dialog',
@@ -10,5 +18,6 @@ import type { BookRecord } from '@omnia-reader/reader/domain';
   imports: [MatButtonModule, MatDialogModule],
 })
 export class RemovePublicationDialogComponent {
-  readonly book = inject<BookRecord>(MAT_DIALOG_DATA);
+  readonly data = inject<RemovePublicationDialogData>(MAT_DIALOG_DATA);
+  readonly book = this.data.book;
 }

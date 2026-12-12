@@ -1877,6 +1877,9 @@ test('exports and restores a complete portable library backup', async ({
   await expect(removalDialog).toContainText(
     'reading progress, bookmarks, highlights, and notes',
   );
+  await expect(removalDialog).toContainText(
+    'This is the last format, so the book will leave your library.',
+  );
   await removalDialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(removalDialog).toHaveCount(0);
   await expect(
@@ -3475,7 +3478,9 @@ async function removeLibraryFormat(
   await remove.click();
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Remove book' })
+    .getByRole('button', {
+      name: new RegExp(`^Remove (?:book|${formatLabel})$`),
+    })
     .click();
 }
 
