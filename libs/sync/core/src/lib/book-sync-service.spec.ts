@@ -22,7 +22,7 @@ import {
   SyncOperationJournal,
   VariantAvailability,
 } from '@omnia-reader/reader/domain';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BOOKS_ROOT,
   BookSyncManifest,
@@ -492,6 +492,62 @@ describe('BookSyncService', () => {
       },
     ]);
   });
+
+  it.each(['transfer', 'manifest', 'acknowledgement'] as const)(
+    'recovers from termination after the %s boundary without duplicate uploads',
+    async (boundary) => {
+      const journal = new MemoryJournal([operation('op-1', fixture.manifest)]);
+      const remote = new MemoryTransport();
+      const repository = new MemoryRepository(fixture.book, fixture.source);
+      const terminate = () => {
+        throw new Error('Simulated process termination');
+      };
+      if (boundary === 'transfer') {
+        const upload = remote.uploadObject.bind(remote);
+        vi.spyOn(remote, 'uploadObject').mockImplementationOnce(
+          async (request) => {
+            await upload(request);
+            return terminate();
+          },
+        );
+      } else if (boundary === 'manifest') {
+        const write = remote.write.bind(remote);
+        vi.spyOn(remote, 'write').mockImplementationOnce(async (request) => {
+          await write(request);
+          return terminate();
+        });
+      } else {
+        const acknowledge = journal.acknowledge.bind(journal);
+        vi.spyOn(journal, 'acknowledge').mockImplementationOnce(async (ids) => {
+          await acknowledge(ids);
+          terminate();
+        });
+      }
+      await expect(
+        new BookSyncService(remote, journal, repository).push(),
+      ).rejects.toThrow('Simulated process termination');
+      expect(remote.objects.size).toBe(1);
+      expect(await journal.pending()).toHaveLength(
+        boundary === 'acknowledgement' ? 0 : 1,
+      );
+      await expect(
+        new BookSyncService(remote, journal, repository).push(),
+      ).resolves.toMatchObject({ rejected: 0, conflicts: 0 });
+      expect(await journal.pending()).toHaveLength(0);
+      expect(remote.objectContents.get(fixture.manifest.objectPath)).toEqual(
+        fixture.blob,
+      );
+      expect(
+        remote.documents.get(bookManifestPath(fixture.manifest))?.content,
+      ).toContain(fixture.manifest.sha256);
+      expect(
+        remote.events.filter((event) => event === 'upload-object'),
+      ).toHaveLength(1);
+      expect(
+        remote.events.filter((event) => event === 'write-document'),
+      ).toHaveLength(1);
+    },
+  );
 
   it('keeps the manifest pending when publication synchronization is cancelled', async () => {
     const controller = new AbortController();
