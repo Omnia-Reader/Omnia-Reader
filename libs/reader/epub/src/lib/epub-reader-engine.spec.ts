@@ -99,6 +99,38 @@ function readBlobText(blob: Blob): Promise<string> {
   });
 }
 
+describe('EpubReaderEngine opening', () => {
+  it('does not start its runtime when a pending source read was cancelled', async () => {
+    let finishRead!: (bytes: ArrayBuffer) => void;
+    const sourceBytes = new Promise<ArrayBuffer>((resolve) => {
+      finishRead = resolve;
+    });
+    const open = vi.fn(() => sourceBytes);
+    const loadRuntime = vi.fn();
+    const engine = new EpubReaderEngine(loadRuntime);
+    const controller = new AbortController();
+    const opening = engine.open(
+      {
+        name: 'fixture.epub',
+        mediaType: 'application/epub+zip',
+        size: 2,
+        open,
+      },
+      controller.signal,
+    );
+    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
+    const rejected = expect(opening).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    controller.abort();
+    finishRead(new ArrayBuffer(2));
+    await rejected;
+
+    expect(loadRuntime).not.toHaveBeenCalled();
+    expect(engine.currentLocator()).toBeNull();
+  });
+});
+
 describe('EpubReaderEngine annotations', () => {
   it('captures a CFI text quote and renders persisted annotation styles', async () => {
     const listeners = new Map<string, (...args: unknown[]) => void>();

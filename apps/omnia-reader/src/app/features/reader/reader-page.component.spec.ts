@@ -2041,6 +2041,27 @@ describe('ReaderPageComponent annotations', () => {
     );
     failed.destroy();
 
+    const createEngine = vi.mocked(TestBed.inject(ReaderEngineRegistry).create);
+    let finishCreation!: (engine: ReaderEngine) => void;
+    const pendingEngine = new Promise<ReaderEngine>((resolve) => {
+      finishCreation = resolve;
+    });
+    createEngine.mockReturnValueOnce(pendingEngine);
+    const previousCreates = createEngine.mock.calls.length;
+    const previousOpens = engine.open.mock.calls.length;
+    const previousCloses = engine.close.mock.calls.length;
+    const cancelled = TestBed.createComponent(ReaderPageComponent);
+    cancelled.detectChanges();
+    await vi.waitFor(() =>
+      expect(createEngine).toHaveBeenCalledTimes(previousCreates + 1),
+    );
+    cancelled.destroy();
+    finishCreation(engine);
+    await vi.waitFor(() =>
+      expect(engine.close).toHaveBeenCalledTimes(previousCloses + 1),
+    );
+    expect(engine.open).toHaveBeenCalledTimes(previousOpens);
+
     vi.unstubAllGlobals();
   }, 15_000);
 });

@@ -93,6 +93,30 @@ describe('PdfReaderEngine', () => {
     expect(engine.currentLocator()).toBeNull();
   });
 
+  it('destroys a pending PDF load exactly once when its open signal aborts', async () => {
+    let rejectLoad!: (error: Error) => void;
+    const loadingTask = {
+      promise: new Promise<PDFDocumentProxy>((_resolve, reject) => {
+        rejectLoad = reject;
+      }),
+      destroy: vi.fn(async () => rejectLoad(new Error('Worker destroyed'))),
+    };
+    const getDocument = vi.fn(() => loadingTask);
+    const engine = new PdfReaderEngine(async () => createRuntime(getDocument));
+    const controller = new AbortController();
+    const opening = engine.open(source(), controller.signal);
+    await vi.waitFor(() => expect(getDocument).toHaveBeenCalledOnce());
+    const rejected = expect(opening).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    controller.abort();
+    await rejected;
+    await engine.close();
+
+    expect(loadingTask.destroy).toHaveBeenCalledOnce();
+    expect(engine.currentLocator()).toBeNull();
+  });
+
   it('surfaces required and incorrect password challenges without owning UI', async () => {
     const document = createDocument();
     const loadingTask: {

@@ -157,20 +157,28 @@ export class PdfReaderEngine implements ReaderEngine {
     private readonly stylesheetLoader: PdfStylesheetLoader = ensurePdfViewerStyles,
   ) {}
 
-  async open(source: BookSource): Promise<PublicationMetadata> {
+  async open(
+    source: BookSource,
+    signal?: AbortSignal,
+  ): Promise<PublicationMetadata> {
     await this.resetDocument();
+    signal?.throwIfAborted();
     const opened = await source.open();
+    signal?.throwIfAborted();
     const bytes =
       opened instanceof Blob
         ? new Uint8Array(await opened.arrayBuffer())
         : new Uint8Array(opened.slice(0));
-    this.runtime = await this.runtimeLoader();
-    this.runtime.core.GlobalWorkerOptions.workerSrc = new URL(
+    signal?.throwIfAborted();
+    const runtime = await this.runtimeLoader();
+    signal?.throwIfAborted();
+    this.runtime = runtime;
+    runtime.core.GlobalWorkerOptions.workerSrc = new URL(
       'assets/pdfjs/pdf.worker.min.mjs',
       globalThis.document.baseURI,
     ).toString();
 
-    const loadingTask = this.runtime.core.getDocument({ data: bytes });
+    const loadingTask = runtime.core.getDocument({ data: bytes });
     this.loadingTask = loadingTask;
     this.passwordRequiredWithoutListener = false;
     loadingTask.onPassword = (
@@ -179,39 +187,54 @@ export class PdfReaderEngine implements ReaderEngine {
     ) => {
       this.requestPassword(updatePassword, response);
     };
+    const cancelOpen = () => {
+      void this.resetDocument().catch(() => undefined);
+    };
+    signal?.addEventListener('abort', cancelOpen, { once: true });
 
     try {
-      this.document = await loadingTask.promise;
+      const pdf = await loadingTask.promise;
+      signal?.throwIfAborted();
+      this.document = pdf;
+      const [{ info }, outline] = await Promise.all([
+        pdf.getMetadata(),
+        pdf.getOutline(),
+      ]);
+      signal?.throwIfAborted();
+      const toc = await this.mapOutline(
+        (outline ?? []) as unknown as PdfOutlineNode[],
+      );
+      signal?.throwIfAborted();
+      this.toc = toc;
+      const pdfInfo = info as PdfInfo;
+
+      return {
+        title: pdfInfo.Title || source.name,
+        authors: pdfInfo.Author ? [pdfInfo.Author] : [],
+        identifier: pdf.fingerprints[0] ?? undefined,
+      };
     } catch (error) {
       const passwordRequired = this.passwordRequiredWithoutListener;
-      try {
-        await this.resetDocument();
-      } catch {
-        // Preserve the PDF.js parsing/password error while still attempting
-        // to release the worker and loading task.
+      if (this.loadingTask === loadingTask) {
+        try {
+          await this.resetDocument();
+        } catch {
+          // Preserve the PDF.js opening error after trying to release it.
+        }
       }
+      signal?.throwIfAborted();
       throw passwordRequired ? new PublicationPasswordRequiredError() : error;
+    } finally {
+      signal?.removeEventListener('abort', cancelOpen);
     }
-    const [{ info }, outline] = await Promise.all([
-      this.document.getMetadata(),
-      this.document.getOutline(),
-    ]);
-    this.toc = await this.mapOutline(
-      (outline ?? []) as unknown as PdfOutlineNode[],
-    );
-    const pdfInfo = info as PdfInfo;
-
-    return {
-      title: pdfInfo.Title || source.name,
-      authors: pdfInfo.Author ? [pdfInfo.Author] : [],
-      identifier: this.document.fingerprints[0] ?? undefined,
-    };
   }
 
-  async mount(viewport: HTMLElement): Promise<void> {
+  async mount(viewport: HTMLElement, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
     const document = this.requireDocument();
     const runtime = this.requireRuntime();
     await this.stylesheetLoader();
+    signal?.throwIfAborted();
 
     this.viewport = viewport;
     this.previousViewportPosition = viewport.style.position;
@@ -291,11 +314,13 @@ export class PdfReaderEngine implements ReaderEngine {
     linkService.setViewer(pdfViewer);
     linkService.setDocument(document);
 
-    const pagesInitialized = waitForEvent(eventBus, 'pagesinit');
+    const pagesInitialized = waitForEvent(eventBus, 'pagesinit', signal);
     pdfViewer.setDocument(document);
     await pagesInitialized;
+    signal?.throwIfAborted();
     this.applyPdfPreferences();
     await pdfViewer.firstPagePromise;
+    signal?.throwIfAborted();
     this.renderVisibleAnnotations();
   }
 
@@ -999,7 +1024,7 @@ export class PdfReaderEngine implements ReaderEngine {
     this.eventBus = null;
     this.viewport = null;
     this.previousViewportPosition = null;
-    await this.loadingTask?.destroy();
+    const loadingTask = this.loadingTask;
     this.loadingTask = null;
     this.document = null;
     this.runtime = null;
@@ -1007,6 +1032,7 @@ export class PdfReaderEngine implements ReaderEngine {
     this.toc = [];
     this.annotations = [];
     this.passwordRequiredWithoutListener = false;
+    await loadingTask?.destroy();
   }
 
   private notifyAnnotationActivated(annotationId: string): void {
@@ -1412,13 +1438,27 @@ function isRenderingCancelled(value: unknown): boolean {
   return value instanceof Error && value.name === 'RenderingCancelledException';
 }
 
-function waitForEvent(eventBus: EventBus, eventName: string): Promise<void> {
-  return new Promise((resolve) => {
-    const listener = () => {
+function waitForEvent(
+  eventBus: EventBus,
+  eventName: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  signal?.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
       eventBus.off(eventName, listener);
+      signal?.removeEventListener('abort', abort);
+    };
+    const listener = () => {
+      cleanup();
       resolve();
     };
+    const abort = () => {
+      cleanup();
+      reject(signal?.reason);
+    };
     eventBus.on(eventName, listener);
+    signal?.addEventListener('abort', abort, { once: true });
   });
 }
 

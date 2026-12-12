@@ -591,38 +591,52 @@ export class EpubReaderEngine implements ReaderEngine {
       import('@likecoin/epub-ts'),
   ) {}
 
-  async open(source: BookSource): Promise<PublicationMetadata> {
+  async open(
+    source: BookSource,
+    signal?: AbortSignal,
+  ): Promise<PublicationMetadata> {
     await this.close();
+    signal?.throwIfAborted();
     const opened = await source.open();
+    signal?.throwIfAborted();
     const bytes =
       opened instanceof Blob ? await opened.arrayBuffer() : opened.slice(0);
+    signal?.throwIfAborted();
     const { default: ePub } = await this.runtimeLoader();
+    signal?.throwIfAborted();
+    let openingBook: Book | null = null;
     try {
-      this.book = ePub(bytes);
+      const book = ePub(bytes);
+      openingBook = book;
       // epub.ts rejects every deferred `loaded` promise when opening fails.
       // Observe the complete startup set immediately so one malformed package
       // does not leak sibling unhandled rejections after the caller catches
       // the primary failure.
       for (const startup of [
-        this.book.opened,
-        this.book.ready,
-        ...Object.values(this.book.loaded),
+        book.opened,
+        book.ready,
+        ...Object.values(book.loaded),
       ]) {
         void startup?.catch(() => undefined);
       }
-      this.book.spine.hooks.content.register(this.sanitizeContent);
+      book.spine.hooks.content.register(this.sanitizeContent);
 
       const [metadata, navigation] = await Promise.all([
-        this.book.loaded.metadata,
-        this.book.loaded.navigation,
-        this.book.ready,
+        book.loaded.metadata,
+        book.loaded.navigation,
+        book.ready,
       ]);
       // epub.ts deliberately starts archived asset and CSS URL replacement
       // outside `Book.ready`. Rendering or destroying the book before this
       // promise settles can omit embedded fonts and races `Book.destroy()` in
       // slower WebKit environments.
-      await this.book.replacementsReady;
-      await sanitizeEpubStyleResources(this.book);
+      await book.replacementsReady;
+      signal?.throwIfAborted();
+      await sanitizeEpubStyleResources(book, signal);
+      signal?.throwIfAborted();
+      const cover = await this.loadCover(book, signal);
+      signal?.throwIfAborted();
+      this.book = book;
       this.readingDirection = metadata.direction === 'rtl' ? 'rtl' : 'ltr';
       this.publicationLayout =
         metadata.layout === 'pre-paginated' ? 'pre-paginated' : 'reflowable';
@@ -636,7 +650,6 @@ export class EpubReaderEngine implements ReaderEngine {
       this.toc = navigation.toc.map((item) =>
         this.mapTocEntry(item, '', unnumberedTargets),
       );
-      const cover = await this.loadCover();
 
       return {
         title: metadata.title || source.name,
@@ -649,13 +662,21 @@ export class EpubReaderEngine implements ReaderEngine {
         cover,
       };
     } catch (cause) {
-      await this.close().catch(() => undefined);
+      try {
+        if (this.book === openingBook) await this.close();
+        else openingBook?.destroy();
+      } catch {
+        // Preserve the opening error if the incomplete book fails to close.
+      }
+      signal?.throwIfAborted();
       throw new InvalidEpubError(cause);
     }
   }
 
-  async mount(viewport: HTMLElement): Promise<void> {
-    if (!this.book) {
+  async mount(viewport: HTMLElement, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
+    const book = this.book;
+    if (!book) {
       throw new Error('Open an EPUB before mounting its reader');
     }
 
@@ -666,7 +687,7 @@ export class EpubReaderEngine implements ReaderEngine {
     viewport.setAttribute('aria-label', 'EPUB publication');
     viewport.dataset['publicationLayout'] = this.publicationLayout;
     viewport.setAttribute('dir', this.readingDirection);
-    this.setCurrentSectionPresentation(this.book.spine.get?.() ?? undefined);
+    this.setCurrentSectionPresentation(book.spine.get?.() ?? undefined);
     const fixedLayout = this.currentSectionLayout === 'pre-paginated';
     // Load the sanitized chapter as its own sandboxed document. WebKit applies
     // the application shell's frame-ancestors policy to blob-backed chapters.
@@ -689,27 +710,31 @@ export class EpubReaderEngine implements ReaderEngine {
       allowScriptedContent: false,
       allowPopups: false,
     } as const;
-    this.rendition = this.book.renderTo(viewport, renditionOptions);
+    const rendition = book.renderTo(viewport, renditionOptions);
+    this.rendition = rendition;
     this.applyPreferencesToRendition();
-    this.rendition.hooks.content.register(this.handleRenderedContent);
-    this.rendition.on('relocated', this.handleRelocated);
-    this.rendition.on('selected', this.handleSelected);
+    rendition.hooks.content.register(this.handleRenderedContent);
+    rendition.on('relocated', this.handleRelocated);
+    rendition.on('selected', this.handleSelected);
     this.contentObserver = new MutationObserver(() => {
       this.attachFrameHandlers();
     });
     this.contentObserver.observe(viewport, { childList: true, subtree: true });
-    await this.rendition.display();
+    await rendition.display();
+    signal?.throwIfAborted();
     // Omnia only mounts readers into a visible route viewport. epub.ts's
     // bootstrap observer is therefore no longer needed once display resolves,
     // and retiring it before reportLocation prevents a queued resize loop from
     // surviving until the viewport is removed during route navigation.
-    this.rendition._disconnectContainerObserver();
+    rendition._disconnectContainerObserver();
     this.attachRenditionContentHandlers();
     this.selectionMonitor = setInterval(() => {
       this.attachFrameHandlers(true);
     }, 200);
-    await this.refreshRenditionLocation(this.rendition, false);
-    await this.generateBookLocations(this.book);
+    await this.refreshRenditionLocation(rendition, false);
+    signal?.throwIfAborted();
+    await this.generateBookLocations(book);
+    signal?.throwIfAborted();
     this.applyAnnotationsToRendition();
   }
 
@@ -1206,13 +1231,17 @@ export class EpubReaderEngine implements ReaderEngine {
       : inheritedHref;
   }
 
-  private async loadCover(): Promise<Blob | undefined> {
+  private async loadCover(
+    book: Book,
+    signal?: AbortSignal,
+  ): Promise<Blob | undefined> {
     try {
-      const coverUrl = await this.book?.coverUrl();
+      const coverUrl = await book.coverUrl();
+      signal?.throwIfAborted();
       if (!coverUrl) {
         return undefined;
       }
-      const response = await fetch(coverUrl);
+      const response = await fetch(coverUrl, { signal });
       return response.ok
         ? await sanitizeEpubCover(await response.blob())
         : undefined;
@@ -1450,7 +1479,7 @@ export class EpubReaderEngine implements ReaderEngine {
       return;
     }
     const captureSectionEnd = (document: Document, section?: Section): void => {
-      if (!section) {
+      if (this.book !== book || !section) {
         return;
       }
       const location = lastReadableSectionCfi(document, section);
@@ -1480,6 +1509,7 @@ export class EpubReaderEngine implements ReaderEngine {
         contentHooks.deregister(captureSectionEnd);
       }
     }
+    if (this.book !== book) return;
     this.enrichTableOfContentsProgressions(book);
     if (this.book === book && this.rendition) {
       await this.refreshRenditionLocation(this.rendition);
@@ -2662,7 +2692,10 @@ function blobText(blob: Blob): Promise<string> {
   });
 }
 
-async function sanitizeEpubStyleResources(book: Book): Promise<void> {
+async function sanitizeEpubStyleResources(
+  book: Book,
+  signal?: AbortSignal,
+): Promise<void> {
   const resources = book.resources;
   if (
     !resources ||
@@ -2674,6 +2707,7 @@ async function sanitizeEpubStyleResources(book: Book): Promise<void> {
   }
 
   for (const cssUrl of resources.cssUrls) {
+    signal?.throwIfAborted();
     const resourceIndex = resources.urls.indexOf(cssUrl);
     const replacementUrl = resources.replacementUrls[resourceIndex];
     if (resourceIndex < 0 || !replacementUrl) {
@@ -2683,7 +2717,8 @@ async function sanitizeEpubStyleResources(book: Book): Promise<void> {
     try {
       const authoredCss = isBlockedCssResourceUrl(replacementUrl)
         ? ''
-        : await (await fetch(replacementUrl)).text();
+        : await (await fetch(replacementUrl, { signal })).text();
+      signal?.throwIfAborted();
       const sanitizedCss = sanitizePublicationCss(authoredCss, {
         allowRelativeUrls: false,
       });

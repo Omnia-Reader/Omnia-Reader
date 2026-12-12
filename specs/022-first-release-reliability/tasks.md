@@ -723,7 +723,7 @@ Verification: [Reader open states](../024-reader-open-states/verification.md).
 
 ## T043 — Backlog
 
-- [ ] T043 Give slow EPUB or PDF opens a clear way back to the library while underlying work is cancelled
+- [x] T043 Give slow EPUB or PDF opens a clear way back to the library while underlying work is cancelled
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -736,6 +736,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Cancel a slow reader open](../025-cancel-reader-open/verification.md).
 
 ## T044 — Backlog
 

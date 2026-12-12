@@ -113,8 +113,8 @@ export interface ReaderPageStatus {
 }
 
 export interface ReaderEngine {
-  open(source: BookSource): Promise<PublicationMetadata>;
-  mount(viewport: HTMLElement): Promise<void>;
+  open(source: BookSource, signal?: AbortSignal): Promise<PublicationMetadata>;
+  mount(viewport: HTMLElement, signal?: AbortSignal): Promise<void>;
   close(): Promise<void>;
   tableOfContents(): readonly TocEntry[];
   currentLocator(): PublicationLocator | null;

@@ -1311,10 +1311,12 @@
     @if (loading && !passwordChallenge && !openFailure) {
       <div
         class="absolute inset-0 grid place-content-center justify-items-center gap-4 text-center"
-        role="status"
       >
-        <mat-spinner diameter="40" aria-hidden="true"></mat-spinner>
-        <span>Opening publication…</span>
+        <div class="grid justify-items-center gap-4" role="status">
+          <mat-spinner diameter="40" aria-hidden="true"></mat-spinner>
+          <span>Opening publication…</span>
+        </div>
+        <a mat-stroked-button routerLink="/library">Return to library</a>
       </div>
     }
     @if (openFailure) {

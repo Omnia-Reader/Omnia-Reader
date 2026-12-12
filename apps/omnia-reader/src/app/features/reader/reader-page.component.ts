@@ -390,6 +390,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   private progressSeekActive = false;
   private progressMilestoneDrag: ProgressMilestoneDrag | null = null;
   private suppressedProgressMilestoneClickTarget: HTMLElement | null = null;
+  private readonly readerOpenCancellation = new AbortController();
   private destroyed = false;
   private progressSliderGeometryRefreshId: number | null = null;
   private formatProgressPercentByVariant: ReadonlyMap<string, number> =
@@ -406,6 +407,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       void this.queueProgressSave().catch(() => undefined);
     });
 
+    const signal = this.readerOpenCancellation.signal;
     let failureKind: ReaderOpenFailure['kind'] = 'open';
     try {
       const [book, progress, bookmarks, annotations, logicalBook] =
@@ -416,6 +418,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           this.repository.listAnnotations(bookId),
           this.repository.findLogicalBookByVariant(bookId),
         ]);
+      signal.throwIfAborted();
       if (!book) {
         this.openFailure = {
           kind: 'unavailable',
@@ -424,6 +427,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         return;
       }
       const opened = await this.repository.openHealthyVariant(bookId);
+      signal.throwIfAborted();
       if (!('source' in opened)) {
         this.openFailure = {
           kind: 'unavailable',
@@ -456,7 +460,13 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         ? serializeLocator(progress.locator)
         : '';
       failureKind = 'display';
-      this.engine = await this.engines.create(book.format);
+      signal.throwIfAborted();
+      const engine = await this.engines.create(book.format);
+      if (signal.aborted) {
+        await engine.close();
+        return;
+      }
+      this.engine = engine;
       if (this.engine.onAnnotationGroupActivated) {
         this.removeAnnotationActivationListener =
           this.engine.onAnnotationGroupActivated((annotationIds) => {
@@ -496,7 +506,8 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
               : null;
           this.changeDetector.markForCheck();
         }) ?? null;
-      this.metadata = await this.engine.open(source);
+      this.metadata = await engine.open(source, signal);
+      signal.throwIfAborted();
       if (
         this.route.snapshot.queryParamMap.get('explicitFormat') === '1' &&
         logicalBook
@@ -506,6 +517,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           book.format,
           readerMutationIdentity(this.deviceId),
         );
+        signal.throwIfAborted();
         this.preferredReadingFormat = book.format;
         if (change) {
           try {
@@ -525,6 +537,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           .catch(() => null);
         this.preferredReadingFormat = preference?.preferredFormat ?? null;
       }
+      signal.throwIfAborted();
       this.book = await this.repository.updateMetadata(
         book.id,
         { ...this.metadata, cover: undefined },
@@ -532,6 +545,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           markOpened: true,
         },
       );
+      signal.throwIfAborted();
       if (hasBookSyncMetadataChanged(book, this.book)) {
         try {
           await this.syncJournal.append({
@@ -547,8 +561,11 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           // Local metadata and reading remain available while sync is offline.
         }
       }
-      await this.engine.applyPreferences(preferences);
-      await this.engine.mount(this.viewport.nativeElement);
+      signal.throwIfAborted();
+      await engine.applyPreferences(preferences);
+      signal.throwIfAborted();
+      await engine.mount(this.viewport.nativeElement, signal);
+      signal.throwIfAborted();
       this.removeSelectionListener = this.engine.onSelection((selection) => {
         if (!selection) {
           if (this.clearSelectionInProgress) {
@@ -583,9 +600,11 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           this.pendingSelection = selection;
           this.openPendingSelectionEditor();
         }) ?? null;
-      await this.engine.setAnnotations(this.annotations);
+      await engine.setAnnotations(this.annotations);
+      signal.throwIfAborted();
       if (progress) {
-        await this.engine.goTo(progress.locator);
+        await engine.goTo(progress.locator);
+        signal.throwIfAborted();
       }
       this.removeRelocationListener = this.engine.onRelocated((locator) => {
         this.currentLocator = locator;
@@ -621,14 +640,17 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       }
       this.updateVisibleTocItems();
     } catch (error) {
+      if (signal.aborted) return;
       this.openFailure ??= {
         kind: failureKind,
         detail:
           error instanceof Error ? error.message : 'Unable to open this book',
       };
     } finally {
-      this.loading = false;
-      this.changeDetector.markForCheck();
+      if (!signal.aborted) {
+        this.loading = false;
+        this.changeDetector.markForCheck();
+      }
     }
   }
 
@@ -2965,10 +2987,13 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     this.clearAnnotationStatusTimeout();
     this.passwordChallenge?.cancel();
     this.removePasswordListener?.();
+    this.readerOpenCancellation.abort();
     const engine = this.engine;
-    void this.queueProgressSave(this.currentLocator ?? undefined).catch(
-      () => undefined,
-    );
+    if (!this.loading && !this.openFailure) {
+      void this.queueProgressSave(this.currentLocator ?? undefined).catch(
+        () => undefined,
+      );
+    }
     // Tear down renderer observers before Angular removes the viewport. Waiting
     // for IndexedDB would leave EPUB resize observers attached to a detached
     // container and can surface an undelivered ResizeObserver notification.
