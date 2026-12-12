@@ -1611,7 +1611,7 @@ Verification: [Archive compatibility and memory observations](../021-dependency-
 
 ## T094 — Backlog
 
-- [ ] T094 Evaluate ESLint, Vitest, jsdom, and SWC upgrades separately against Nx, Angular, and the existing test discovery
+- [x] T094 Evaluate ESLint, Vitest, jsdom, and SWC upgrades separately against Nx, Angular, and the existing test discovery
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1623,6 +1623,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+Verification: [Independent Nx, Angular and test discovery results](../021-dependency-refresh/sprint-022-tooling-review.md).
 
 ## T095 — Backlog
 
