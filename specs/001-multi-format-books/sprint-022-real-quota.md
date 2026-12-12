@@ -65,3 +65,18 @@ limit was tested. The [injected quota tests](../015-sync-stability/sprint-022-qu
 remain separate cross-browser coverage. A separate rerun of the injected
 Chromium import test recorded a PDF.js teardown console error on leaving
 the healthy book (page 2 initialization after transport destruction).
+
+## Committed production build confirmation
+
+The [isolated 433999e preview](../015-sync-stability/sprint-022-quota-pdf-readability.md)
+passed all three real Chromium quota journeys again (55.7 seconds, zero
+retries). This used the application and real quota test at
+433999eb918a711c06deb82f67dbe45649ddd224. The separate injected tests
+were the only edits in the isolated build tree. Its ngsw.json SHA-256
+matched `2e1503bd300e1e4666af1d51fc100f9f1cdd9b0f83d4bf802b6c25964000e190`.
+
+```bash
+node tools/serve-built-app.mjs dist/issue71-teardown/workspace/dist/apps/omnia-reader/browser 4502
+# In another terminal
+REAL_QUOTA_E2E=1 BASE_URL=http://127.0.0.1:4502 PLAYWRIGHT_BROWSERS_PATH=/tmp/omnia-playwright-166 node node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts storage-real-quota.spec.ts --project=chromium --workers=1 --retries=0 --trace=off --output=dist/issue71/433-results --reporter=line
+```

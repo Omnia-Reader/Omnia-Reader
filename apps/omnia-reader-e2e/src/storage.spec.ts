@@ -620,6 +620,19 @@ test('rejects EPUB content disguised as a PDF replacement without changing canon
   expect(after).toEqual(before);
 });
 
+async function expectReadableQuotaPdf(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Read PDF' }).press('Enter');
+  const status = page.getByTestId('reader-page-status');
+  await expect(status).toHaveText('Page 1 of 2');
+  await page.getByRole('slider', { name: 'Book progress' }).fill('100');
+  await expect(status).toHaveText('Page 2 of 2');
+  const secondPage = page.locator('.pdfViewer .page[data-page-number="2"]');
+  await expect(secondPage.locator('canvas')).toBeVisible();
+  await expect(secondPage.locator('.textLayer')).toContainText(
+    'Omnia PDF Fixture - Page Two',
+  );
+}
+
 test('preserves a healthy library after a quota failure during import and retries', async ({
   page,
 }) => {
@@ -642,10 +655,7 @@ test('preserves a healthy library after a quota failure during import and retrie
     page.getByRole('region', { name: 'Import results' }),
   ).toContainText('Storage quota exceeded');
   expect(await canonicalRecoveryInventory(page)).toEqual(before);
-  await page.getByRole('button', { name: 'Read PDF' }).press('Enter');
-  await expect(page.getByTestId('reader-page-status')).toHaveText(
-    'Page 1 of 2',
-  );
+  await expectReadableQuotaPdf(page);
   await page.goBack();
   await importPublication(page, epub);
   await expect(page.getByTestId('library-book')).toHaveCount(2);
@@ -670,10 +680,7 @@ test('preserves unavailable edition state when replacement exceeds quota and ret
   const retryChooser = page.waitForEvent('filechooser');
   await retry.press('Enter');
   await (await retryChooser).setFiles(pdf);
-  await page.getByRole('button', { name: 'Read PDF' }).press('Enter');
-  await expect(page.getByTestId('reader-page-status')).toHaveText(
-    'Page 1 of 2',
-  );
+  await expectReadableQuotaPdf(page);
 });
 
 test('preserves local state when backup restore exceeds quota and retries', async ({
@@ -727,10 +734,7 @@ test('preserves local state when backup restore exceeds quota and retries', asyn
     .press('Enter');
   await expect(page.getByText(/Backup restored:/)).toBeVisible();
   await page.goto('/library');
-  await page.getByRole('button', { name: 'Read PDF' }).press('Enter');
-  await expect(page.getByTestId('reader-page-status')).toHaveText(
-    'Page 1 of 2',
-  );
+  await expectReadableQuotaPdf(page);
 });
 
 test('stores exact publication bytes in IndexedDB and reopens both formats without OPFS', async ({
