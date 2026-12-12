@@ -473,41 +473,46 @@ export class BrowserLibraryRepository
           transaction.abort();
           return;
         }
-        request.publications.forEach(({ record }) =>
-          transaction.objectStore(BOOKS_STORE).put(record),
-        );
-        publicationBinaries.forEach((binary) =>
-          transaction.objectStore(BINARIES_STORE).put(binary),
-        );
-        logicalBooksStore.clear();
-        logicalPreferencesStore.clear();
-        reconciliationsStore.clear();
-        transaction.objectStore(LOGICAL_BOOK_COVERS_STORE).clear();
-        request.logicalBooks.forEach((book) => logicalBooksStore.put(book));
-        request.logicalBookPreferences.forEach((preference) =>
-          logicalPreferencesStore.put(preference),
-        );
-        request.membershipReconciliations.forEach((reconciliation) =>
-          reconciliationsStore.put(reconciliation),
-        );
-        logicalCovers.forEach((cover) =>
-          transaction.objectStore(LOGICAL_BOOK_COVERS_STORE).put(cover),
-        );
-        request.progress.forEach((record) =>
-          transaction.objectStore(PROGRESS_STORE).put(record),
-        );
-        request.progressDocuments.forEach((record) =>
-          transaction.objectStore(PROGRESS_DOCUMENTS_STORE).put(record),
-        );
-        request.readerPreferences.forEach((record) =>
-          transaction.objectStore(PREFERENCES_STORE).put(record),
-        );
-        request.bookmarks.forEach((record) =>
-          transaction.objectStore(BOOKMARKS_STORE).put(record),
-        );
-        request.annotations.forEach((record) =>
-          transaction.objectStore(ANNOTATIONS_STORE).put(record),
-        );
+        try {
+          request.publications.forEach(({ record }) =>
+            transaction.objectStore(BOOKS_STORE).put(record),
+          );
+          publicationBinaries.forEach((binary) =>
+            transaction.objectStore(BINARIES_STORE).put(binary),
+          );
+          logicalBooksStore.clear();
+          logicalPreferencesStore.clear();
+          reconciliationsStore.clear();
+          transaction.objectStore(LOGICAL_BOOK_COVERS_STORE).clear();
+          request.logicalBooks.forEach((book) => logicalBooksStore.put(book));
+          request.logicalBookPreferences.forEach((preference) =>
+            logicalPreferencesStore.put(preference),
+          );
+          request.membershipReconciliations.forEach((reconciliation) =>
+            reconciliationsStore.put(reconciliation),
+          );
+          logicalCovers.forEach((cover) =>
+            transaction.objectStore(LOGICAL_BOOK_COVERS_STORE).put(cover),
+          );
+          request.progress.forEach((record) =>
+            transaction.objectStore(PROGRESS_STORE).put(record),
+          );
+          request.progressDocuments.forEach((record) =>
+            transaction.objectStore(PROGRESS_DOCUMENTS_STORE).put(record),
+          );
+          request.readerPreferences.forEach((record) =>
+            transaction.objectStore(PREFERENCES_STORE).put(record),
+          );
+          request.bookmarks.forEach((record) =>
+            transaction.objectStore(BOOKMARKS_STORE).put(record),
+          );
+          request.annotations.forEach((record) =>
+            transaction.objectStore(ANNOTATIONS_STORE).put(record),
+          );
+        } catch (error) {
+          transaction.abort();
+          reject(error);
+        }
       };
       booksRequest.addEventListener('success', prepare);
       preferencesRequest.addEventListener('success', prepare);
@@ -2486,7 +2491,6 @@ export class BrowserLibraryRepository
     const database = await this.database();
     return new Promise((resolve, reject) => {
       const transaction = database.transaction(storeNames, 'readwrite');
-      mutate(transaction);
       transaction.addEventListener('complete', () => resolve());
       transaction.addEventListener('error', () =>
         reject(transaction.error ?? new Error('Library update failed')),
@@ -2494,6 +2498,12 @@ export class BrowserLibraryRepository
       transaction.addEventListener('abort', () =>
         reject(transaction.error ?? new Error('Library update was aborted')),
       );
+      try {
+        mutate(transaction);
+      } catch (error) {
+        transaction.abort();
+        reject(error);
+      }
     });
   }
 }

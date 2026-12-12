@@ -27,6 +27,47 @@ describe('publicationFingerprint', () => {
 });
 
 describe('BrowserLibraryRepository reader preferences', () => {
+  it('rolls back metadata when a synchronous binary write exceeds quota', async () => {
+    const repository = new BrowserLibraryRepository(
+      undefined,
+      undefined,
+      'import-quota-rollback',
+    );
+    const originalPut = IDBObjectStore.prototype.put;
+    const put = vi
+      .spyOn(IDBObjectStore.prototype, 'put')
+      .mockImplementation(function (
+        this: IDBObjectStore,
+        value: unknown,
+        key?: IDBValidKey,
+      ) {
+        if (this.name === 'binaries') {
+          throw new DOMException(
+            'Storage quota exceeded',
+            'QuotaExceededError',
+          );
+        }
+        return originalPut.call(this, value, key);
+      });
+    const publication = new Blob(['%PDF-1.4 quota test'], {
+      type: 'application/pdf',
+    });
+    try {
+      await expect(
+        repository.importBook(source('quota.pdf', publication)),
+      ).rejects.toMatchObject({
+        name: 'QuotaExceededError',
+      });
+    } finally {
+      put.mockRestore();
+    }
+    expect(await repository.listBooks()).toHaveLength(0);
+    expect(await repository.listLogicalBooks()).toHaveLength(0);
+    await repository.importBook(source('quota.pdf', publication));
+    expect(await repository.listBooks()).toHaveLength(1);
+    expect(await repository.listLogicalBooks()).toHaveLength(1);
+  });
+
   it('persists format-specific preferences across repository instances', async () => {
     const preferences = {
       ...DEFAULT_EPUB_READER_PREFERENCES,

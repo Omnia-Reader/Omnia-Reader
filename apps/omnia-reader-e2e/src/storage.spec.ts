@@ -614,6 +614,113 @@ test('rejects EPUB content disguised as a PDF replacement without changing canon
   expect(after).toEqual(before);
 });
 
+test('preserves a healthy library after a quota failure during import and retries', async ({
+  page,
+}) => {
+  await page.goto('/library');
+  await importPublication(page, {
+    name: 'healthy.pdf',
+    mimeType: 'application/pdf',
+    buffer: createPdfFixture(),
+  });
+  await expect(page.getByTestId('library-book')).toHaveCount(1);
+  const before = await canonicalRecoveryInventory(page);
+  await failNextBinaryWrite(page);
+  const epub = {
+    name: 'quota.epub',
+    mimeType: 'application/epub+zip',
+    buffer: await createEpubFixture(),
+  };
+  await importPublication(page, epub);
+  await expect(
+    page.getByRole('region', { name: 'Import results' }),
+  ).toContainText('Storage quota exceeded');
+  expect(await canonicalRecoveryInventory(page)).toEqual(before);
+  await page.getByRole('button', { name: 'Read PDF' }).press('Enter');
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+  await page.goBack();
+  await importPublication(page, epub);
+  await expect(page.getByTestId('library-book')).toHaveCount(2);
+});
+
+test('preserves unavailable edition state when replacement exceeds quota and retries', async ({
+  page,
+}) => {
+  const { inventory: before, replace } = await prepareUnavailablePdf(page);
+  await failNextBinaryWrite(page);
+  const choosing = page.waitForEvent('filechooser');
+  await replace.press('Enter');
+  const pdf = {
+    name: 'repaired.pdf',
+    mimeType: 'application/pdf',
+    buffer: createPdfFixture(),
+  };
+  await (await choosing).setFiles(pdf);
+  await expect(page.getByRole('alert')).toContainText('Storage quota exceeded');
+  expect(await canonicalRecoveryInventory(page)).toEqual(before);
+  const retry = await openPdfReplacement(page);
+  const retryChooser = page.waitForEvent('filechooser');
+  await retry.press('Enter');
+  await (await retryChooser).setFiles(pdf);
+  await page.getByRole('button', { name: 'Read PDF' }).press('Enter');
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+});
+
+test('preserves local state when backup restore exceeds quota and retries', async ({
+  page,
+}) => {
+  await page.goto('/library');
+  await importPublication(page, {
+    name: 'backup.pdf',
+    mimeType: 'application/pdf',
+    buffer: createPdfFixture(),
+  });
+  await expect(page.getByTestId('library-book')).toHaveCount(1);
+  await page.goto('/settings');
+  await page.evaluate(() => {
+    Object.defineProperty(globalThis, 'showSaveFilePicker', {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  const downloading = page.waitForEvent('download');
+  await page
+    .getByRole('button', { name: 'Export backup', exact: true })
+    .press('Enter');
+  const download = await downloading;
+  const backup = {
+    name: download.suggestedFilename(),
+    mimeType: 'application/vnd.omnia-reader.backup+zip',
+    buffer: await readFile(await download.path()),
+  };
+  await clearStoredPublicationBinaries(page);
+  await page.goto('/library');
+  await importPublication(page, {
+    name: 'healthy.epub',
+    mimeType: 'application/epub+zip',
+    buffer: await createEpubFixture(),
+  });
+  await expect(page.getByTestId('library-book')).toHaveCount(2);
+  const before = await canonicalRecoveryInventory(page);
+  await page.goto('/settings');
+  await failNextBinaryWrite(page);
+  const input = page.locator('input[type="file"]');
+  await input.setInputFiles(backup);
+  await expect(page.getByRole('alert')).toContainText('Storage quota exceeded');
+  expect(await canonicalRecoveryInventory(page)).toEqual(before);
+  await input.setInputFiles(backup);
+  await expect(page.getByText(/Backup restored:/)).toBeVisible();
+  await page.goto('/library');
+  await page.getByRole('button', { name: 'Read PDF' }).press('Enter');
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+});
+
 test('reports quota and lets the user protect the offline library', async ({
   page,
 }) => {
@@ -742,6 +849,19 @@ async function rejectPdfReplacement(
   ).toBeFocused();
   await expect(await openPdfReplacement(page)).toBeEnabled();
   return { before, after: await canonicalRecoveryInventory(page) };
+}
+
+async function failNextBinaryWrite(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (this.name === 'binaries') {
+        IDBObjectStore.prototype.put = put;
+        throw new DOMException('Storage quota exceeded', 'QuotaExceededError');
+      }
+      return put.call(this, value, key);
+    };
+  });
 }
 
 async function importPublication(
