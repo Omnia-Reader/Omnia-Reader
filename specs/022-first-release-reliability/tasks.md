@@ -1490,7 +1490,7 @@ Verification: [Hosted failure reproduction recipe](../020-dev-verification/sprin
 
 ## T087 — Backlog
 
-- [ ] T087 Record production initial bundle, engine chunks, and worker sizes in CI for change-by-change comparison
+- [x] T087 Record production initial bundle, engine chunks, and worker sizes in CI for change-by-change comparison
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1502,6 +1502,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+Verification: [Production build-size inventory](../012-performance-evidence-core/sprint-022-bundle-inventory.md).
 
 ## T088 — Backlog
 

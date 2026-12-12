@@ -213,4 +213,4 @@ measurement profiles.
 - [x] Enable production stats and retain exact-candidate JSON/Markdown size reports in CI.
 - [x] Collect a fresh production report, verify totals against the builder, and retain exact artifact evidence without claiming runtime performance acceptance.
 
-Evidence: [Production build-size inventory](sprint-022-bundle-inventory.md). Hosted publication remains pending.
+Evidence: [Production build-size inventory](sprint-022-bundle-inventory.md). Published unchanged on main at `d6ba563` after Verify 49003225576; the linked record includes the exact retained artifact.

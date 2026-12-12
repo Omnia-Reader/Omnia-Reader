@@ -82,8 +82,7 @@ run and after refreshing the measured weights. Latest local plans under
 | WebKit   |        189 |             58 / 17 |            131 / 29 | 300.353 / 300.336 |
 
 These refreshed estimates include the observed retry cost and do not predict
-clean runtime performance. Their changed hosted allocation must pass Verify
-before final publication. No application changes or new build were needed for
+clean runtime performance. Their changed hosted allocation passed the final hosted gate below. No application changes or new build were needed for
 this harness-only slice; local collection does not launch a browser/server.
 Node syntax, Prettier, workflow parsing and `git diff --check` passed.
 Contributor reproduction/refresh instructions are in `docs/verification.md`.
@@ -97,3 +96,26 @@ execution: a relative JSON reporter path left the planner unable to open
 `20726cd` corrected the workflow to the absolute workspace path, and the next
 run passed planning and journeys on all four shards. No failed planning attempt
 is counted as a browser pass or timing improvement.
+
+## Final hosted publication
+
+The refreshed allocation and per-attempt artifacts passed [Verify 49003225576](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/49003225576) at
+`d6ba563431073cff9a3ed592112a87b4040b6edd` and reached main unchanged. Its native
+reports retain every attempt; timings remain observations rather than speedup
+or clean first-attempt claims.
+
+| Browser  | Shard | Tests | Skipped | Wall seconds | Failed/retried attempts |
+| -------- | ----- | ----: | ------: | -----------: | ----------------------- |
+| Chromium | 1/2   |    57 |       1 |      155.879 | 0 / 0                   |
+| Chromium | 2/2   |   132 |      28 |      177.051 | 0 / 0                   |
+| WebKit   | 1/2   |    58 |       3 |      373.266 | 2 / 2                   |
+| WebKit   | 2/2   |   131 |      34 |      309.577 | 2 / 2                   |
+
+WebKit's PDF resume/annotation case and injected-quota recovery case each
+failed twice before passing on their final configured retry. The first
+case could not find `No annotations yet.`; the latter retained PDF transport/
+page-view errors during teardown. These failures remain in the reports and are
+not relabelled as lifecycle fixes or zero-retry passes. Artifacts are retained
+under `browser-timings-<browser>-<job-index>-attempt-1`; downloaded copies are
+in `dist/hosted-shard-d6ba563/`. Both shard pairs still cover the same full
+189-test corpus. Primary performance and full provider promotion stay separate.

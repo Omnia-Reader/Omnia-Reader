@@ -71,3 +71,10 @@ The selected file was rerun, not the original complete job's three consecutive
 attempts or its additional publication-corpus file. Providers remained
 simulated. Native, live-provider, installed-PWA and physical-device acceptance
 remain separate.
+
+## Publication
+
+Guide commit `2e3e6f7` is included unchanged in main candidate
+`d6ba563431073cff9a3ed592112a87b4040b6edd` after [hosted Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/49003225576) passed.
+The historical-source replay scope and its intermittent-pass limitation above
+remain unchanged.

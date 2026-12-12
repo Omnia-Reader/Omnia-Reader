@@ -83,9 +83,24 @@ Local identities:
 - Logs: `/tmp/omnia-bundle-report-final-build.log`,
   `/tmp/omnia-bundle-report-final-tests.log`, `/tmp/omnia-bundle-report-lint.log`.
 
-## Pending hosted acceptance
+## Verified hosted publication
 
-The exact committed candidate must pass Verify and produce its size artifact
-before #87 closes. These reports support change-by-change build comparison;
-they do not establish renderer speed, resource usage, any runtime performance
-profile, or native/provider/device acceptance.
+Commit `d6ba563431073cff9a3ed592112a87b4040b6edd` (`Refs #87`) passed
+[hosted Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/49003225576) and reached main unchanged. Its web job ran the collector
+with `--require-clean`, verified actual HEAD and clean source, and retained
+`production-bundle-sizes-d6ba563431073cff9a3ed592112a87b4040b6edd-attempt-1`
+(artifact ID `16628961882`, 30,492 compressed bytes).
+
+The hosted report has SHA-256
+`8e5ad550e2a6cfa3413cbfbd55843ed4f60ae03c3b4da4b996db077d874c1bbc`
+and exactly matches the local committed-candidate report's JSON contents.
+Both report clean source at `d6ba563`, initial 633,248 bytes, EPUB additional
+308,223 bytes and PDF additional 622,266 bytes. The local positive preflight
+used a fresh committed production build and the actual `--require-clean` CLI;
+its build/collection logs are `/tmp/omnia-bundle-report-committed-build.log`
+and `/tmp/omnia-bundle-report-committed.log`. Hosted files are downloaded under
+`dist/hosted-bundle-d6ba563/`.
+
+These reports support change-by-change build comparison. Renderer speed,
+resource usage, qualified runtime profiles, provider promotion and platform
+runtime acceptance retain their separate gates.
