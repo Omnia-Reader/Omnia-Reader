@@ -31,3 +31,26 @@ nodeTest('missing restart authority and unobserved phases fail closed', () => {
   assert.equal(fixture.respond().status, 403);
   assert.throws(() => fixture.verify(), /unexpected cookie/);
 });
+
+nodeTest(
+  'expiry requires a live control and forbids replay without deletion',
+  () => {
+    for (const replay of [false, true]) {
+      const fixture = createCredentialFixture(5);
+      const issued = fixture.respond();
+      assert.ok(issued.setCookie.endsWith('; Max-Age=5'));
+      const cookie = issued.setCookie.split(';')[0];
+      fixture.advance('live');
+      assert.deepEqual(fixture.respond(cookie), {
+        status: 200,
+        setCookie: undefined,
+      });
+      fixture.advance('expired');
+      const outcome = fixture.respond(replay ? cookie : undefined);
+      assert.deepEqual(outcome, { status: replay ? 403 : 401 });
+      if (replay)
+        assert.throws(fixture.verify, /replayed the exact expired session/);
+      else fixture.verify();
+    }
+  },
+);

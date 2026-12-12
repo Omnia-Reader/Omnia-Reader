@@ -2,6 +2,12 @@
 # Run from the workspace root with a single native-e2e Debian package.
 set -euo pipefail
 
+case "${1:-}" in
+  '') scenario=revocation ;;
+  --expiry) scenario=expiry ;;
+  *) echo 'Usage: run-linux-credential-e2e.sh [--expiry]' >&2; exit 2 ;;
+esac
+
 packages=(src-tauri/target/debug/bundle/deb/*.deb)
 [[ ${#packages[@]} == 1 && -f ${packages[0]} ]]
 sha256sum "${packages[0]}"
@@ -26,6 +32,7 @@ exec timeout --kill-after=5s 240s bwrap \
   --setenv XDG_DATA_HOME /run/omnia-test/data \
   --setenv XDG_CACHE_HOME /run/omnia-test/cache \
   --setenv GDK_BACKEND x11 --setenv NO_AT_BRIDGE 1 \
+  --setenv OMNIA_CREDENTIAL_CASE "$scenario" \
   --setenv OMNIA_NATIVE_BINARY /run/omnia-test/package/usr/bin/omnia-reader \
   /usr/bin/python3 -I -c '
 import ctypes, os

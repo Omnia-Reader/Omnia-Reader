@@ -359,3 +359,20 @@ separate native output. Permit only the existing Tauri IPC sources in its
 unchanged. Add a policy parity regression test and prove actual binary upload
 through the packaged journey. Temporary IPC diagnostics must be removed after
 the mismatch is resolved.
+
+## Sprint #67 desktop credential lifetime
+
+The protected Linux package replayed its exact five-second cookie after a
+hard stop and six-second wait. The outgoing Cookie header has lost the
+Set-Cookie lifetime. Use a single locked cookie store shared by reqwest and
+the persistence snapshot. Read its parsed absolute deadlines, restrict the
+snapshot to the exact origin and original gateway cookie path, and cap each deadline at the
+existing protected lifetime. Version the stored record and reject untrusted
+legacy data before loading any cookie. Preserve the OS credential service
+and the fallback when protection is unavailable. Verify both a running
+package and a cold restart in the isolated Linux Secret Service test.
+
+At disconnect, detach the original client for the authenticated DELETE,
+rotate the active jar to retain the sibling provider, and persist the
+remaining authority before issuing the network request. A late response
+from the old client cannot repopulate the new jar.

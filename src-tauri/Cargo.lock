@@ -2963,6 +2963,7 @@ dependencies = [
 name = "omnia-reader"
 version = "0.1.0"
 dependencies = [
+ "cookie_store",
  "keyring",
  "reqwest",
  "serde",

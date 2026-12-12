@@ -792,3 +792,22 @@ that isolated group. Refuse termination if ownership/isolation cannot be
 established. Never search for or signal arbitrary browser/user processes.
 Service-worker upgrade, whole-host power loss, native packages, and other
 platforms remain separate acceptance boundaries.
+
+## Sprint #67 desktop credential lifetime
+
+A packaged desktop restart must never extend an individual gateway cookie
+past its server deadline. Max-Age takes precedence over Expires. Retain the
+existing twelve-hour protected-record ceiling and exact gateway origin.
+Keep cookies with no persistent lifetime in memory only. Restore unexpired
+siblings independently, respect rotations and deletions, and discard legacy
+or malformed records whose deadlines cannot be proved. Users with an old
+protected record may need to reconnect once. A missing protected store
+continues to require authentication on restart.
+
+Keep each original gateway path on restore. In particular, GitHub cookies
+must never be widened to the root or sent to MEGA, and vice versa.
+
+Disconnect must invalidate the provider in memory and protected storage
+before the remote DELETE. Preserve the sibling provider even if the DELETE
+fails, is cancelled or returns no deletion header. Report the remote failure
+to the caller and do not accept new credentials from the DELETE response.

@@ -635,9 +635,35 @@ impl SyncBroker {
     }
 
     async fn disconnect_provider(&self, request_id: &str, provider: Provider) -> BrokerResult<()> {
-        let builder = self.request(Method::DELETE, provider, "/session", &[])?;
-        self.buffered_response(request_id, builder, &[], 0).await?;
-        Ok(())
+        self.run(request_id, async {
+            let signal = self.request_signal(request_id)?;
+            let builder = {
+                let mut client = lock(&self.client)?;
+                let request = client
+                    .delete(self.url(provider, "/session", &[])?)
+                    .header(ACCEPT, "application/json")
+                    .header(ORIGIN, self.origin_header.clone())
+                    .header(CSRF_HEADER, "1");
+                let jar = self
+                    .session
+                    .jar()
+                    .map_err(|_| BrokerError::new("transport-unavailable"))?
+                    .empty_like();
+                let replacement = build_client(self.origin.scheme() == "https", jar.clone())?;
+                self.session
+                    .detach_provider(provider.base_path(), jar)
+                    .map_err(|_| BrokerError::new("transport-unavailable"))?;
+                *client = replacement;
+                request
+            };
+            // Local logout must precede the remote request, including when
+            // the request is cancelled or the provider cannot be reached.
+            self.persist_session()?;
+            let response = self.send(builder, signal.clone(), &[]).await?;
+            bounded_body(response, 0, Some(signal)).await?;
+            Ok(())
+        })
+        .await
     }
 
     fn ensure_open(&self) -> BrokerResult<()> {
@@ -1647,7 +1673,10 @@ async fn download_chunk(
     })
 }
 
-fn build_client(https_only: bool, jar: Arc<reqwest::cookie::Jar>) -> BrokerResult<Client> {
+fn build_client(
+    https_only: bool,
+    jar: Arc<crate::sync_session::SessionJar>,
+) -> BrokerResult<Client> {
     Client::builder()
         .cookie_provider(jar)
         .https_only(https_only)

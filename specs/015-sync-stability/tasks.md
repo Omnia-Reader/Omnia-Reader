@@ -330,3 +330,14 @@ Verification: [Task reconciliation and exact evidence](../022-first-release-reli
 - [x] Restart the same persistent profile and verify retained bytes, membership, reading position, empty recovered pending work, and no duplicate remote publication.
 
 Evidence: [Actual process termination and recovery](sprint-022-termination-boundaries.md). Refs #64.
+
+## Sprint #67 protected cookie lifetime
+
+- [x] Reproduce the expired synthetic cookie after hard stop with a live control and no server deletion.
+- [x] Verify Max-Age, Expires, sibling deadlines, provider path isolation, replacement, legacy rejection and process-only sessions in Rust.
+- [x] Persist only deadline-bearing authority using the original cookie store's parsed lifetime and an absolute protected limit.
+- [x] Rebuild the debug Debian package and run isolated revocation and expiry journeys.
+- [ ] Verify packaged credentials on Windows and Apple Silicon when available.
+- [x] Verify local provider disconnect before remote deletion, including remote failure, cancellation, stale responses and sibling preservation.
+
+Evidence is in the [Linux protected credential receipt](sprint-022-credential-linux.md).

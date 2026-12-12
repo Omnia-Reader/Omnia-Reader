@@ -2,32 +2,39 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:https';
 import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
 
-export function createCredentialFixture() {
+export function createCredentialFixture(maxAge) {
   const name = 'omnia_synthetic';
   const cookie = name + '=' + randomBytes(32).toString('hex');
-  const attributes = '; Path=/; Secure; HttpOnly; SameSite=Lax';
+  const attributes = '; Path=/api/sync/github; Secure; HttpOnly; SameSite=Lax';
+  const lifetime = '; Max-Age=' + (maxAge ?? 3600);
   let phase = 'issue';
   let seen = false;
-  let invalid = false;
+  let invalid;
 
   function verify() {
-    assert.ok(!invalid, 'unexpected cookie in ' + phase);
+    assert.ok(!invalid, invalid);
     assert.ok(seen, 'missing request in ' + phase);
   }
 
   return {
     respond(actual) {
       const expected =
-        phase === 'cleared' || (phase === 'issue' && !seen)
+        phase === 'cleared' ||
+        phase === 'expired' ||
+        (phase === 'issue' && !seen)
           ? undefined
           : cookie;
       if (actual !== expected) {
-        invalid = true;
+        invalid ??=
+          phase === 'expired' && actual === cookie
+            ? 'replayed the exact expired session'
+            : 'unexpected cookie in ' + phase;
         return { status: 403 };
       }
       seen = true;
-      if (phase === 'cleared') return { status: 401 };
+      if (phase === 'cleared' || phase === 'expired') return { status: 401 };
       if (phase === 'revoke')
         return {
           status: 401,
@@ -35,7 +42,8 @@ export function createCredentialFixture() {
         };
       return {
         status: 200,
-        setCookie: phase === 'issue' ? cookie + attributes : undefined,
+        setCookie:
+          phase === 'issue' ? cookie + attributes + lifetime : undefined,
       };
     },
     advance(next) {
@@ -61,7 +69,7 @@ async function probe(driver, origin, expected) {
     async function protectedStore() {
       const status = await invoke('sync_broker_status');
       return status.gatewayOrigin === origin && status.persistenceMode === 'protected'
-        && status.persistenceVersion === 1 && status.restartRequiresReauthentication === false;
+        && status.persistenceVersion === 2 && status.restartRequiresReauthentication === false;
     }
     (async () => {
       if (!(await protectedStore())) return 'protected store unavailable';
@@ -81,7 +89,19 @@ async function probe(driver, origin, expected) {
 }
 
 export async function verifyCredentialRevocation(tls, launch) {
-  const fixture = createCredentialFixture();
+  if (process.env['OMNIA_CREDENTIAL_CASE'] === 'expiry') {
+    await runCase(tls, launch, 'running');
+    await runCase(tls, launch, 'restarted');
+  } else {
+    await runCase(tls, launch, 'revoked');
+  }
+}
+
+async function runCase(tls, launch, scenario) {
+  const maxAge = 5;
+  const fixture = createCredentialFixture(
+    scenario === 'revoked' ? undefined : maxAge,
+  );
   const server = createServer(tls, (request, response) => {
     request.resume();
     if (
@@ -118,6 +138,40 @@ export async function verifyCredentialRevocation(tls, launch) {
   await once(server, 'listening');
   try {
     const origin = 'https://127.0.0.1:' + server.address().port;
+    if (scenario !== 'revoked') {
+      const afterExpiry = async (driver) => {
+        try {
+          await probe(driver, origin, 'authentication-required');
+        } finally {
+          fixture.verify();
+        }
+        console.log(
+          scenario + ': expired session absent, authentication required.',
+        );
+      };
+      const waitForExpiry = async () => {
+        // Start after the successful control so the full cookie lifetime has
+        // elapsed even if the package took time to process Set-Cookie.
+        await delay((maxAge + 1) * 1000);
+        fixture.advance('expired');
+      };
+      await launch(origin, async (driver) => {
+        await probe(driver, origin, 'authenticated');
+        fixture.advance('live');
+        await probe(driver, origin, 'authenticated');
+        fixture.verify();
+        console.log(scenario + ': live cookie verified before deadline.');
+        if (scenario === 'running') {
+          await waitForExpiry();
+          await afterExpiry(driver);
+        }
+      });
+      if (scenario === 'restarted') {
+        await waitForExpiry();
+        await launch(origin, afterExpiry);
+      }
+      return;
+    }
     await launch(origin, (driver) => probe(driver, origin, 'authenticated'));
     fixture.advance('restart');
     console.log('Protected broker accepted a synthetic session.');

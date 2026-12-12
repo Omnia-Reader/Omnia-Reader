@@ -1,12 +1,15 @@
-use reqwest::cookie::{CookieStore, Jar};
+use cookie_store::{Cookie, CookieExpiration, CookieStore as Store};
+use reqwest::cookie::CookieStore;
+use reqwest::header::HeaderValue;
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use url::Url;
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 use keyring::{credential::CredentialPersistence, Entry};
 
-const PERSISTENCE_VERSION: u16 = 1;
+const PERSISTENCE_VERSION: u16 = 2;
 const MAX_COOKIE_HEADER_BYTES: usize = 16 * 1024;
 const MAX_PERSISTED_LIFETIME_MS: u64 = 12 * 60 * 60 * 1_000;
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
@@ -90,27 +93,133 @@ impl ProtectedSessionStore for OsProtectedSessionStore {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct PersistedSession {
     version: u16,
     gateway_origin: String,
-    cookie_header: String,
+    cookies: Vec<PersistedCookie>,
     created_at_ms: u64,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PersistedCookie {
+    pair: String,
+    path: String,
     expires_at_ms: u64,
+}
+
+// Snapshot the same store reqwest uses for requests. An outgoing Cookie header
+// has already lost Max-Age, Expires and the distinction between persistent and
+// session cookies. A second parser would also race concurrent responses.
+#[derive(Default)]
+pub(crate) struct SessionJar {
+    store: Mutex<Store>,
+    protected: bool,
+}
+
+fn gateway_cookie_path(path: &str) -> bool {
+    matches!(path, "/" | "/api/sync/github" | "/api/sync/mega")
+}
+
+impl CookieStore for SessionJar {
+    fn set_cookies(&self, headers: &mut dyn Iterator<Item = &HeaderValue>, url: &Url) {
+        self.receive(headers, url, SystemTime::now());
+    }
+
+    fn cookies(&self, url: &Url) -> Option<HeaderValue> {
+        let jar = self.store.lock().ok()?;
+        let pairs = jar
+            .get_request_values(url)
+            .map(|(name, value)| format!("{name}={value}"))
+            .collect::<Vec<_>>();
+        if pairs.is_empty() {
+            return None;
+        }
+        let mut header = HeaderValue::from_str(&pairs.join("; ")).ok()?;
+        header.set_sensitive(true);
+        Some(header)
+    }
+}
+
+impl SessionJar {
+    pub(crate) fn empty_like(&self) -> Arc<Self> {
+        Arc::new(Self {
+            protected: self.protected,
+            ..Default::default()
+        })
+    }
+
+    fn receive(&self, headers: &mut dyn Iterator<Item = &HeaderValue>, url: &Url, now: SystemTime) {
+        let Ok(mut jar) = self.store.lock() else {
+            return;
+        };
+        let limit = now + Duration::from_millis(MAX_PERSISTED_LIFETIME_MS);
+        for header in headers.filter_map(|header| header.to_str().ok()) {
+            let Ok(mut cookie) = Cookie::parse(header, url) else {
+                continue;
+            };
+            // Apply the ceiling once at receipt, independently for each cookie.
+            // A later snapshot cannot renew a deadline or erase a fresh login.
+            if self.protected {
+                if let CookieExpiration::AtUtc(deadline) = &mut cookie.expires {
+                    *deadline = (*deadline).min(limit.into());
+                }
+            }
+            let _ = jar.insert(cookie.into_owned(), url);
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn add_cookie_str(&self, value: &str, origin: &Url) {
+        let header = HeaderValue::from_str(value).unwrap();
+        self.set_cookies(&mut std::iter::once(&header), origin);
+    }
+
+    fn snapshot(
+        &self,
+        origin: &Url,
+        now_ms: u64,
+    ) -> Result<Vec<PersistedCookie>, SessionPersistenceError> {
+        let jar = self.store.lock().map_err(|_| SessionPersistenceError)?;
+        let mut cookies = Vec::new();
+        let mut request_url = origin.clone();
+        for cookie in jar.iter_unexpired() {
+            if !gateway_cookie_path(&cookie.path) {
+                continue;
+            }
+            request_url.set_path(&cookie.path);
+            if !cookie.matches(&request_url) {
+                continue;
+            }
+            let CookieExpiration::AtUtc(deadline) = cookie.expires else {
+                continue;
+            };
+            let millis = u64::try_from(deadline.unix_timestamp_nanos() / 1_000_000)
+                .map_err(|_| SessionPersistenceError)?;
+            let expires_at_ms = millis.min(now_ms.saturating_add(MAX_PERSISTED_LIFETIME_MS));
+            if expires_at_ms > now_ms {
+                cookies.push(PersistedCookie {
+                    pair: format!("{}={}", cookie.name(), cookie.value()),
+                    path: cookie.path.to_string(),
+                    expires_at_ms,
+                });
+            }
+        }
+        Ok(cookies)
+    }
 }
 
 enum Persistence {
     Protected {
         store: Arc<dyn ProtectedSessionStore>,
-        created_at_ms: Option<u64>,
-        expires_at_ms: Option<u64>,
     },
     SessionOnly,
 }
 
 struct SessionState {
-    jar: Arc<Jar>,
+    jar: Arc<SessionJar>,
     persistence: Persistence,
 }
 
@@ -148,7 +257,7 @@ impl SyncSession {
         Self {
             origin,
             state: Mutex::new(SessionState {
-                jar: Arc::new(Jar::default()),
+                jar: Arc::new(SessionJar::default()),
                 persistence: Persistence::SessionOnly,
             }),
         }
@@ -163,11 +272,12 @@ impl SyncSession {
             return Self::session_only(origin);
         }
         let mut state = SessionState {
-            jar: Arc::new(Jar::default()),
+            jar: Arc::new(SessionJar {
+                protected: true,
+                ..Default::default()
+            }),
             persistence: Persistence::Protected {
                 store: store.clone(),
-                created_at_ms: None,
-                expires_at_ms: None,
             },
         };
         match store.load() {
@@ -184,8 +294,45 @@ impl SyncSession {
         }
     }
 
-    pub(crate) fn jar(&self) -> Result<Arc<Jar>, SessionPersistenceError> {
+    pub(crate) fn jar(&self) -> Result<Arc<SessionJar>, SessionPersistenceError> {
         Ok(self.lock()?.jar.clone())
+    }
+
+    pub(crate) fn detach_provider(
+        &self,
+        path: &str,
+        replacement: Arc<SessionJar>,
+    ) -> Result<(), SessionPersistenceError> {
+        let mut state = self.lock()?;
+        // The outstanding DELETE and any older requests keep the detached
+        // jar. Their Set-Cookie responses must not resurrect this provider.
+        {
+            let old = state
+                .jar
+                .store
+                .lock()
+                .map_err(|_| SessionPersistenceError)?;
+            let mut retained = replacement
+                .store
+                .lock()
+                .map_err(|_| SessionPersistenceError)?;
+            for cookie in old.iter_unexpired() {
+                if cookie.path.matches(&self.origin)
+                    || &*cookie.path == path
+                    || cookie
+                        .path
+                        .strip_prefix(path)
+                        .is_some_and(|tail| tail.starts_with('/'))
+                {
+                    continue;
+                }
+                retained
+                    .insert(cookie.clone(), &self.origin)
+                    .map_err(|_| SessionPersistenceError)?;
+            }
+        }
+        state.jar = replacement;
+        Ok(())
     }
 
     pub(crate) fn status(&self) -> Result<SessionPersistenceStatus, SessionPersistenceError> {
@@ -206,80 +353,38 @@ impl SyncSession {
 
     pub(crate) fn persist(&self, now_ms: u64) -> Result<(), SessionPersistenceError> {
         let mut state = self.lock()?;
-        if matches!(state.persistence, Persistence::SessionOnly) {
+        let Persistence::Protected { store } = &state.persistence else {
             return Ok(());
-        }
-        let header = match state
+        };
+        let result = state
             .jar
-            .cookies(&self.origin)
-            .map(|value| value.to_str().map(str::to_owned))
-            .transpose()
-        {
-            Ok(header) => header,
-            Err(_) => {
-                fail_closed(&mut state);
-                return Err(SessionPersistenceError);
-            }
-        };
-        let Persistence::Protected {
-            store,
-            created_at_ms,
-            expires_at_ms,
-        } = &state.persistence
-        else {
-            unreachable!("session-only persistence returned before cookie access");
-        };
-        let store = store.clone();
-        let created_at_ms = *created_at_ms;
-        let expires_at_ms = *expires_at_ms;
-        let result = match header {
-            None => store.clear().map(|()| (None, None)),
-            Some(cookie_header) => validate_cookie_header(&cookie_header).and_then(|()| {
-                let created_at_ms = created_at_ms.unwrap_or(now_ms);
-                let expires_at_ms = expires_at_ms
-                    .unwrap_or_else(|| now_ms.saturating_add(MAX_PERSISTED_LIFETIME_MS));
-                if expires_at_ms <= now_ms {
-                    store.clear().map(|()| (None, None))
-                } else {
-                    let record = PersistedSession {
-                        version: PERSISTENCE_VERSION,
-                        gateway_origin: self.origin.origin().ascii_serialization(),
-                        cookie_header,
-                        created_at_ms,
-                        expires_at_ms,
-                    };
-                    serde_json::to_vec(&record)
-                        .map_err(|_| SessionPersistenceError)
-                        .and_then(|value| store.store(&value))
-                        .map(|()| (Some(created_at_ms), Some(expires_at_ms)))
+            .snapshot(&self.origin, now_ms)
+            .and_then(|cookies| {
+                if cookies.is_empty() {
+                    // A session-only cookie must remain usable in this process.
+                    return store.clear();
                 }
-            }),
-        };
-        match result {
-            Ok((created_at_ms, expires_at_ms)) => {
-                if let Persistence::Protected {
-                    created_at_ms: current_created,
-                    expires_at_ms: current_expires,
-                    ..
-                } = &mut state.persistence
-                {
-                    *current_created = created_at_ms;
-                    *current_expires = expires_at_ms;
-                }
-                if expires_at_ms.is_none() {
-                    state.jar = Arc::new(Jar::default());
-                }
-                Ok(())
-            }
-            Err(error) => {
-                fail_closed(&mut state);
-                Err(error)
-            }
+                validate_cookies(&cookies, now_ms)?;
+                let record = PersistedSession {
+                    version: PERSISTENCE_VERSION,
+                    gateway_origin: self.origin.origin().ascii_serialization(),
+                    created_at_ms: now_ms,
+                    cookies,
+                };
+                let encoded = serde_json::to_vec(&record).map_err(|_| SessionPersistenceError)?;
+                store.store(&encoded)
+            });
+        if result.is_err() {
+            // A failed rotation must not leave the previous credential
+            // available on restart when the store can still delete it.
+            let _ = store.clear();
+            fail_closed(&mut state);
         }
+        result
     }
 
     pub(crate) fn drop_process_authority(&self) -> Result<(), SessionPersistenceError> {
-        self.lock()?.jar = Arc::new(Jar::default());
+        self.lock()?.jar = Arc::new(SessionJar::default());
         Ok(())
     }
 
@@ -299,61 +404,77 @@ fn restore(
     };
     let record: PersistedSession =
         serde_json::from_slice(&value).map_err(|_| SessionPersistenceError)?;
-    validate_cookie_header(&record.cookie_header)?;
     if record.version != PERSISTENCE_VERSION
         || record.gateway_origin != origin.origin().ascii_serialization()
         || record.created_at_ms > now_ms
-        || record.expires_at_ms <= now_ms
-        || record.expires_at_ms.saturating_sub(record.created_at_ms) > MAX_PERSISTED_LIFETIME_MS
     {
         return Err(SessionPersistenceError);
     }
-    let remaining_seconds = record.expires_at_ms.saturating_sub(now_ms) / 1_000;
-    if remaining_seconds == 0 {
-        return Err(SessionPersistenceError);
-    }
-    for cookie in record.cookie_header.split("; ") {
-        state.jar.add_cookie_str(
-            &format!(
-                "{cookie}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age={remaining_seconds}"
+    validate_cookies(&record.cookies, record.created_at_ms)?;
+    // Build off to the side so one malformed cookie cannot restore a partial
+    // session. Absolute deadlines are never extended by another restart.
+    let mut jar = Store::default();
+    for stored in record.cookies {
+        if stored.expires_at_ms <= now_ms {
+            continue;
+        }
+        let mut cookie = Cookie::parse(
+            format!(
+                "{}; Path={}; Secure; HttpOnly; SameSite=Lax",
+                stored.pair, stored.path
             ),
             origin,
-        );
+        )
+        .map_err(|_| SessionPersistenceError)?;
+        let deadline = UNIX_EPOCH + Duration::from_millis(stored.expires_at_ms);
+        cookie.expires = CookieExpiration::AtUtc(deadline.into());
+        jar.insert(cookie.into_owned(), origin)
+            .map_err(|_| SessionPersistenceError)?;
     }
-    if let Persistence::Protected {
-        created_at_ms,
-        expires_at_ms,
-        ..
-    } = &mut state.persistence
-    {
-        *created_at_ms = Some(record.created_at_ms);
-        *expires_at_ms = Some(record.expires_at_ms);
+    if jar.iter_unexpired().next().is_none() {
+        return Err(SessionPersistenceError);
     }
+    state.jar = Arc::new(SessionJar {
+        store: Mutex::new(jar),
+        protected: true,
+    });
     Ok(())
 }
 
-fn validate_cookie_header(value: &str) -> Result<(), SessionPersistenceError> {
-    if value.is_empty()
-        || value.len() > MAX_COOKIE_HEADER_BYTES
-        || !value.is_ascii()
-        || value.bytes().any(|byte| byte < 0x20 || byte == 0x7f)
-        || value.split("; ").any(|cookie| {
-            let Some((name, _)) = cookie.split_once('=') else {
-                return true;
-            };
-            name.is_empty()
-                || !name
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
-        })
-    {
-        return Err(SessionPersistenceError);
+fn validate_cookies(
+    cookies: &[PersistedCookie],
+    created_at_ms: u64,
+) -> Result<(), SessionPersistenceError> {
+    let mut names = std::collections::HashSet::new();
+    let mut size = 0;
+    for cookie in cookies {
+        let Some((name, _)) = cookie.pair.split_once('=') else {
+            return Err(SessionPersistenceError);
+        };
+        size += cookie.pair.len() + 2;
+        if size > MAX_COOKIE_HEADER_BYTES + 2
+            || name.is_empty()
+            || !gateway_cookie_path(&cookie.path)
+            || !names.insert((&cookie.path, name))
+            || !name
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+            || !cookie.pair.is_ascii()
+            || cookie
+                .pair
+                .bytes()
+                .any(|byte| byte < 0x20 || byte == 0x7f || byte == b';')
+            || cookie.expires_at_ms <= created_at_ms
+            || cookie.expires_at_ms - created_at_ms > MAX_PERSISTED_LIFETIME_MS
+        {
+            return Err(SessionPersistenceError);
+        }
     }
     Ok(())
 }
 
 fn fail_closed(state: &mut SessionState) {
-    state.jar = Arc::new(Jar::default());
+    state.jar = Arc::new(SessionJar::default());
     state.persistence = Persistence::SessionOnly;
 }
 

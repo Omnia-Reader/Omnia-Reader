@@ -753,3 +753,89 @@ fn write_response(stream: &mut TcpStream, response: TestResponse) {
         );
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn disconnect_invalidates_local_authority_even_without_server_deletion() {
+    for failed in [false, true] {
+        let (origin, requests, server) = spawn_server(3, move |index, _| TestResponse {
+            status: if index == 0 && failed {
+                "401 Unauthorized"
+            } else {
+                "204 No Content"
+            },
+            headers: if index == 0 && failed {
+                vec![(
+                    "Set-Cookie".into(),
+                    "id=stale; Path=/api/sync/github".into(),
+                )]
+            } else {
+                vec![]
+            },
+            body: vec![],
+            delay: Duration::ZERO,
+        });
+        let broker = SyncBroker::from_origin(&origin, true).unwrap();
+        let jar = broker.session.jar().unwrap();
+        jar.add_cookie_str("id=git; Path=/api/sync/github", &broker.origin);
+        jar.add_cookie_str("id=mega; Path=/api/sync/mega", &broker.origin);
+        let outcome = broker
+            .disconnect_provider("disconnect-1", Provider::Git)
+            .await;
+        if failed {
+            assert_eq!(outcome.unwrap_err().code, "authentication-required");
+        } else {
+            outcome.unwrap();
+        }
+        for (request_id, provider) in [("after-1", Provider::Git), ("after-2", Provider::Mega)] {
+            let builder = broker
+                .request(Method::GET, provider, "/session", &[])
+                .unwrap();
+            broker
+                .buffered_response(request_id, builder, &[], 0)
+                .await
+                .unwrap();
+        }
+        server.join().unwrap();
+        let requests = requests.lock().unwrap();
+        assert_eq!(requests[0].method, "DELETE");
+        assert_eq!(requests[0].headers["cookie"], "id=git");
+        assert!(!requests[1].headers.contains_key("cookie"));
+        assert_eq!(requests[2].headers["cookie"], "id=mega");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cancelled_disconnect_has_already_invalidated_local_authority() {
+    use reqwest::cookie::CookieStore;
+    let (origin, received, server) = spawn_server(1, |_, _| TestResponse {
+        status: "204 No Content",
+        headers: vec![],
+        body: vec![],
+        delay: Duration::from_millis(500),
+    });
+    let broker = Arc::new(SyncBroker::from_origin(&origin, true).unwrap());
+    let url = broker.url(Provider::Git, "/session", &[]).unwrap();
+    broker
+        .session
+        .jar()
+        .unwrap()
+        .add_cookie_str("id=git; Path=/api/sync/github", &url);
+    let cloned = broker.clone();
+    let disconnect = tokio::spawn(async move {
+        cloned
+            .disconnect_provider("cancel-disconnect", Provider::Git)
+            .await
+    });
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while received.lock().unwrap().is_empty() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert!(broker.session.jar().unwrap().cookies(&url).is_none());
+    broker.cancel("cancel-disconnect").unwrap();
+    assert_eq!(disconnect.await.unwrap().unwrap_err().code, "cancelled");
+    assert!(broker.session.jar().unwrap().cookies(&url).is_none());
+    server.join().unwrap();
+}
