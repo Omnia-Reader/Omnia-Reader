@@ -66,6 +66,9 @@ jobs:
       - name: Test native synchronization harness
         run: npm run native:sync:test
 
+      - name: Test browser shard planning
+        run: node --test tools/ci/browser-shards.spec.mjs
+
       - name: Test release verification
         run: npm run release:test
 
@@ -107,18 +110,49 @@ jobs:
       - name: Build the production web application
         run: npx nx build omnia-reader --configuration production --skip-nx-cache
 
+      - name: Plan browser files from recorded timings
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: dist/browser-discovery.json
+        run: |
+          npx playwright test --config apps/omnia-reader-e2e/playwright.config.ts \
+            --project=${{ matrix.browser }} --list --reporter=json
+          node tools/ci/browser-shards.mjs plan ${{ matrix.browser }} ${{ matrix.shard }} \
+            dist/browser-discovery.json tools/ci/browser-file-weights.json dist/browser-shards
+
       - name: Run active browser journeys
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ github.workspace }}/dist/browser-report
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/dist/browser-timings/results.json
+          BROWSER_SHARD: ${{ matrix.shard }}
         run: >-
           PLAYWRIGHT_HTML_OPEN=never
           npx playwright test
           --config apps/omnia-reader-e2e/playwright.config.ts
           --project=${{ matrix.browser }}
           --workers=1
-          --shard=${{ matrix.shard }}
+          --test-list=dist/browser-shards/shard-${BROWSER_SHARD%/*}-of-${BROWSER_SHARD#*/}.txt
           --trace=retain-on-failure
-          --reporter=line,html --output=dist/browser-results
+          --reporter=line,html,json --output=dist/browser-results
+
+      - name: Summarize browser durations
+        if: always()
+        run: |
+          if [ -f dist/browser-timings/results.json ]; then
+            node tools/ci/browser-shards.mjs summarize ${{ matrix.browser }} ${{ matrix.shard }} \
+              dist/browser-timings/results.json "$GITHUB_SHA" dist/browser-timings/summary.json
+          fi
+
+      - name: Retain browser timing and allocation evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: browser-timings-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: |
+            dist/browser-timings/
+            dist/browser-shards/
+            dist/browser-discovery.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload browser reports after failure
         if: failure()

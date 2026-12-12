@@ -21,3 +21,17 @@ journey order, expected results, gateway behavior, or cleanup. Verify a controll
 failure probe against retained JSON report artifacts and native step metadata,
 then run the actual
 four provider/format journeys on the three browser engines.
+
+## Sprint T084: timing-based browser file allocation
+
+Retain built-in Playwright JSON reports alongside current HTML reports. Add a
+small Node tool that reads current discovery and versioned, browser-specific
+file weights, greedily assigns the longest files to the least-loaded shard,
+and emits native --test-list files. Unknown files receive a documented median
+weight and are never omitted. Keep whole files together to preserve afterAll
+and matrix checks. Validate exact/disjoint test coverage with real Playwright
+discovery before running hosted CI. Record initial weights as estimates from
+single-worker progress timestamps in the last green hosted run; future
+refreshes use exact result.duration fields from retained JSON. Summaries omit
+attachments, stdout, errors, and publication content. Always retain timings,
+including failed attempts, and distinguish retries/skips from passing work.

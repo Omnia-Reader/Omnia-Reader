@@ -126,3 +126,41 @@ credentials, and live services explicitly. Optional whole-E2E TypeScript
 checking currently has baseline diagnostics recorded in
 [the recovery evidence](../specs/019-library-usability/evidence.md); passing lint
 does not mean that extra check passed.
+
+## Browser shard timings
+
+The broad Chromium/WebKit CI jobs discover the full current corpus, then assign
+whole files to two shards using `tools/ci/browser-file-weights.json`. The longest
+estimated files go first to the least-loaded shard. New files get the median
+known weight and remain included; stale weights do not add deleted tests. File
+hooks, assertions, the single worker, retry policy and traces are preserved.
+
+Every run retains `browser-timings-<browser>-<job-index>` for 14 days, including
+on failure. It contains the native Playwright JSON results, a compact
+`summary.json` with exact commit, shard wall time, file attempt durations,
+retries, failures and skips, discovery, and the complete allocation plan.
+Failed runs may have incomplete results; use their reports for diagnosis and
+prefer a green run for scheduling weights. Whole test-file duration includes
+all attempts; shard wall time also includes runner/setup overhead. These are
+scheduling observations, not renderer or release performance measurements.
+
+To reproduce a selected allocation after building the production app:
+
+```bash
+PLAYWRIGHT_JSON_OUTPUT_NAME="$PWD/dist/browser-discovery.json" \
+  npx playwright test --config apps/omnia-reader-e2e/playwright.config.ts \
+  --project=chromium --list --reporter=json
+node tools/ci/browser-shards.mjs plan chromium 1/2 \
+  dist/browser-discovery.json tools/ci/browser-file-weights.json dist/browser-shards
+npx playwright test --config apps/omnia-reader-e2e/playwright.config.ts \
+  --project=chromium --workers=1 \
+  --test-list=dist/browser-shards/shard-1-of-2.txt --trace=retain-on-failure
+```
+
+Use the retained exact commit and allocation lists to reproduce an older run;
+new discovery or refreshed weights can move a file. Refresh browser-specific
+weights from both green shard summaries' `files[].durationMs` and record their
+run/commit provenance in `source`. Sum a file's rows if it appears in more than
+one input; do not combine browsers or silently drop failed/retried attempts.
+Rerun `node --test tools/ci/browser-shards.spec.mjs` and inspect new allocation
+lists before committing a refresh.

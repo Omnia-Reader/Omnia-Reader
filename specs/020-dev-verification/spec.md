@@ -18,3 +18,11 @@ Attach a structured JSON context to the failing step without copying session,
 publication text, or request bodies. Preserve the original failure if attaching
 diagnostics also fails. Retain the five core dimensions in native step titles and reporter
 attachments without introducing a custom reporter.
+
+For sprint T084, retain actual per-shard and per-file browser durations on both
+success and failure. Balance complete test files from measured browser-specific
+weights; keep all hooks and provider/format cases within their file. Discover
+the current corpus for every plan so new files are included automatically, and
+verify that the two shards form an exact, disjoint cover of discovery. Preserve
+existing assertions, worker count, retries, traces, and platform/provider gates.
+Timings estimate scheduling cost; they are not performance acceptance metrics.

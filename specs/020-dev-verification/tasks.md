@@ -12,3 +12,12 @@
 - [x] Add typed native steps and structured failing-stage context for the complete deterministic two-device provider/format matrix.
 - [x] Preserve callback results, original failures, expected journey outcomes, and existing context cleanup.
 - [x] Verify six reporter probes and twelve real journeys across Chromium, Firefox, and WebKit. See [commands, artifact identity, and boundaries](sprint-022-sync-reporting.md).
+
+## Sprint T084: browser shard durations
+
+- [x] Record the green hosted baseline and browser-specific file weights.
+- [x] Test discovery coverage, whole-file balancing, unknown files, malformed inputs, and duration aggregation.
+- [x] Produce native test lists and retain compact timing summaries and built-in JSON reports in CI.
+- [ ] Verify real discovery gives an exact disjoint cover, then run the changed hosted shards and record observed durations.
+
+Evidence: [Browser file timing and shard allocation](sprint-022-browser-shards.md).
