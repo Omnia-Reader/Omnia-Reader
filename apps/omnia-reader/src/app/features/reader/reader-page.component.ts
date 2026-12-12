@@ -325,6 +325,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   externalLinkError: string | null = null;
   pageNavigation: PageNavigation | null = null;
   pageStatus: ReaderPageStatus | null = null;
+  locationAnnouncement = '';
   pageNumbers: readonly number[] = [];
   currentPageNumber = 1;
   passwordChallenge: PublicationPasswordChallenge | null = null;
@@ -377,6 +378,8 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     );
   private progressWrite: Promise<void> = Promise.resolve();
   private zoomWrite: Promise<void> = Promise.resolve();
+  private locationAnnouncementTimeout: ReturnType<typeof setTimeout> | null =
+    null;
   private zoomIndicatorTimeout: ReturnType<typeof setTimeout> | null = null;
   private annotationStatusTimeout: ReturnType<typeof setTimeout> | null = null;
   private annotationAutosaveTimeout: ReturnType<typeof setTimeout> | null =
@@ -621,6 +624,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         this.currentPageNumber = locator.locations?.position ?? 1;
         this.pageStatus = this.engine?.pageStatus?.() ?? null;
         this.alignManualProgressPercent();
+        this.scheduleLocationAnnouncement();
         this.scheduleProgressSliderGeometryRefresh();
         this.changeDetector.markForCheck();
         void this.queueProgressSave(locator).catch(() => undefined);
@@ -659,6 +663,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     } finally {
       if (!signal.aborted) {
         this.loading = false;
+        if (!this.openFailure) this.scheduleLocationAnnouncement();
         this.changeDetector.markForCheck();
       }
     }
@@ -888,6 +893,36 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       return this.manualProgressPercent;
     }
     return this.manualProgressPercent;
+  }
+
+  private scheduleLocationAnnouncement(): void {
+    if (this.destroyed) return;
+    if (this.locationAnnouncementTimeout !== null) {
+      clearTimeout(this.locationAnnouncementTimeout);
+    }
+    this.locationAnnouncementTimeout = setTimeout(() => {
+      this.locationAnnouncementTimeout = null;
+      if (
+        this.loading ||
+        this.openFailure ||
+        this.navigationBusy ||
+        this.progressSeekActive
+      )
+        return;
+      const page = this.pageStatus;
+      const pageText = page ? `Page ${page.current} of ${page.total}` : null;
+      const percent = this.overallProgressPercent;
+      this.locationAnnouncement =
+        page?.scope === 'publication'
+          ? (pageText ?? '')
+          : [
+              pageText && `${pageText} in this section`,
+              percent === null ? null : `${Math.round(percent)}% of book`,
+            ]
+              .filter(Boolean)
+              .join('. ');
+      this.changeDetector.markForCheck();
+    }, LOCATION_ANNOUNCEMENT_DELAY_MS);
   }
 
   get displayedProgressPercentLabel(): string | null {
@@ -1350,6 +1385,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       this.progressSeekActive = false;
       this.progressSeekPromise = null;
       this.alignManualProgressPercent();
+      this.scheduleLocationAnnouncement();
       this.changeDetector.markForCheck();
     }
   }
@@ -1378,6 +1414,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           : 'Unable to move to this chapter';
     } finally {
       this.navigationBusy = false;
+      this.scheduleLocationAnnouncement();
       this.changeDetector.markForCheck();
     }
   }
@@ -1592,6 +1629,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           : 'Unable to navigate this publication';
     } finally {
       this.navigationBusy = false;
+      this.scheduleLocationAnnouncement();
       this.changeDetector.markForCheck();
     }
   }
@@ -3006,12 +3044,17 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           : 'Unable to open the search result';
     } finally {
       this.navigationBusy = false;
+      this.scheduleLocationAnnouncement();
       if (!this.destroyed) this.changeDetector.markForCheck();
     }
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    if (this.locationAnnouncementTimeout !== null) {
+      clearTimeout(this.locationAnnouncementTimeout);
+      this.locationAnnouncementTimeout = null;
+    }
     this.pendingProgressSeekPercent = null;
     this.progressMilestoneDrag = null;
     const readerRoot = this.readerRoot.nativeElement;
@@ -3376,6 +3419,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       this.pendingNavigationDirection = null;
       this.navigationLoopActive = false;
       this.navigationBusy = false;
+      this.scheduleLocationAnnouncement();
       this.changeDetector.markForCheck();
     }
   }
@@ -3907,6 +3951,7 @@ function normalizeTocTitle(title: string): string {
 const WHEEL_NAVIGATION_INTERVAL_MS = 400;
 const WHEEL_ZOOM_STEP_PERCENT = 5;
 const ZOOM_INDICATOR_DURATION_MS = 1_200;
+const LOCATION_ANNOUNCEMENT_DELAY_MS = 250;
 const EPUB_MINIMUM_ZOOM_PERCENT = 75;
 const EPUB_MAXIMUM_ZOOM_PERCENT = 200;
 const PDF_MINIMUM_ZOOM_PERCENT = 25;

@@ -849,7 +849,7 @@ Verification: [Progress gestures in LTR and RTL books](../009-draggable-book-pro
 
 ## T050 — Backlog
 
-- [ ] T050 Improve progress announcements so screen readers receive meaningful location changes during rapid navigation
+- [x] T050 Improve progress announcements so screen readers receive meaningful location changes during rapid navigation
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -862,6 +862,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/009-draggable-book-progress/spec.md](../../specs/009-draggable-book-progress/spec.md).
+
+Verification: [Settled reader location announcements](../028-reader-location-announcements/verification.md).
 
 ## T051 — Backlog
 

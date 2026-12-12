@@ -2065,7 +2065,6 @@
               id="reader-page-status"
               data-testid="reader-page-status"
               class="text-center text-xs whitespace-nowrap text-stone-600"
-              aria-live="polite"
             >
               Page {{ pageStatus.current }} of {{ pageStatus.total }}
               @if (pageStatus.scope === 'section') {
@@ -2097,6 +2096,13 @@
         [class.sr-only]="!searchResultPosition"
         >{{ searchResultPosition }}</span
       >
+      <span
+        class="sr-only"
+        role="status"
+        data-testid="reader-location-announcement"
+      >
+        {{ locationAnnouncement }}
+      </span>
       @if (progressSeekingAvailable) {
         <div class="flex min-w-10 max-w-3xl flex-1 items-center">
           <label class="sr-only" for="reader-progress">Book progress</label>

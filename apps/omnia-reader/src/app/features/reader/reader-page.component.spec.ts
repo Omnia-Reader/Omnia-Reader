@@ -496,6 +496,11 @@ describe('ReaderPageComponent annotations', () => {
       fixture.nativeElement.querySelector('[data-testid="reader-page-status"]')
         ?.textContent,
     ).toContain('Page 1 of 2');
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.locationAnnouncement).toBe(
+        'Page 1 of 2',
+      ),
+    );
     const previousPage = fixture.nativeElement.querySelector(
       'button[aria-label="Previous page"]',
     ) as HTMLButtonElement;
@@ -2097,6 +2102,7 @@ describe('ReaderPageComponent annotations', () => {
     fixture.destroy();
     await destroyedStyleSave;
     expect(saveAnnotation).toHaveBeenCalledTimes(savesBeforeDestroy);
+    currentPageStatus = { current: 1, total: 2, scope: 'publication' };
     const reopened = TestBed.createComponent(ReaderPageComponent);
     reopened.detectChanges();
     await reopened.whenStable();
@@ -2108,7 +2114,20 @@ describe('ReaderPageComponent annotations', () => {
         rotation: 90,
       }),
     );
+    await vi.waitFor(() =>
+      expect(reopened.componentInstance.locationAnnouncement).toBe(
+        'Page 1 of 2',
+      ),
+    );
+    currentPageStatus = { current: 2, total: 2, scope: 'publication' };
+    callbacks.relocation?.({
+      href: '',
+      type: 'application/pdf',
+      locations: { position: 2 },
+    });
     reopened.destroy();
+    await new Promise<void>((resolve) => setTimeout(resolve, 300));
+    expect(reopened.componentInstance.locationAnnouncement).toBe('Page 1 of 2');
     expect(callbacks.command).toBeUndefined();
     openHealthyVariant.mockResolvedValueOnce({
       availability: { status: 'unavailable', cause: 'missing' },
