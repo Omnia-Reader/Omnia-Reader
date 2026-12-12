@@ -306,3 +306,9 @@ weakening existing synchronization semantics.
 - [x] T097 Extend packaged Linux acceptance with source/replacement profiles, real broker synchronization, and exact PDF bytes, progress and annotation assertions.
 - [x] T098 Run fixture regressions, lint, and the actual Debian package journey; retain exact candidate/artifact evidence and failures. Keep T038/T090 open for their remaining platform and protected-conformance gates.
 - [x] T099 Fix native-only shell CSP and build/serve wiring so binary IPC remains raw; add a policy regression test, preserve web policy, and rerun the packaged replacement-profile journey.
+
+## Sprint T077–T078: PWA update recovery
+
+- [x] Verify queued PDF progress survives a real service-worker update and reload.
+- [x] Restart the updated persistent profile offline and verify exact EPUB/PDF bytes, library access, PDF resume, queued operations, and reader preferences.
+- [x] Include the regression in the hosted production-PWA gate and retain [commands and artifact identities](sprint-022-pwa-update.md).

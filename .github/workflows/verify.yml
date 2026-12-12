@@ -218,6 +218,7 @@ jobs:
           --project=chromium
           --workers=1
           offline.spec.ts
+          service-worker-update.spec.ts
 
       - name: Enforce large-publication performance and memory budgets
         run: >-

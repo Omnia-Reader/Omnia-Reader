@@ -737,3 +737,15 @@ The packaged Linux test exposed an additional acceptance requirement: native
 application HTML must permit Tauri's raw IPC transport while web/PWA HTML keeps
 its existing network policy. A publication upload must reach the native broker
 as bounded binary bytes, without enabling JSON/base64 fallback in the broker.
+
+## Sprint T077–T078: installed PWA update recovery
+
+With an actual production service worker controlling the reader, publish an
+updated app-shell marker and matching manifest while PDF progress is durably
+queued for synchronization. Observe the worker's VERSION_READY event and both
+version hashes. Reload into the new shell and retain the exact queued operation
+identities, publication bytes, and page. Close the browser, restart the same
+profile offline before navigation, and open the existing EPUB and resumed PDF
+with non-default PDF preferences intact. The update fixture changes shell HTML
+and manifest identity; compiled application assets remain immutable. This is
+Linux Chromium browser acceptance, not live-provider or mobile acceptance.

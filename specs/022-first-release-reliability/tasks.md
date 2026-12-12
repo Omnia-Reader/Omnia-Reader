@@ -1320,7 +1320,7 @@ Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../spe
 
 ## T077 — Backlog
 
-- [ ] T077 Verify a PWA update while a reader has unsaved or queued progress, including exact resume after reload
+- [x] T077 Verify a PWA update while a reader has unsaved or queued progress, including exact resume after reload
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1333,9 +1333,11 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
+Verification: [PWA update and offline recovery](../015-sync-stability/sprint-022-pwa-update.md).
+
 ## T078 — Backlog
 
-- [ ] T078 Run an offline cold start after a service-worker update and confirm existing library access and settings
+- [x] T078 Run an offline cold start after a service-worker update and confirm existing library access and settings
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1347,6 +1349,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Verification: [PWA update and offline recovery](../015-sync-stability/sprint-022-pwa-update.md).
 
 ## T079 — Backlog
 
