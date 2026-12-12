@@ -511,7 +511,7 @@ export class BrowserLibraryRepository
           );
         } catch (error) {
           transaction.abort();
-          reject(error);
+          reject(describeQuotaFailure(error));
         }
       };
       booksRequest.addEventListener('success', prepare);
@@ -522,11 +522,15 @@ export class BrowserLibraryRepository
         reject(
           staleRevision
             ? new LibraryRestoreStaleRevisionError()
-            : (transaction.error ?? new Error('Library restore was aborted')),
+            : (describeQuotaFailure(transaction.error) ??
+                new Error('Library restore was aborted')),
         ),
       );
       transaction.addEventListener('error', () =>
-        reject(transaction.error ?? new Error('Library restore failed')),
+        reject(
+          describeQuotaFailure(transaction.error) ??
+            new Error('Library restore failed'),
+        ),
       );
     });
   }
@@ -2533,19 +2537,40 @@ export class BrowserLibraryRepository
       const transaction = database.transaction(storeNames, 'readwrite');
       transaction.addEventListener('complete', () => resolve());
       transaction.addEventListener('error', () =>
-        reject(transaction.error ?? new Error('Library update failed')),
+        reject(
+          describeQuotaFailure(transaction.error) ??
+            new Error('Library update failed'),
+        ),
       );
       transaction.addEventListener('abort', () =>
-        reject(transaction.error ?? new Error('Library update was aborted')),
+        reject(
+          describeQuotaFailure(transaction.error) ??
+            new Error('Library update was aborted'),
+        ),
       );
       try {
         mutate(transaction);
       } catch (error) {
         transaction.abort();
-        reject(error);
+        reject(describeQuotaFailure(error));
       }
     });
   }
+}
+
+// Chromium can abort a write with a named DOMException but no message.
+function describeQuotaFailure(error: unknown): unknown {
+  if (
+    error instanceof DOMException &&
+    error.name === 'QuotaExceededError' &&
+    !error.message.trim()
+  ) {
+    return new DOMException(
+      'Storage quota exceeded. Free up space and try again.',
+      error.name,
+    );
+  }
+  return error;
 }
 
 function nextPreferenceRevision(

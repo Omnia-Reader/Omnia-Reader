@@ -1219,7 +1219,7 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T071 — Backlog
 
-- [ ] T071 Test storage-quota exhaustion during import, replacement, and restore, including cleanup and continued access to healthy books
+- [x] T071 Test storage-quota exhaustion during import, replacement, and restore, including cleanup and continued access to healthy books
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1232,6 +1232,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Verification: [Chromium quota exhaustion and recovery](../001-multi-format-books/sprint-022-real-quota.md) and [cross-browser injected failures](../015-sync-stability/sprint-022-quota-recovery.md).
 
 ## T072 — Backlog
 
