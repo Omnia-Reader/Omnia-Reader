@@ -1355,7 +1355,9 @@
           </h2>
           <p>{{ openFailure.detail }}</p>
         </div>
-        <a mat-stroked-button routerLink="/library">Return to library</a>
+        <a #readerOpenFailureLink mat-stroked-button routerLink="/library"
+          >Return to library</a
+        >
       </div>
     }
     @if (zoomIndicatorPercent !== null) {

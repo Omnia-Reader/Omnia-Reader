@@ -190,6 +190,9 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   @ViewChild('viewport', { static: true })
   private viewport!: ElementRef<HTMLElement>;
 
+  @ViewChild('readerOpenFailureLink', { read: ElementRef })
+  private readerOpenFailureLink?: ElementRef<HTMLAnchorElement>;
+
   @ViewChild('tocTrigger')
   private tocTrigger?: ElementRef<HTMLButtonElement>;
 
@@ -2849,6 +2852,8 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         detail: 'PDF password entry was cancelled',
       };
       challenge.cancel();
+      this.changeDetector.detectChanges();
+      this.queueFocus(this.readerOpenFailureLink?.nativeElement);
     }
   }
 

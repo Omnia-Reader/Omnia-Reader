@@ -89,6 +89,41 @@ test('shows a focused password challenge in place of active loading', async ({
   );
 });
 
+test('cancels protected PDF opening, returns focus, and reopens without retaining a password', async ({
+  page,
+}) => {
+  await importPdf(page, 'reopen-protected.pdf', createEncryptedPdfFixture());
+  const read = page.getByRole('button', { name: 'Read PDF' });
+  await read.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Protected PDF' });
+  const password = dialog.getByLabel('Password');
+  await expect(password).toBeFocused();
+  await password.fill('Incomplete password');
+  await dialog.getByRole('button', { name: 'Cancel' }).press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('publication-viewport')).toBeHidden();
+  const back = page.getByRole('link', { name: 'Return to library' });
+  await expect(back).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(read).toBeFocused();
+
+  await read.press('Enter');
+  await expect(password).toBeFocused();
+  await expect(password).toHaveValue('');
+  await password.fill('incorrect');
+  const unlock = dialog.getByRole('button', { name: 'Unlock' });
+  await unlock.press('Enter');
+  await expect(dialog.getByRole('alert')).toContainText(/incorrect/i);
+  await expect(password).toBeFocused();
+  await expect(password).toHaveValue('');
+  await password.fill('open-sesame');
+  await unlock.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+});
+
 async function importPdf(
   page: Page,
   name: string,

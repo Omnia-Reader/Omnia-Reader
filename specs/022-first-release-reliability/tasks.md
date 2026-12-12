@@ -939,7 +939,7 @@ Verification: [PDF repaint and reopen](../032-pdf-repaint-regression/verificatio
 
 ## T055 — Backlog
 
-- [ ] T055 Verify password prompt retry, cancellation, focus return, and reopening an encrypted PDF
+- [x] T055 Verify password prompt retry, cancellation, focus return, and reopening an encrypted PDF
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -952,6 +952,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Protected PDF cancellation](../024-reader-open-states/password-cancellation-verification.md).
 
 ## T056 — Backlog
 

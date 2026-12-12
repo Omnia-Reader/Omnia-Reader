@@ -2161,6 +2161,23 @@ describe('ReaderPageComponent annotations', () => {
       type: 'application/pdf',
       locations: { position: 2 },
     });
+    const cancelPassword = vi.fn();
+    reopened.componentInstance.passwordChallenge = {
+      reason: 'required',
+      submit: vi.fn(),
+      cancel: cancelPassword,
+    };
+    reopened.componentInstance.pdfPassword = 'Incomplete password';
+    reopened.detectChanges();
+    reopened.componentInstance.cancelPdfPassword();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        reopened.nativeElement.querySelector('[role="alert"] a'),
+      ),
+    );
+    expect(cancelPassword).toHaveBeenCalledOnce();
+    expect(reopened.componentInstance.pdfPassword).toBe('');
+
     reopened.destroy();
     await new Promise<void>((resolve) => setTimeout(resolve, 300));
     expect(reopened.componentInstance.locationAnnouncement).toBe('Page 1 of 2');
