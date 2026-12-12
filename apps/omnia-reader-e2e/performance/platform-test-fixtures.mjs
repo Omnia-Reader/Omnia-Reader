@@ -38,6 +38,9 @@ export function profileSetV2Fixture() {
               'runtime.tauriDriverVersion': '2.0.5',
               'runtime.tauriDriverSha256': 'sha256:' + 'f'.repeat(64),
               'runtime.tauriDriverSizeBytes': 1_234_567,
+              'runtime.nativeDriverVersion': '2.52.3',
+              'runtime.nativeDriverSha256': 'sha256:' + 'a'.repeat(64),
+              'runtime.nativeDriverSizeBytes': 1_729_000,
             }
           : {}),
         'dataset.recipeDigest': v1.dataset.recipeDigest,

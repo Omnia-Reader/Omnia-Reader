@@ -655,14 +655,9 @@ function assertProfile(value, expectedId, recipeDigest) {
       1024 ** 3,
       prefix + 'artifact.sizeBytes',
     );
-    assertTauriDriverIdentity(
-      {
-        tauriDriverVersion: requirements['runtime.tauriDriverVersion'],
-        tauriDriverSha256: requirements['runtime.tauriDriverSha256'],
-        tauriDriverSizeBytes: requirements['runtime.tauriDriverSizeBytes'],
-      },
-      prefix + 'runtime',
-    );
+    for (const kind of ['tauriDriver', 'nativeDriver']) {
+      assertPackagedDriverIdentity(requirements, 'runtime.' + kind, prefix);
+    }
   }
   for (const requirement of unresolved) {
     if (!Object.hasOwn(value.requirements, requirement)) {
@@ -679,23 +674,18 @@ function assertProfile(value, expectedId, recipeDigest) {
   );
 }
 
-export function assertTauriDriverIdentity(runtime, path) {
+export function assertPackagedDriverIdentity(values, key, prefix) {
+  const version = values[key + 'Version'];
+  const sha256 = values[key + 'Sha256'];
+  const sizeBytes = values[key + 'SizeBytes'];
   assertPattern(
-    runtime.tauriDriverVersion,
+    version,
     /^(?:0|[1-9]\d{0,8})\.(?:0|[1-9]\d{0,8})\.(?:0|[1-9]\d{0,8})$/,
-    path + '.tauriDriverVersion',
+    prefix + key + 'Version',
   );
-  assertPattern(
-    runtime.tauriDriverSha256,
-    SHA256_PATTERN,
-    path + '.tauriDriverSha256',
-  );
-  assertSafeInteger(
-    runtime.tauriDriverSizeBytes,
-    1,
-    1024 ** 3,
-    path + '.tauriDriverSizeBytes',
-  );
+  assertPattern(sha256, SHA256_PATTERN, prefix + key + 'Sha256');
+  assertSafeInteger(sizeBytes, 1, 1024 ** 3, prefix + key + 'SizeBytes');
+  return { version, sha256, sizeBytes };
 }
 
 function assertFlatValues(value, path, maximumKeys) {

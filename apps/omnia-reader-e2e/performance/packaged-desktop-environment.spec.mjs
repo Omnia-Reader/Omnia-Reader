@@ -285,6 +285,8 @@ test('preserves the original v1 observation shape without v2 driver fields', () 
   delete profile.requirements['environment.arch'];
   profile.requirements['runtime.tauriDriverVersion'] = '2.0.5';
   const observations = observationFixture();
+  delete observations.runtime.nativeDriverSha256;
+  delete observations.runtime.nativeDriverSizeBytes;
   delete observations.runtime.tauriDriverSha256;
   delete observations.runtime.tauriDriverSizeBytes;
   const environment = createPackagedDesktopEnvironment({
@@ -322,6 +324,8 @@ test('binds package, runtime, source, resource, and power identity', () => {
     ['environment.profileMarker', 'wrong-profile'],
     ['runtime.tauriDriverSha256', 'sha256:' + 'd'.repeat(64)],
     ['runtime.tauriDriverSizeBytes', 42],
+    ['runtime.nativeDriverSha256', 'sha256:' + 'd'.repeat(64)],
+    ['runtime.nativeDriverSizeBytes', 42],
     ['source.packageLockSha256', `sha256:${'d'.repeat(64)}`],
   ]) {
     const drifted = structuredClone(environment);
@@ -356,6 +360,8 @@ function observationFixture() {
       tauriDriverSha256: 'sha256:' + 'f'.repeat(64),
       tauriDriverSizeBytes: 1_234_567,
       nativeDriverVersion: '2.52.3',
+      nativeDriverSha256: 'sha256:' + 'a'.repeat(64),
+      nativeDriverSizeBytes: 1_729_000,
     },
     source: {
       nodeVersion: 'v26.5.0',
@@ -443,7 +449,32 @@ test(
       requirements,
     });
     assert.equal(owned.path, join(prepared.ownedRoot, 'tauri-driver'));
+    const nativeBytes = Buffer.from('native WebDriver');
+    const nativeDigest =
+      'sha256:' + createHash('sha256').update(nativeBytes).digest('hex');
+    await writeFile(original, nativeBytes);
+    const native = await preparePackagedDesktopDriver({
+      kind: 'nativeDriver',
+      sourcePath: original,
+      ownedRoot: prepared.ownedRoot,
+      requirements: {
+        ...requirements,
+        'runtime.nativeDriverVersion': '2.52.6',
+        'runtime.nativeDriverSha256': nativeDigest,
+        'runtime.nativeDriverSizeBytes': nativeBytes.length,
+      },
+    });
     await unlink(original);
+    assert.equal(native.path, join(prepared.ownedRoot, 'WebKitWebDriver'));
+    assert.deepEqual(await native.capture(), {
+      nativeDriverVersion: '2.52.6',
+      nativeDriverSha256: nativeDigest,
+      nativeDriverSizeBytes: nativeBytes.length,
+    });
+    nativeBytes[0] ^= 1;
+    await chmod(native.path, 0o700);
+    await writeFile(native.path, nativeBytes);
+    await assert.rejects(native.capture(), /digest does not match/);
     assert.deepEqual(await owned.capture(), {
       tauriDriverSha256: digest,
       tauriDriverSizeBytes: driverBytes.length,

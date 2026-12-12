@@ -4,7 +4,7 @@ import { lstat, open, realpath } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import {
   EvidenceValidationError,
-  assertTauriDriverIdentity,
+  assertPackagedDriverIdentity,
 } from './performance-contract.mjs';
 
 // The caller owns the AppImage's private temporary directory. Its cleanup
@@ -13,17 +13,16 @@ export async function preparePackagedDesktopDriver({
   sourcePath,
   ownedRoot,
   requirements,
+  kind = 'tauriDriver',
 }) {
-  const identity = {
-    tauriDriverVersion: requirements['runtime.tauriDriverVersion'],
-    tauriDriverSha256: requirements['runtime.tauriDriverSha256'],
-    tauriDriverSizeBytes: requirements['runtime.tauriDriverSizeBytes'],
-  };
-  assertTauriDriverIdentity(identity, 'runtime');
-  const expected = {
-    sizeBytes: identity.tauriDriverSizeBytes,
-    sha256: identity.tauriDriverSha256,
-  };
+  if (kind !== 'tauriDriver' && kind !== 'nativeDriver')
+    throw new EvidenceValidationError('unknown packaged driver', 'kind');
+  const label = kind === 'tauriDriver' ? 'tauri-driver' : 'WebKitWebDriver';
+  const expected = assertPackagedDriverIdentity(
+    requirements,
+    'runtime.' + kind,
+    '',
+  );
   const root = await lstat(ownedRoot);
   if (
     !root.isDirectory() ||
@@ -35,13 +34,13 @@ export async function preparePackagedDesktopDriver({
       'ownedRoot',
     );
   }
-  const path = join(ownedRoot, 'tauri-driver');
+  const path = join(ownedRoot, label);
   const destination = await open(path, 'wx', 0o500);
   try {
     await verifyPackagedExecutable(
       sourcePath,
       expected,
-      'tauri-driver source',
+      label + ' source',
       destination,
     );
   } finally {
@@ -50,17 +49,13 @@ export async function preparePackagedDesktopDriver({
   return {
     path,
     async capture() {
-      const actual = await verifyPackagedExecutable(
-        path,
-        expected,
-        'tauri-driver',
-      );
-      // Released tauri-driver builds reject --version. Only the exact bytes
+      const actual = await verifyPackagedExecutable(path, expected, label);
+      // Released builds of both drivers reject --version. Only the exact bytes
       // reviewed under this version in the committed profile can attest it.
       return {
-        tauriDriverVersion: identity.tauriDriverVersion,
-        tauriDriverSha256: actual.sha256,
-        tauriDriverSizeBytes: actual.sizeBytes,
+        [kind + 'Version']: expected.version,
+        [kind + 'Sha256']: actual.sha256,
+        [kind + 'SizeBytes']: actual.sizeBytes,
       };
     },
   };

@@ -8,12 +8,15 @@ import { constants as fileConstants } from 'node:fs';
 import { lstat, open, readdir, readlink, realpath } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 import test from 'node:test';
+import { connectExternalTauriAutomation } from './management-automation.mjs';
+import {
+  exercisePackagedLibrary,
+  terminateOwnedProcessGroup,
+} from './run-packaged-desktop.mjs';
 
-const ELEMENT_KEY = 'element-6066-11e4-a52e-4f735466cecf';
 const MAXIMUM_ARTIFACT_BYTES = 256 * 1024 * 1024;
 const MAXIMUM_DIAGNOSTIC_BYTES = 32 * 1024;
 const SERVER_WAIT_MS = 10_000;
-const SESSION_WAIT_MS = 30_000;
 
 const configuration = liveConfiguration();
 
@@ -33,12 +36,19 @@ test(
       [],
       'Refusing to attach while another exact release application is running',
     );
-    await exactExecutableIdentity(configuration.tauriDriver, 'tauri-driver');
-    await exactExecutableIdentity(
-      configuration.nativeDriver,
-      'native WebDriver',
-    );
+    const driverIdentities = () =>
+      Promise.all([
+        exactExecutableIdentity(configuration.tauriDriver, 'tauri-driver'),
+        exactExecutableIdentity(configuration.nativeDriver, 'native WebDriver'),
+      ]);
+    const driversBefore = await driverIdentities();
 
+    const nativeEndpoint = 'http://127.0.0.1:' + configuration.nativePort;
+    assert.equal(
+      await endpointAvailable(nativeEndpoint),
+      false,
+      'Refusing to attach to an existing native driver',
+    );
     const endpoint = `http://127.0.0.1:${configuration.port}`;
     assert.equal(
       await endpointAvailable(endpoint),
@@ -58,6 +68,7 @@ test(
         configuration.nativeDriver,
       ],
       {
+        detached: true,
         env: { ...process.env },
         stdio: ['ignore', 'pipe', 'pipe'],
       },
@@ -66,40 +77,15 @@ test(
     driver.stderr.on('data', diagnostics.append);
 
     let failure;
-    let sessionId;
+    let automation;
     try {
       await waitForEndpoint(endpoint, driver);
-      const session = await webdriverRequest(endpoint, 'POST', '/session', {
-        capabilities: {
-          alwaysMatch: {
-            browserName: 'wry',
-            'tauri:options': { application: configuration.application },
-          },
-          firstMatch: [{}],
-        },
-      });
-      sessionId = session.sessionId;
-      assert.match(sessionId, /^[0-9a-f-]{16,}$/i);
-      assert.equal(session.capabilities?.browserName, 'wry');
-
-      const sessionPath = `/session/${encodeURIComponent(sessionId)}`;
-      await webdriverRequest(endpoint, 'POST', `${sessionPath}/timeouts`, {
-        implicit: 0,
-        pageLoad: SESSION_WAIT_MS,
-        script: SESSION_WAIT_MS,
-      });
-
-      const page = await waitForScript(
+      automation = await connectExternalTauriAutomation({
         endpoint,
-        sessionPath,
-        `return document.readyState === 'complete' &&
-          window.location.href === 'tauri://localhost/library' &&
-          Boolean(window.__TAURI_INTERNALS__) &&
-          document.querySelector('h1')?.textContent?.trim() === 'Library';`,
-        SESSION_WAIT_MS,
-        'the packaged library route',
-      );
-      assert.equal(page, true);
+        applicationPath: configuration.application,
+      });
+      assert.match(automation.sessionId, /^[0-9a-f-]{16,}$/i);
+      await automation.assertLibraryReady();
       const applicationPids = await executablePids(configuration.application);
       assert.equal(
         applicationPids.length,
@@ -107,35 +93,12 @@ test(
         `Expected one exact release application process, found ${applicationPids.length}`,
       );
 
-      const element = await waitForElement(
-        endpoint,
-        sessionPath,
-        '#library-search',
-        SESSION_WAIT_MS,
+      await exercisePackagedLibrary(automation);
+      assert.deepEqual(
+        await executablePids(configuration.application),
+        applicationPids,
+        'The verified process must survive the semantic action',
       );
-      const elementId = element[ELEMENT_KEY];
-      assert.ok(elementId, 'WebDriver did not return the search element id');
-      const searchText = 'external-driver-spike';
-      await webdriverRequest(
-        endpoint,
-        'POST',
-        `${sessionPath}/element/${encodeURIComponent(elementId)}/value`,
-        { text: searchText, value: [...searchText] },
-      );
-
-      const semanticResult = await waitForScript(
-        endpoint,
-        sessionPath,
-        `const search = document.querySelector('#library-search');
-         const empty = [...document.querySelectorAll('h2')]
-           .some((heading) => heading.textContent?.trim() === 'No books found');
-         return search?.value === arguments[0] && empty;`,
-        SESSION_WAIT_MS,
-        'the labelled library search action',
-        [searchText],
-      );
-      assert.equal(semanticResult, true);
-
       const applicationAfter = await exactExecutableIdentity(
         configuration.application,
         'release application',
@@ -145,6 +108,7 @@ test(
         applicationBefore,
         'The release application changed while external WebDriver controlled it',
       );
+      assert.deepEqual(await driverIdentities(), driversBefore);
       context.diagnostic(
         `controlled ${configuration.application} as pid ${applicationPids[0]} (${applicationBefore.size} bytes, sha256:${applicationBefore.sha256})`,
       );
@@ -155,19 +119,15 @@ test(
       );
     } finally {
       const cleanupErrors = [];
-      if (sessionId) {
-        await webdriverRequest(
-          endpoint,
-          'DELETE',
-          `/session/${encodeURIComponent(sessionId)}`,
-        ).catch((error) => cleanupErrors.push(error));
-      }
-      await terminateOwnedProcess(driver).catch((error) =>
+      await automation?.close().catch((error) => cleanupErrors.push(error));
+      await terminateOwnedProcessGroup(driver).catch((error) =>
         cleanupErrors.push(error),
       );
-      await waitForCleanup(endpoint, configuration.application).catch((error) =>
-        cleanupErrors.push(error),
-      );
+      await waitForCleanup(
+        endpoint,
+        nativeEndpoint,
+        configuration.application,
+      ).catch((error) => cleanupErrors.push(error));
       if (cleanupErrors.length > 0) {
         const cleanupFailure = new AggregateError(
           cleanupErrors,
@@ -292,97 +252,12 @@ async function endpointAvailable(endpoint) {
   }
 }
 
-async function waitForScript(
-  endpoint,
-  sessionPath,
-  script,
-  timeoutMs,
-  description,
-  args = [],
-) {
-  const deadline = Date.now() + timeoutMs;
-  let lastError;
-  while (Date.now() < deadline) {
-    try {
-      const value = await webdriverRequest(
-        endpoint,
-        'POST',
-        `${sessionPath}/execute/sync`,
-        { script, args },
-      );
-      if (value) return value;
-    } catch (error) {
-      lastError = error;
-    }
-    await delay(100);
-  }
-  throw new Error(
-    `${description} was not observed within ${timeoutMs}ms${lastError ? `: ${lastError.message}` : ''}`,
-  );
-}
-
-async function waitForElement(endpoint, sessionPath, selector, timeoutMs) {
-  const deadline = Date.now() + timeoutMs;
-  let lastError;
-  while (Date.now() < deadline) {
-    try {
-      return await webdriverRequest(
-        endpoint,
-        'POST',
-        `${sessionPath}/element`,
-        { using: 'css selector', value: selector },
-      );
-    } catch (error) {
-      lastError = error;
-    }
-    await delay(100);
-  }
-  throw new Error(
-    `Element ${JSON.stringify(selector)} was not found within ${timeoutMs}ms${lastError ? `: ${lastError.message}` : ''}`,
-  );
-}
-
-async function webdriverRequest(endpoint, method, path, body) {
-  const response = await fetch(`${endpoint}${path}`, {
-    method,
-    headers:
-      body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(SESSION_WAIT_MS),
-  });
-  const responseText = await response.text();
-  const payload = responseText ? JSON.parse(responseText) : { value: null };
-  if (!response.ok || payload.value?.error) {
-    const details = payload.value ?? payload;
-    throw new Error(
-      `${method} ${path} failed with HTTP ${response.status}: ${details.error ?? 'WebDriver error'}: ${details.message ?? responseText}`,
-    );
-  }
-  return payload.value;
-}
-
-async function terminateOwnedProcess(child) {
-  if (child.exitCode !== null) return;
-  child.kill('SIGTERM');
-  const exited = await Promise.race([
-    new Promise((resolve) => child.once('exit', () => resolve(true))),
-    delay(5_000).then(() => false),
-  ]);
-  if (exited) return;
-  child.kill('SIGKILL');
-  await Promise.race([
-    new Promise((resolve) => child.once('exit', resolve)),
-    delay(5_000).then(() => {
-      throw new Error('Owned tauri-driver did not exit after SIGKILL');
-    }),
-  ]);
-}
-
-async function waitForCleanup(endpoint, application) {
+async function waitForCleanup(endpoint, nativeEndpoint, application) {
   const deadline = Date.now() + 5_000;
   do {
     if (
       !(await endpointAvailable(endpoint)) &&
+      !(await endpointAvailable(nativeEndpoint)) &&
       (await executablePids(application)).length === 0
     ) {
       return;

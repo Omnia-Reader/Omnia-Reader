@@ -12,7 +12,7 @@ import {
   assertRecord,
   assertSafeInteger,
   assertString,
-  assertTauriDriverIdentity,
+  assertPackagedDriverIdentity,
   canonicalStringify,
 } from './performance-contract.mjs';
 import { PLATFORM_LIMITS } from './platform-contract.mjs';
@@ -308,6 +308,8 @@ export function createPackagedDesktopEnvironment(options) {
     'environment.powerMode': observations.host.powerMode,
     'environment.profileMarker': profileId,
     'runtime.nativeDriverVersion': observations.runtime.nativeDriverVersion,
+    'runtime.nativeDriverSha256': observations.runtime.nativeDriverSha256,
+    'runtime.nativeDriverSizeBytes': observations.runtime.nativeDriverSizeBytes,
     'runtime.tauriDriverVersion': observations.runtime.tauriDriverVersion,
     'runtime.tauriDriverSha256': observations.runtime.tauriDriverSha256,
     'runtime.tauriDriverSizeBytes': observations.runtime.tauriDriverSizeBytes,
@@ -535,14 +537,25 @@ function assertPackagedDesktopObservations(value, requirePinnedDriver) {
       'webkitVersion',
       'tauriDriverVersion',
       ...(requirePinnedDriver
-        ? ['tauriDriverSha256', 'tauriDriverSizeBytes']
+        ? [
+            'tauriDriverSha256',
+            'tauriDriverSizeBytes',
+            'nativeDriverSha256',
+            'nativeDriverSizeBytes',
+          ]
         : []),
       'nativeDriverVersion',
     ],
     'observations.runtime',
   );
   if (requirePinnedDriver)
-    assertTauriDriverIdentity(value.runtime, 'observations.runtime');
+    for (const kind of ['tauriDriver', 'nativeDriver']) {
+      assertPackagedDriverIdentity(
+        value.runtime,
+        kind,
+        'observations.runtime.',
+      );
+    }
   for (const key of [
     'wryVersion',
     'webkitVersion',

@@ -242,6 +242,11 @@ test('requires exact installer and driver bytes for a complete packaged v2 profi
   const valid = profileSetV2Fixture();
   assert.equal(assertProfileSet(valid), valid);
   for (const [field, value] of [
+    ['runtime.nativeDriverVersion', 'latest'],
+    ['runtime.nativeDriverSha256', { format: 'sha256' }],
+    ['runtime.nativeDriverSha256', 'not-a-digest'],
+    ['runtime.nativeDriverSizeBytes', 0],
+    ['runtime.nativeDriverSizeBytes', 1.5],
     ['runtime.tauriDriverVersion', 'latest'],
     ['runtime.tauriDriverSha256', { format: 'sha256' }],
     ['runtime.tauriDriverSha256', 'not-a-digest'],

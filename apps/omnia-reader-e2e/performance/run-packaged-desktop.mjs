@@ -390,6 +390,7 @@ export async function runPackagedDesktopCli(arguments_) {
       assertRequiredFile(options.artifactPath, 'release artifact'),
       assertRequiredFile(options.provenancePath, 'artifact provenance'),
       assertExecutablePath(options.tauriDriverPath, 'tauri-driver'),
+      assertExecutablePath(options.nativeDriverPath, 'WebKitWebDriver'),
     ]);
     const provenance = assertArtifactProvenance(
       await readJsonFile(options.provenancePath),
@@ -423,13 +424,22 @@ export async function runPackagedDesktopCli(arguments_) {
         ownedRoot: prepared.ownedRoot,
         requirements: profile.requirements,
       });
+      const nativeDriver = await preparePackagedDesktopDriver({
+        kind: 'nativeDriver',
+        sourcePath: options.nativeDriverPath,
+        ownedRoot: prepared.ownedRoot,
+        requirements: profile.requirements,
+      });
       const captureExecutables = async () => {
         await verifyPackagedExecutable(
           prepared.applicationPath,
           provenance.artifact,
           'AppImage',
         );
-        return driver.capture();
+        return {
+          ...(await driver.capture()),
+          ...(await nativeDriver.capture()),
+        };
       };
       const captureEnvironment = async () => {
         const currentGit = captureGitState();
@@ -444,7 +454,6 @@ export async function runPackagedDesktopCli(arguments_) {
           profileId: 'packaged-desktop-v2',
           git: currentGit,
           observations: await capturePackagedDesktopObservations({
-            options,
             provenance,
             captureExecutables,
           }),
@@ -461,6 +470,7 @@ export async function runPackagedDesktopCli(arguments_) {
             environment,
             applicationPath: prepared.applicationPath,
             driverPath: driver.path,
+            nativeDriverPath: nativeDriver.path,
             captureExecutables,
           }),
         recapture: async ({ session }) => {
@@ -628,7 +638,6 @@ function missingLivePrerequisites(options) {
 }
 
 async function capturePackagedDesktopObservations({
-  options,
   provenance,
   captureExecutables,
 }) {
@@ -641,13 +650,11 @@ async function capturePackagedDesktopObservations({
       `Exact host constraints are unavailable: ${boundedMessage(error)}`,
     );
   });
-  const [driverIdentity, nativeDriverVersion, cargoLock, packageLock] =
-    await Promise.all([
-      captureExecutables(),
-      executableVersion(options.nativeDriverPath, 'native WebDriver'),
-      readFile(join(REPOSITORY_ROOT, 'src-tauri/Cargo.lock')),
-      readFile(join(REPOSITORY_ROOT, 'package-lock.json')),
-    ]);
+  const [driverIdentity, cargoLock, packageLock] = await Promise.all([
+    captureExecutables(),
+    readFile(join(REPOSITORY_ROOT, 'src-tauri/Cargo.lock')),
+    readFile(join(REPOSITORY_ROOT, 'package-lock.json')),
+  ]);
   const cargoLockSha256 = sha256Digest(cargoLock);
   const packageLockSha256 = sha256Digest(packageLock);
   if (
@@ -679,12 +686,8 @@ async function capturePackagedDesktopObservations({
     },
     runtime: {
       wryVersion,
-      webkitVersion: semanticVersion(nativeDriverVersion, 'native WebDriver'),
+      webkitVersion: driverIdentity.nativeDriverVersion,
       ...driverIdentity,
-      nativeDriverVersion: semanticVersion(
-        nativeDriverVersion,
-        'native WebDriver',
-      ),
     },
     source: {
       nodeVersion: process.version,
@@ -699,6 +702,7 @@ async function launchLivePackagedDesktopSession({
   environment,
   applicationPath,
   driverPath,
+  nativeDriverPath,
   captureExecutables,
 }) {
   const endpoint = `http://127.0.0.1:${options.driverPort}`;
@@ -727,7 +731,7 @@ async function launchLivePackagedDesktopSession({
           '--native-port',
           String(options.nativeDriverPort),
           '--native-driver',
-          options.nativeDriverPath,
+          nativeDriverPath,
         ],
         {
           cwd: REPOSITORY_ROOT,
@@ -773,41 +777,50 @@ async function launchLivePackagedDesktopSession({
     sessionId: automation.sessionId,
     async runSmoke() {
       await owned.assertRunning();
-      await automation.assertLibraryReady();
-      const value = `packaged-smoke-${process.pid}`;
-      await automation.fill('#library-search', value);
-      await automation.waitForScript(
-        `const search = document.querySelector('#library-search');
-         const empty = [...document.querySelectorAll('h2')]
-           .some((heading) => heading.textContent?.trim() === 'No books found');
-         return search?.value === arguments[0] && empty;`,
-        [value],
-        { timeoutMs: 30_000, description: 'packaged library search result' },
-      );
+      await exercisePackagedLibrary(automation);
       await owned.assertRunning();
     },
   };
 }
 
-async function executableVersion(path, label) {
-  await assertExecutablePath(path, label);
-  const result = spawnSync(path, ['--version'], {
-    cwd: REPOSITORY_ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024,
-    shell: false,
-  });
-  if (result.error || result.status !== 0) {
-    throw new PackagedDesktopUnavailableError(
-      'PACKAGED_DESKTOP_RUNTIME_VERSION_UNAVAILABLE',
-      `${label} version is unavailable: ${boundedMessage(result.error ?? result.stderr)}`,
+export async function exercisePackagedLibrary(automation) {
+  await automation.assertLibraryReady();
+  const empty =
+    "[...document.querySelectorAll('h2')].some((heading)=>heading.textContent?.trim()==='Your library is empty')";
+  const state = await automation.waitForScript(
+    "return document.querySelector('#library-search') ? 'search' : (" +
+      empty +
+      " ? 'empty' : false);",
+    [],
+    { timeoutMs: 30000, description: 'packaged library state' },
+  );
+  if (state === 'search') {
+    const value = `packaged-smoke-${process.pid}`;
+    await automation.fill('#library-search', value);
+    await automation.waitForScript(
+      `const search = document.querySelector('#library-search');
+         const empty = [...document.querySelectorAll('h2')]
+           .some((heading) => heading.textContent?.trim() === 'No books found');
+         return search?.value === arguments[0] && empty;`,
+      [value],
+      { timeoutMs: 30_000, description: 'packaged library search result' },
     );
+
+    return;
   }
-  const output = `${result.stdout}\n${result.stderr}`.trim();
-  if (!output || output.length > 4_096) {
-    throw new EvidenceValidationError('must return one bounded version', label);
-  }
-  return output;
+  if (state !== 'empty') throw new Error('Unrecognized packaged library state');
+  await automation.click('#primary-navigation nav a[href$="/settings"]');
+  await automation.waitForScript(
+    "return window.location.href === 'tauri://localhost/settings' && document.querySelector('h1')?.textContent?.trim() === 'Settings';",
+    [],
+    { timeoutMs: 30000, description: 'packaged settings route' },
+  );
+  await automation.click('#primary-navigation nav a[href$="/library"]');
+  await automation.assertLibraryReady();
+  await automation.waitForScript('return ' + empty + ';', [], {
+    timeoutMs: 30000,
+    description: 'packaged empty library return',
+  });
 }
 
 async function assertExecutablePath(path, label) {
@@ -1016,7 +1029,7 @@ async function readUnifiedCgroup(pid) {
   return unified[2];
 }
 
-async function terminateOwnedProcessGroup(child) {
+export async function terminateOwnedProcessGroup(child) {
   if (!child.pid) return;
   signalOwnedProcessGroup(child, 'SIGTERM');
   await childExitedWithin(child, CLEANUP_TIMEOUT_MS / 2);
@@ -1041,7 +1054,8 @@ function signalOwnedProcessGroup(child, signal) {
 }
 
 function childExitedWithin(child, timeoutMs) {
-  if (child.exitCode !== null) return Promise.resolve(true);
+  if (child.exitCode !== null || child.signalCode !== null)
+    return Promise.resolve(true);
   return Promise.race([
     new Promise((resolvePromise) =>
       child.once('exit', () => resolvePromise(true)),

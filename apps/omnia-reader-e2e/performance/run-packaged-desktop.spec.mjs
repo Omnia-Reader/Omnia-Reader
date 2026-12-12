@@ -13,6 +13,7 @@ import { createManagementWorkload } from './management-workload.mjs';
 import { profileSetV2Fixture } from './platform-test-fixtures.mjs';
 import {
   PackagedDesktopProcessError,
+  exercisePackagedLibrary,
   parsePackagedDesktopCliArguments,
   runPackagedDesktopMeasurementProcess,
   runPackagedDesktopSmokeProcess,
@@ -385,3 +386,63 @@ function runCli(arguments_) {
     );
   });
 }
+
+test('drives an empty packaged library through Settings and back without typing into a missing search field', async () => {
+  const steps = [];
+  const automation = {
+    async assertLibraryReady() {
+      steps.push('library');
+    },
+    async waitForScript(script, args, { description }) {
+      steps.push(description);
+      if (description === 'packaged library state') {
+        assert.match(script, /Your library is empty/);
+        return 'empty';
+      }
+      if (description === 'packaged settings route')
+        assert.match(script, /tauri:\/\/localhost\/settings/);
+      else assert.match(script, /Your library is empty/);
+      return true;
+    },
+    async click(selector) {
+      steps.push(selector);
+    },
+  };
+  await exercisePackagedLibrary(automation);
+  assert.deepEqual(steps, [
+    'library',
+    'packaged library state',
+    '#primary-navigation nav a[href$="/settings"]',
+    'packaged settings route',
+    '#primary-navigation nav a[href$="/library"]',
+    'library',
+    'packaged empty library return',
+  ]);
+  await assert.rejects(
+    exercisePackagedLibrary({
+      ...automation,
+      waitForScript: async () => 'unknown',
+    }),
+    /library state/,
+  );
+});
+
+test('retains the packaged search action when a library is populated', async () => {
+  let typed;
+  await exercisePackagedLibrary({
+    async assertLibraryReady() {
+      return true;
+    },
+    async fill(selector, value) {
+      assert.equal(selector, '#library-search');
+      typed = value;
+    },
+    async waitForScript(script, args, { description }) {
+      if (description === 'packaged library state') return 'search';
+      assert.match(script, /No books found/);
+      assert.equal(args[0], typed);
+      return true;
+    },
+  });
+  assert.match(typed, /^packaged-smoke-/);
+});
