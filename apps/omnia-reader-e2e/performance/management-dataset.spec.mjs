@@ -165,8 +165,87 @@ test('prepares twenty isolated fixtures for every management branch in one trans
   await fixturePage.close();
 });
 
-async function initializeTestDatabases(targetPage, libraryVersion = 10) {
-  await targetPage.evaluate(async (version) => {
+test('uses a newer initialized library schema and refuses to create an absent application database', async () => {
+  const fixturePage = await browser.newPage();
+  try {
+    await fixturePage.route('http://omnia-schema-owner.test/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><title>Schema ownership</title>',
+      }),
+    );
+    await fixturePage.goto('http://omnia-schema-owner.test/');
+    const workload = createManagementWorkload();
+    await assert.rejects(
+      seedManagementDataset(fixturePage, workload),
+      /AbortError|Required IndexedDB database/,
+    );
+    const absent = await fixturePage.evaluate(() => indexedDB.databases());
+    assert.equal(
+      absent.some(({ name }) => name === 'omnia-reader'),
+      false,
+    );
+    // This synthetic future version is owned by this test, not copied from
+    // the application's current schema version.
+    await initializeTestDatabases(fixturePage, 12, 2);
+    const seeded = await seedManagementDataset(fixturePage, workload);
+    assert.equal(seeded.logicalBooks, 1000);
+    assert.equal(seeded.exactVariants, 2000);
+    assert.equal(seeded.logicalChangeHistory, 500);
+    assert.equal((await databaseCounts(fixturePage)).books, 2000);
+    const databases = await fixturePage.evaluate(() => indexedDB.databases());
+    assert.equal(
+      databases.find(({ name }) => name === 'omnia-reader')?.version,
+      12,
+    );
+    assert.equal(
+      databases.find(({ name }) => name === 'omnia-reader-sync')?.version,
+      2,
+    );
+  } finally {
+    await fixturePage.close();
+  }
+});
+
+test('initializes only its missing fixture journal beside an existing application library', async () => {
+  const fixturePage = await browser.newPage();
+  try {
+    await fixturePage.route('http://omnia-journal-owner.test/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><title>Fixture journal ownership</title>',
+      }),
+    );
+    await fixturePage.goto('http://omnia-journal-owner.test/');
+    await initializeTestDatabases(fixturePage, 12, null);
+    const before = await fixturePage.evaluate(() => indexedDB.databases());
+    assert.equal(
+      before.some(({ name }) => name === 'omnia-reader-sync'),
+      false,
+    );
+    await seedManagementDataset(fixturePage, createManagementWorkload());
+    const after = await fixturePage.evaluate(() => indexedDB.databases());
+    assert.equal(
+      after.find(({ name }) => name === 'omnia-reader')?.version,
+      12,
+    );
+    assert.equal(
+      after.find(({ name }) => name === 'omnia-reader-sync')?.version,
+      1,
+    );
+    assert.equal((await databaseCounts(fixturePage)).operations, 500);
+  } finally {
+    await fixturePage.close();
+  }
+});
+
+async function initializeTestDatabases(
+  targetPage,
+  libraryVersion = 10,
+  syncVersion = 1,
+) {
+  const databaseVersions = { version: libraryVersion, syncVersion };
+  await targetPage.evaluate(async ({ version, syncVersion }) => {
     await new Promise((resolve, reject) => {
       const request = indexedDB.open('omnia-reader', version);
       request.addEventListener('upgradeneeded', () => {
@@ -195,8 +274,9 @@ async function initializeTestDatabases(targetPage, libraryVersion = 10) {
       });
       request.addEventListener('error', () => reject(request.error));
     });
+    if (syncVersion === null) return;
     await new Promise((resolve, reject) => {
-      const request = indexedDB.open('omnia-reader-sync', 1);
+      const request = indexedDB.open('omnia-reader-sync', syncVersion);
       request.addEventListener('upgradeneeded', () => {
         request.result.createObjectStore('operations', { keyPath: 'id' });
         request.result.createObjectStore('revisions', {
@@ -209,14 +289,14 @@ async function initializeTestDatabases(targetPage, libraryVersion = 10) {
       });
       request.addEventListener('error', () => reject(request.error));
     });
-  }, libraryVersion);
+  }, databaseVersions);
 }
 
 async function databaseCounts(targetPage) {
   return targetPage.evaluate(async () => {
-    const open = (name, version) =>
+    const open = (name) =>
       new Promise((resolve, reject) => {
-        const request = indexedDB.open(name, version);
+        const request = indexedDB.open(name);
         request.addEventListener('success', () => resolve(request.result));
         request.addEventListener('error', () => reject(request.error));
       });
@@ -230,7 +310,7 @@ async function databaseCounts(targetPage) {
         request.addEventListener('error', () => reject(request.error));
       });
     const library = await open('omnia-reader');
-    const sync = await open('omnia-reader-sync', 1);
+    const sync = await open('omnia-reader-sync');
     try {
       const [
         books,

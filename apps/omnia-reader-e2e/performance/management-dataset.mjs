@@ -6,7 +6,6 @@ import { assertManagementWorkload } from './management-workload.mjs';
 const IMPORTED_AT = '2026-08-20T00:00:00.000Z';
 const LIBRARY_DATABASE = 'omnia-reader';
 const SYNC_DATABASE = 'omnia-reader-sync';
-const SYNC_VERSION = 1;
 const BRANCH_SAMPLES = 20;
 
 export async function createPerformanceEpubTemplate() {
@@ -458,10 +457,10 @@ function pdfString(value) {
 
 async function assertSeedDatabases(page) {
   await page.evaluate(
-    async ({ libraryName, syncName, syncVersion }) => {
-      const open = (name, version, allowCreate) =>
+    async ({ libraryName, syncName }) => {
+      const open = (name, allowCreate) =>
         new Promise((resolve, reject) => {
-          const request = indexedDB.open(name, version);
+          const request = indexedDB.open(name);
           request.addEventListener('upgradeneeded', () => {
             if (!allowCreate) {
               request.transaction.abort();
@@ -494,8 +493,8 @@ async function assertSeedDatabases(page) {
           request.addEventListener('success', () => resolve(request.result));
           request.addEventListener('error', () => reject(request.error));
         });
-      const library = await open(libraryName, undefined, false);
-      const sync = await open(syncName, syncVersion, true);
+      const library = await open(libraryName, false);
+      const sync = await open(syncName, true);
       try {
         for (const storeName of [
           'books',
@@ -533,17 +532,16 @@ async function assertSeedDatabases(page) {
     {
       libraryName: LIBRARY_DATABASE,
       syncName: SYNC_DATABASE,
-      syncVersion: SYNC_VERSION,
     },
   );
 }
 
 async function writeSeedBatch(page, batch) {
   await page.evaluate(
-    async ({ libraryName, syncName, syncVersion, batch }) => {
-      const open = (name, version) =>
+    async ({ libraryName, syncName, batch }) => {
+      const open = (name) =>
         new Promise((resolve, reject) => {
-          const request = indexedDB.open(name, version);
+          const request = indexedDB.open(name);
           request.addEventListener('success', () => resolve(request.result));
           request.addEventListener('error', () => reject(request.error));
         });
@@ -566,7 +564,7 @@ async function writeSeedBatch(page, batch) {
         return bytes.buffer;
       };
       const library = await open(libraryName);
-      const sync = await open(syncName, syncVersion);
+      const sync = await open(syncName);
       try {
         const libraryTransaction = library.transaction(
           ['books', 'binaries', 'logicalBooks'],
@@ -605,7 +603,6 @@ async function writeSeedBatch(page, batch) {
     {
       libraryName: LIBRARY_DATABASE,
       syncName: SYNC_DATABASE,
-      syncVersion: SYNC_VERSION,
       batch,
     },
   );
@@ -613,10 +610,10 @@ async function writeSeedBatch(page, batch) {
 
 async function readSeedSummary(page, workloadDigest) {
   return page.evaluate(
-    async ({ libraryName, syncName, syncVersion, workloadDigest }) => {
-      const open = (name, version) =>
+    async ({ libraryName, syncName, workloadDigest }) => {
+      const open = (name) =>
         new Promise((resolve, reject) => {
-          const request = indexedDB.open(name, version);
+          const request = indexedDB.open(name);
           request.addEventListener('success', () => resolve(request.result));
           request.addEventListener('error', () => reject(request.error));
         });
@@ -630,7 +627,7 @@ async function readSeedSummary(page, workloadDigest) {
           request.addEventListener('error', () => reject(request.error));
         });
       const library = await open(libraryName);
-      const sync = await open(syncName, syncVersion);
+      const sync = await open(syncName);
       try {
         const [logicalBooks, exactVariants, logicalChangeHistory] =
           await Promise.all([
@@ -652,7 +649,6 @@ async function readSeedSummary(page, workloadDigest) {
     {
       libraryName: LIBRARY_DATABASE,
       syncName: SYNC_DATABASE,
-      syncVersion: SYNC_VERSION,
       workloadDigest,
     },
   );

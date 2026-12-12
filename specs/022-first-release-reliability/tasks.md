@@ -1386,7 +1386,7 @@ Verification: [Composite replacement-device recovery](../015-sync-stability/spri
 
 ## T081 — Backlog
 
-- [ ] T081 Remove remaining duplicated storage schema version pins from browser fixtures where the application owns database initialization
+- [x] T081 Remove remaining duplicated storage schema version pins from browser fixtures where the application owns database initialization
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1398,6 +1398,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+Verification: [Browser fixture schema ownership](../021-dependency-refresh/sprint-022-schema-ownership.md).
 
 ## T082 — Backlog
 

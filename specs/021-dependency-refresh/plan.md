@@ -312,3 +312,12 @@ file size. Keep the existing warning/error budgets unchanged. Validate app and
 data-access tests/lint, EPUB/PDF startup, the real clean-profile backup rehearsal,
 and PWA offline behavior. The backup rehearsal from #18 is the base of this
 change. Native/provider/runtime gates remain separate.
+
+## Sprint T081: browser fixture schema ownership
+
+Audit remaining IndexedDB version arguments after the dependency-refresh
+removal of application-owned library pins. Keep fixture-owned sync-journal
+initialization and historical-schema tests explicit. Verify the management
+seeder accepts newer preinitialized library and sync databases without
+downgrading them and rejects a missing application library without creating one. Record the
+bounded evidence in [the schema-ownership audit](sprint-022-schema-ownership.md).
