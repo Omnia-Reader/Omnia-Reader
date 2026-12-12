@@ -557,7 +557,7 @@ test('cancels an automatic publication upload without losing queued local work',
 
     await automaticStatus
       .getByRole('button', { name: 'Cancel automatic sync' })
-      .click();
+      .press('Enter');
     gateway.releaseObjectUpload();
 
     await expect(automaticStatus).toContainText(
@@ -576,9 +576,13 @@ test('cancels an automatic publication upload without losing queued local work',
     await expect(
       page.getByRole('button', { name: 'Sync books and progress' }),
     ).toBeEnabled();
-    await automaticStatus
-      .getByRole('button', { name: 'Resume sync', exact: true })
-      .click();
+    await expect(automaticStatus).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(
+      automaticStatus.getByRole('button', { name: 'Resume sync', exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(automaticStatus).toBeFocused();
     await expect.poll(() => gateway.objectPaths()).toHaveLength(1);
     await expect(globalSyncStatus).toHaveAttribute(
       'aria-label',

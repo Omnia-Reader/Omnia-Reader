@@ -341,3 +341,25 @@ Evidence: [Actual process termination and recovery](sprint-022-termination-bound
 - [x] Verify local provider disconnect before remote deletion, including remote failure, cancellation, stale responses and sibling preservation.
 
 Evidence is in the [Linux protected credential receipt](sprint-022-credential-linux.md).
+
+## Keyboard recovery after automatic sync interruption (#9)
+
+- [x] Reproduce loss of focus during cancellation and resume.
+- [x] Keep focus on the status group and verify the keyboard journey.
+
+Both component focus assertions failed before the change. All 226 app tests,
+both lint targets and the production build passed afterwards. The initial
+bundle was 633.56 kB against a 500 kB warning threshold. The six simulated
+browser cases passed without retries. The MEGA case verifies the focus
+target, one Tab to Resume sync, one uploaded object and an empty pending
+queue after resume. Live accounts and mobile assistive technology remain
+outside this check.
+
+```bash
+node node_modules/.bin/nx build omnia-reader --outputPath=dist/apps/omnia-9-sync --skip-nx-cache --outputStyle=static
+node node_modules/.bin/nx test omnia-reader --skip-nx-cache --outputStyle=static
+node node_modules/.bin/nx run-many -t lint -p omnia-reader omnia-reader-e2e --skip-nx-cache --outputStyle=static
+# Run in a separate terminal during Playwright.
+node tools/serve-built-app.mjs dist/apps/omnia-9-sync/browser 4513
+FIREFOX_E2E=1 BASE_URL=http://localhost:4513 node node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts sync.spec.ts --grep "cancels an automatic publication upload|offers reconnection when GitHub authorization" --project=chromium --project=firefox --project=webkit --workers=1 --retries=0 --trace=retain-on-failure --output=dist/omnia9sync-results --reporter=line,json
+```

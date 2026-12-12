@@ -439,13 +439,14 @@ export class SyncSettingsPageComponent implements OnInit {
     }
   }
 
-  cancelAutomaticSync(): void {
+  cancelAutomaticSync(status: HTMLElement): void {
     if (this.autoSync.cancelActive()) {
+      status.focus();
       this.changeDetector.markForCheck();
     }
   }
 
-  retrySynchronization(): void {
+  retrySynchronization(status: HTMLElement): void {
     if (
       this.hasConfiguredDestination() &&
       !this.busy &&
@@ -455,6 +456,7 @@ export class SyncSettingsPageComponent implements OnInit {
       this.statusMessage =
         'Synchronization retry queued. Local changes remain safe while it runs.';
       this.autoSync.requestImmediate('online');
+      status.focus();
       this.changeDetector.markForCheck();
     }
   }

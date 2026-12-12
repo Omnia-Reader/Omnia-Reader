@@ -811,3 +811,10 @@ Disconnect must invalidate the provider in memory and protected storage
 before the remote DELETE. Preserve the sibling provider even if the DELETE
 fails, is cancelled or returns no deletion header. Report the remote failure
 to the caller and do not accept new credentials from the DELETE response.
+
+## Keyboard recovery after automatic sync interruption (#9)
+
+When a user cancels or resumes a transfer, keep focus on the automatic
+sync status as the corresponding button disappears. A single Tab after
+cancellation should reach Resume sync. Background updates must not take
+focus from another control.

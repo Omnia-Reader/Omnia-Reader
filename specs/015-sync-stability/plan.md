@@ -376,3 +376,10 @@ At disconnect, detach the original client for the authenticated DELETE,
 rotate the active jar to retain the sibling provider, and persist the
 remaining authority before issuing the network request. A late response
 from the old client cannot repopulate the new jar.
+
+## Keyboard recovery after automatic sync interruption (#9)
+
+Reproduce lost focus with the simulated MEGA transfer hold. Name the
+persistent status group, show a keyboard focus indicator and focus it
+synchronously only when an explicit cancel or retry action is accepted.
+Verify the next Tab, queued work and successful resume in browser tests.

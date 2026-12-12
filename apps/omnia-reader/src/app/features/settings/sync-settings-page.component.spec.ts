@@ -1209,7 +1209,13 @@ describe('SyncSettingsPageComponent', () => {
       button.textContent?.includes('Cancel automatic sync'),
     ) as HTMLButtonElement | undefined;
     expect(cancelButton).toBeDefined();
+    cancelButton?.focus();
     cancelButton?.click();
+    expect(document.activeElement).toBe(
+      fixture.nativeElement.querySelector(
+        '[data-testid="automatic-sync-status"]',
+      ),
+    );
     expect(autoSync.cancelActive).toHaveBeenCalledTimes(1);
 
     autoSyncListener?.({
@@ -1242,7 +1248,13 @@ describe('SyncSettingsPageComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
     ).find((button) => button.textContent?.trim() === 'Resume sync');
     expect(resume).toBeDefined();
+    resume?.focus();
     resume?.click();
+    expect(document.activeElement).toBe(
+      fixture.nativeElement.querySelector(
+        '[data-testid="automatic-sync-status"]',
+      ),
+    );
     expect(autoSync.requestImmediate).toHaveBeenCalledWith('online');
   });
 

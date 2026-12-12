@@ -48,11 +48,17 @@
     </p>
   }
   <div
-    class="mb-6 rounded-xl border border-stone-200 bg-white p-4 text-sm"
+    #automaticStatus
+    tabindex="-1"
+    role="group"
+    aria-labelledby="automatic-sync-label"
+    class="mb-6 rounded-xl border border-stone-200 bg-white p-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
     aria-live="polite"
     data-testid="automatic-sync-status"
   >
-    <p class="m-0 font-semibold">Automatic synchronization</p>
+    <p id="automatic-sync-label" class="m-0 font-semibold">
+      Automatic synchronization
+    </p>
     @switch (automaticSyncStatus.phase) {
       @case ('scheduled') {
         @if (automaticSyncStatus.errorMessage) {
@@ -80,7 +86,7 @@
           <button
             mat-stroked-button
             type="button"
-            (click)="cancelAutomaticSync()"
+            (click)="cancelAutomaticSync(automaticStatus)"
           >
             Cancel automatic sync
           </button>
@@ -109,7 +115,7 @@
             mat-stroked-button
             type="button"
             [disabled]="busy || automaticSyncBusy"
-            (click)="retrySynchronization()"
+            (click)="retrySynchronization(automaticStatus)"
           >
             Resume sync
           </button>
@@ -132,7 +138,7 @@
               mat-stroked-button
               type="button"
               [disabled]="busy || automaticSyncBusy"
-              (click)="retrySynchronization()"
+              (click)="retrySynchronization(automaticStatus)"
             >
               Retry now
             </button>
