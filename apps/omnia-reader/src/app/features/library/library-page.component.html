@@ -651,6 +651,7 @@
                         [class]="formatBadgeMissingClass"
                         type="button"
                         [disabled]="isAddingLogicalBook()"
+                        [id]="'format-eye-' + book.id + '-' + format"
                         [attr.data-format-badge]="format"
                         [attr.aria-label]="
                           formatActionAriaLabel(format, 'add', book.title)

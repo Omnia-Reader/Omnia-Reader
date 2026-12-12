@@ -647,3 +647,12 @@ the name of the action used to read or resume a format. A successful explicit
 format choice updates the marker. Opening a book from its cover keeps the
 stored preference, including when the reader must open a different available
 format. An unavailable preferred edition retains its existing recovery actions.
+
+## Explain association before confirmation (sprint #30)
+
+Before combining editions, explain that the destination's saved preferred
+format is retained and a source preference is not carried into the combined
+book. If the destination has no saved choice, explain the existing default
+format order. Tell readers that progress, bookmarks, and annotations remain
+with the edition where they were created. Give this explanation before the
+confirm action while preserving cancellation and the existing mutation.

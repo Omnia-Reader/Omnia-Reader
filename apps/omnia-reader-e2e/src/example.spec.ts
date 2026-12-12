@@ -211,20 +211,42 @@ test('associates EPUB and PDF entries into one format-selectable book', async ({
   const cards = page.getByTestId('library-book');
   await expect(cards).toHaveCount(2);
   const destination = cards.filter({ hasText: 'Omnia EPUB Fixture' });
-  const chooserPromise = page.waitForEvent('filechooser');
-  await destination
-    .getByRole('button', { name: 'Add PDF for Omnia EPUB Fixture' })
-    .click();
-  await (
-    await chooserPromise
-  ).setFiles({
-    name: 'omnia-associated.pdf',
-    mimeType: 'application/pdf',
-    buffer: pdfBytes,
+  await destination.getByRole('button', { name: 'Read EPUB' }).click();
+  await expect(
+    page
+      .getByTestId('publication-viewport')
+      .frameLocator('iframe')
+      .getByRole('heading', { name: 'Chapter One', exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(cards).toHaveCount(2);
+  const addPdf = destination.getByRole('button', {
+    name: 'Add PDF for Omnia EPUB Fixture',
   });
+  const openAssociation = async () => {
+    const chooserPromise = page.waitForEvent('filechooser');
+    await addPdf.press('Enter');
+    await (
+      await chooserPromise
+    ).setFiles({
+      name: 'omnia-associated.pdf',
+      mimeType: 'application/pdf',
+      buffer: pdfBytes,
+    });
+  };
+  await openAssociation();
   const dialog = page.getByRole('dialog', {
     name: 'Associate an existing book',
   });
+  await expect(dialog).toContainText('EPUB remains the preferred format.');
+  await expect(dialog).toContainText(
+    'Each edition keeps its own reading progress, bookmarks, and annotations.',
+  );
+  await dialog.getByRole('button', { name: 'Cancel' }).press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(cards).toHaveCount(2);
+  await expect(addPdf).toBeFocused();
+  await openAssociation();
   await dialog.getByRole('radio', { name: /Omnia PDF Fixture/ }).check();
   await dialog.getByRole('button', { name: 'Associate books' }).click();
 

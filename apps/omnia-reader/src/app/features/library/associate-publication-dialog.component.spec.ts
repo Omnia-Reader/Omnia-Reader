@@ -13,6 +13,7 @@ describe('AssociatePublicationDialogComponent', () => {
   it('names an empty compatible-candidate state', async () => {
     const fixture = await createDialog({
       destination: logicalBook('Destination', 'epub', 'a'),
+      destinationPreferredFormat: null,
       candidates: [],
       format: 'pdf',
     });
@@ -31,10 +32,14 @@ describe('AssociatePublicationDialogComponent', () => {
     const fixture = await createDialog(
       {
         destination: logicalBook('Duplicate title', 'epub', 'a'),
+        destinationPreferredFormat: null,
         candidates: [candidate],
         format: 'pdf',
       },
       close,
+    );
+    expect(fixture.nativeElement.textContent).toContain(
+      'This book has no saved preferred format.',
     );
     const radio = fixture.nativeElement.querySelector(
       'input[type="radio"]',

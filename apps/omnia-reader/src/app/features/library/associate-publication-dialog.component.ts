@@ -14,6 +14,7 @@ import {
 
 export interface AssociatePublicationDialogData {
   destination: LogicalBookRecord;
+  destinationPreferredFormat: PublicationFormat | null;
   candidates: readonly LogicalBookRecord[];
   format: PublicationFormat;
 }

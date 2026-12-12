@@ -540,7 +540,12 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     const sourceId = await firstValueFrom(
       this.dialog
         .open(AssociatePublicationDialogComponent, {
-          data: { destination: card.logicalBook, candidates, format },
+          data: {
+            destination: card.logicalBook,
+            destinationPreferredFormat: card.preferredFormat ?? null,
+            candidates,
+            format,
+          },
           autoFocus: 'first-tabbable',
           restoreFocus: true,
           width: 'min(36rem, calc(100vw - 2rem))',
@@ -1092,11 +1097,15 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     logicalBookId: string,
     format: PublicationFormat,
   ): void {
-    queueMicrotask(() => {
-      this.document
-        .getElementById(`format-eye-${logicalBookId}-${format}`)
-        ?.focus();
-    });
+    if (this.destroyed) return;
+    afterNextRender(
+      {
+        earlyRead: () =>
+          this.document.getElementById(`format-eye-${logicalBookId}-${format}`),
+        write: (badge) => badge?.focus(),
+      },
+      { injector: this.injector },
+    );
   }
 
   private preferredFormat(card: LogicalLibraryCard): PublicationFormat | null {

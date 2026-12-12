@@ -489,7 +489,7 @@ Verification: [Preferred format marker](../001-multi-format-books/preferred-form
 
 ## T030 — Backlog
 
-- [ ] T030 Explain the effect of format association on preferred format, progress, and edition-specific annotations before confirmation
+- [x] T030 Explain the effect of format association on preferred format, progress, and edition-specific annotations before confirmation
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -502,6 +502,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+Verification: [Association disclosure and cancellation](../001-multi-format-books/association-disclosure-verification.md).
 
 ## T031 — Backlog
 

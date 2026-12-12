@@ -8,6 +8,18 @@
   @if (data.candidates.length === 0) {
     <p role="status">No compatible existing books are available.</p>
   } @else {
+    <p>
+      @if (data.destinationPreferredFormat; as preferred) {
+        {{ preferred.toUpperCase() }} remains the preferred format.
+      } @else {
+        This book has no saved preferred format. Opening from the cover uses
+        EPUB when both formats are available or the only available format.
+      }
+      Any preference saved for the selected book is cleared.
+    </p>
+    <p>
+      Each edition keeps its own reading progress, bookmarks, and annotations.
+    </p>
     <fieldset
       class="m-0 grid gap-3 border-0 p-0"
       [attr.aria-label]="'Compatible ' + data.format.toUpperCase() + ' books'"

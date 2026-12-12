@@ -504,3 +504,8 @@ control and the in-reader switcher independently of the current selection.
 Preserve the action names and variant availability rules. Remove the implicit
 preference update from cover opens and leave explicit format controls on the
 existing successful-open persistence path.
+
+For sprint #30, pass the destination card's saved preference into the existing
+association dialog. Describe retained preference and edition-specific state
+using the current repository merge rules. Verify the explanation before
+confirmation and leave the storage and synchronization operations intact.
