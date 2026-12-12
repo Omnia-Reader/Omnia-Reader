@@ -180,3 +180,6 @@ lists before committing a refresh.
 
 For initial JS/CSS, engine chunks, worker sizes and exact build identities, see
 [Compare production build sizes](build-size-reports.md).
+
+For the fixed reference EPUB/PDF cold-open, warm-reopen and format-switch
+observations, see [Reference reader lifecycle timings](reader-lifecycle-benchmarks.md).

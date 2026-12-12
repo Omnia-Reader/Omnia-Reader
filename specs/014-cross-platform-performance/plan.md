@@ -196,3 +196,25 @@ REVALIDATED -> SAMPLING -> EVALUATED -> PROMOTED`, with every pre-promotion
 ## Complexity and Exceptions
 
 No Constitution violation or architectural exception is required.
+
+## Sprint T088: reader lifecycle benchmark
+
+Add an opt-in Chromium benchmark and a small tested reference/report helper
+within the E2E project. Reuse existing fixture builders and distribution
+statistics without changing frozen profiles or evaluators. Normalize only the
+benchmark EPUB's ZIP timestamps. Prepare one associated logical book through
+normal import/association UI outside timing, then close the owned browser.
+Cold samples relaunch the same test-owned persistent profile in a new process;
+warm samples reopen within one process; switch samples use the existing reader
+format controls. Verify the served manifest matches the recorded production
+artifact before import. Keep renderer readiness assertions and exact byte
+evidence independent of statistics. Attach complete or partial raw reports and
+fixture artifacts, propagate failures, and close every owned context. Add a
+repeatable Nx target; leave expensive sampling opt-in and keep primary
+management/runtime gates intact. Verify helper rejection branches, a small
+functional smoke, then the full 30-sample distributions and E2E lint.
+
+Share the unchanged distribution-statistics implementation through a pure
+module, preserving the old public export and evaluator behavior. This avoids
+loading the CLI module's import.meta guard through Playwright's CommonJS test
+transform; verify both the new helper and existing evidence-core tests.

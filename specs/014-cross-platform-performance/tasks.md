@@ -150,3 +150,11 @@
 ### Incremental Delivery
 
 Each story lands as an independently testable driver whose live state is either exact qualified evidence or an explicit non-primary unavailable result. Debug or supplemental automation never advances a release gate.
+
+## Sprint T088: reference reader lifecycle observations
+
+- [x] Verify deterministic fixture timestamps, per-distribution statistics, exact counts, incomplete runs and error rejection.
+- [x] Add isolated first-process-open, warm-reopen and both format-switch measurements with source/runtime/artifact identity.
+- [ ] Run a functional smoke and all six full distributions, retain raw evidence, and state supplemental-only scope and unavailable gates.
+
+Evidence: [Supplemental reference reader timings](sprint-022-reader-lifecycle.md). The full benchmark remains pending.

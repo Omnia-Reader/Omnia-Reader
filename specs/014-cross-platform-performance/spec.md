@@ -297,3 +297,32 @@ verify exact APK, WebView, emulator, and environment identity in the result.
   from reviewed real artifacts; placeholder or invented identities are invalid.
 - Platform automation may use different host mechanisms while preserving one
   observable product and evidence contract.
+
+## Sprint T088: supplemental reader lifecycle timings
+
+Benchmark the existing generated 80-chapter EPUB and 180-page PDF reference
+fixtures independently of the frozen management performance profiles. Normalize
+reference ZIP dates and retain exact bytes/hash/size. Measure six separate
+distributions: a first reader open in a new browser process for each format, a
+warm reopen in the same process for each format, and each switch direction.
+Use three discarded warmups and thirty measured samples per distribution; a
+three-sample smoke mode must remain explicitly incomplete for benchmark delivery.
+
+Use isolated persistent browser data and a matching immutable loopback
+production artifact. Start the page-visible clock at the format action and
+finish after correct visible first-page text/canvas or EPUB heading plus two
+animation frames. Exclude import, library startup and browser launch from open
+latency. Cold means a new Chromium process with cleared/disabled HTTP cache,
+not an OS/disk-cache reset. Warm reopens and switches retain loaded code and
+normal cache policy. Record source cleanliness, artifact/corpus hashes, runtime,
+host, viewport, process identities, raw samples and p50/p95/max without pooling.
+
+Retain partial runs and console/page errors; incomplete, wrong-content or
+erroring runs cannot be called complete. Reports are supplemental diagnostics,
+not primary profile evidence. Do not edit v1 or invent v2 identities, change
+thresholds, or bypass a primary driver's qualification gate. No runtime
+performance acceptance follows from collecting these observations.
+
+Full benchmark completion also requires the same clean Git HEAD at the start
+and end, and the pinned reference hashes. Dirty, changed-source and altered-
+corpus observations remain diagnostic even when all samples were collected.

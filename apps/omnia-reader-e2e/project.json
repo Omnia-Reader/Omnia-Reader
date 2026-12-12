@@ -60,6 +60,31 @@
         "command": "PERFORMANCE_E2E=1 playwright test --config apps/omnia-reader-e2e/playwright.config.ts --project=chromium --workers=1 performance.spec.ts"
       }
     },
+    "reader-lifecycle-benchmark": {
+      "executor": "nx:run-commands",
+      "parallelism": false,
+      "dependsOn": [{ "projects": ["omnia-reader"], "target": "build" }],
+      "options": {
+        "env": {
+          "READER_LIFECYCLE_BENCHMARK": "1",
+          "PLAYWRIGHT_HTML_OPEN": "never"
+        },
+        "command": "node node_modules/@playwright/test/cli.js test --config apps/omnia-reader-e2e/playwright.config.ts --project=chromium --workers=1 --retries=0 --trace=retain-on-failure reader-lifecycle-benchmark.spec.ts"
+      }
+    },
+    "reader-lifecycle-benchmark-smoke": {
+      "executor": "nx:run-commands",
+      "parallelism": false,
+      "dependsOn": [{ "projects": ["omnia-reader"], "target": "build" }],
+      "options": {
+        "env": {
+          "READER_LIFECYCLE_BENCHMARK": "1",
+          "READER_BENCHMARK_SMOKE": "1",
+          "PLAYWRIGHT_HTML_OPEN": "never"
+        },
+        "command": "node node_modules/@playwright/test/cli.js test --config apps/omnia-reader-e2e/playwright.config.ts --project=chromium --workers=1 --retries=0 --trace=retain-on-failure reader-lifecycle-benchmark.spec.ts"
+      }
+    },
     "performance-management-smoke": {
       "executor": "nx:run-commands",
       "parallelism": false,

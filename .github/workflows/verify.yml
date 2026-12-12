@@ -44,6 +44,11 @@ jobs:
       - name: Test production bundle reporting
         run: node --test tools/ci/bundle-report.spec.mjs
 
+      - name: Test reader benchmark reporting
+        run: >-
+          node --test apps/omnia-reader-e2e/performance/reader-lifecycle-benchmark.spec.mjs
+          apps/omnia-reader-e2e/performance/performance-evidence.spec.mjs
+
       - name: Record production bundle sizes
         run: |
           node tools/ci/bundle-report.mjs dist/apps/omnia-reader/browser \
