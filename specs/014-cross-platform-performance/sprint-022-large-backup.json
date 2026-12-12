@@ -1,0 +1,40 @@
+{
+  "chromium": "160.0.8195.19",
+  "archiveBytes": 134427264,
+  "publications": [
+    {
+      "bookId": "sha256:057753f7593d989facb8cf7140639e0c5404100e713bd504ad3c55c7066dd8f0",
+      "sha256": "057753f7593d989facb8cf7140639e0c5404100e713bd504ad3c55c7066dd8f0",
+      "size": 33601386
+    },
+    {
+      "bookId": "sha256:0beb3d09c062d5fb7d4ed970ccd62f54ff77dd95e7d82b85328f886d18d97cef",
+      "sha256": "0beb3d09c062d5fb7d4ed970ccd62f54ff77dd95e7d82b85328f886d18d97cef",
+      "size": 33601386
+    },
+    {
+      "bookId": "sha256:8fd5150cdeef004e73ddef05e73301bb1b369c327423569684a6345f763f0d10",
+      "sha256": "8fd5150cdeef004e73ddef05e73301bb1b369c327423569684a6345f763f0d10",
+      "size": 33601386
+    },
+    {
+      "bookId": "sha256:f83f8a6bb7891c9f51c888554ebbeb035d68c63ce0c2a55b84666320508663a4",
+      "sha256": "f83f8a6bb7891c9f51c888554ebbeb035d68c63ce0c2a55b84666320508663a4",
+      "size": 33601386
+    }
+  ],
+  "export": {
+    "elapsedMs": 36389,
+    "samples": 144,
+    "initialHeapBytes": 186904500,
+    "maxObservedHeapBytes": 191624680,
+    "finalHeapBytes": 186960232
+  },
+  "restore": {
+    "elapsedMs": 36293,
+    "samples": 136,
+    "initialHeapBytes": 6469884,
+    "maxObservedHeapBytes": 7314360,
+    "finalHeapBytes": 6369816
+  }
+}

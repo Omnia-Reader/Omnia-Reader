@@ -1322,6 +1322,8 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
 
+Partial verification: [Desktop Chromium export and clean restore](../014-cross-platform-performance/sprint-022-large-backup.md). Constrained Android remains deferred.
+
 ## T077 — Backlog
 
 - [x] T077 Verify a PWA update while a reader has unsaved or queued progress, including exact resume after reload
