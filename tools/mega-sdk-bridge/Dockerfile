@@ -33,7 +33,9 @@ RUN cmake \
 
 FROM ${UBUNTU_IMAGE} AS runtime
 
+# Refresh packages inherited from the pinned base, including APT and glibc.
 RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates \
         libcrypto++8t64 \

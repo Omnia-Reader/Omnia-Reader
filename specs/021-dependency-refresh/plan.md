@@ -351,3 +351,13 @@ and the loopback smoke. Live file removal requires separate private fixtures.
 Automate this regression for bridge changes in a path-filtered workflow.
 Use the repository Dockerfile, read-only checkout and existing credential-free
 smoke. Keep the independent fast core tests in Verify.
+
+### Bridge runtime package remediation (#97)
+
+The first exact image scan failed the high-severity threshold for inherited
+APT and glibc packages. Keep the Ubuntu base digest and SDK source revisions
+pinned. Refresh installed runtime packages from the already configured
+Ubuntu repositories before installing bridge runtime libraries. Retain the
+non-root identity, temporary storage and entrypoint. Repeat the linked build,
+CTest, loopback smoke and exact-image inventory and scan. Record both image
+IDs and all remaining severities. Signing stays pending.
