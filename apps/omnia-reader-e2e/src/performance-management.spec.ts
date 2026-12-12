@@ -292,6 +292,129 @@ test('loads the exact full-cardinality dataset through repository validation', a
   expect(consoleErrors).toEqual([]);
 });
 
+test('benchmarks search and reading-status filtering on the full library', async ({
+  page,
+  browser,
+  browserName,
+}, testInfo) => {
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(
+    process.env['PERFORMANCE_LIBRARY_SEARCH_FILTER'] !== '1',
+    'Run the opt-in full-library search and filter benchmark',
+  );
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(
+    browserName !== 'chromium',
+    'Use the Chromium desktop profile for this diagnostic',
+  );
+  test.setTimeout(600_000);
+
+  await page.goto('/');
+  const workload = createManagementWorkload();
+  const dataset = await seedManagementDataset(page, workload);
+  expect(dataset).toEqual({
+    workloadDigest: workload.workloadDigest,
+    logicalBooks: 1_000,
+    exactVariants: 2_000,
+    logicalChangeHistory: 500,
+  });
+  await page.reload();
+  const cards = page.getByTestId('library-book');
+  await expect(cards).toHaveCount(1_000, { timeout: 60_000 });
+
+  const title = workload.items[0].title;
+  const search = page.getByRole('searchbox', { name: 'Search library' });
+  const status = page.getByLabel('Reading status');
+  const interactions = [
+    {
+      name: 'search',
+      selector: '#library-search',
+      event: 'input',
+      count: 1,
+      activate: () => search.fill(title),
+    },
+    {
+      name: 'clearSearch',
+      selector: '#library-search',
+      event: 'input',
+      count: 1_000,
+      activate: () => search.fill(''),
+    },
+    {
+      name: 'filterFinished',
+      selector: '#library-reading-status',
+      event: 'change',
+      count: 0,
+      activate: () => status.selectOption('finished'),
+    },
+    {
+      name: 'clearFilter',
+      selector: '#library-reading-status',
+      event: 'change',
+      count: 1_000,
+      activate: () => status.selectOption('all'),
+    },
+  ];
+  const warmupCycles = 10;
+  const measuredCycles = 30;
+  const samples = new Map(
+    interactions.map(({ name }) => [name, [] as number[]]),
+  );
+  for (let cycle = 0; cycle < warmupCycles + measuredCycles; cycle += 1) {
+    for (const { name, selector, event, count, activate } of interactions) {
+      const result = {
+        selector: `#library-result-summary[data-result-count="${count}"]`,
+      };
+      const measurement = await measurePageAction(
+        page,
+        {
+          activation: { event, selector },
+          acknowledgement: result,
+          finalState: result,
+          timeoutMs: 20_000,
+        },
+        activate,
+      );
+      await expect(cards).toHaveCount(count);
+      samples.get(name)?.push(measurement.finalResultMs);
+    }
+  }
+  await search.fill(title);
+  await expect(
+    cards.getByRole('heading', { name: title, exact: true }),
+  ).toBeVisible();
+
+  const output = testInfo.outputPath('library-search-filter-samples.json');
+  await writeFile(
+    output,
+    JSON.stringify(
+      {
+        dataset,
+        browser: {
+          name: browserName,
+          version: browser.version(),
+          viewport: page.viewportSize(),
+        },
+        searchTitle: title,
+        warmupCycles,
+        measuredCycles,
+        samplesMs: Object.fromEntries(
+          [...samples].map(([name, timings]) => [
+            name,
+            timings.slice(warmupCycles),
+          ]),
+        ),
+      },
+      null,
+      2,
+    ),
+  );
+  await testInfo.attach('full-library-search-filter-samples', {
+    path: output,
+    contentType: 'application/json',
+  });
+});
+
 test('exercises every management branch through labelled product controls', async ({
   page,
   browserName,

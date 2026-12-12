@@ -419,7 +419,7 @@ Existing scope/evidence: [Zero-results verification](../019-library-usability/ze
 
 ## T026 — Backlog
 
-- [ ] T026 Benchmark search and filter responsiveness against the existing full-cardinality dataset
+- [x] T026 Benchmark search and filter responsiveness against the existing full-cardinality dataset
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -431,7 +431,7 @@ Acceptance criteria:
 
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
-Existing scope/evidence: [specs/016-library-stress-regressions/spec.md](../../specs/016-library-stress-regressions/spec.md).
+Existing scope/evidence: [Full-library benchmark](../016-library-stress-regressions/search-filter-benchmark.md).
 
 ## T027 — Backlog
 

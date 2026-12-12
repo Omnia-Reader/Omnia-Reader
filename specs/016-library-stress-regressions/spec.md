@@ -20,3 +20,13 @@ Add failing fault-injection tests before implementation. Exercise all sort
 modes on a deterministic large dataset. Run application tests, application
 lint, production build, and focused existing browser library journeys.
 Record broad project test results and unavailable gates separately in evidence.md.
+
+## Full library search and filter benchmark (sprint #26)
+
+Reuse the frozen management workload and verify that the rendered library
+contains its 1,000 logical books. Measure search from the full list to one
+known edition, a reading-status filter with zero matches in the seeded library,
+and return to the full list for each action. Keep the four timing distributions
+separate. Record the workload digest, raw samples, browser, and production
+candidate. This diagnostic can be reproduced locally and does not replace the
+primary performance profile or its controlled environment and sample contract.
