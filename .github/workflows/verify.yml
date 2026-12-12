@@ -115,7 +115,7 @@ jobs:
 
       - name: Plan browser files from recorded timings
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: dist/browser-discovery.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/dist/browser-discovery.json
         run: |
           npx playwright test --config apps/omnia-reader-e2e/playwright.config.ts \
             --project=${{ matrix.browser }} --list --reporter=json

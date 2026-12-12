@@ -69,6 +69,14 @@ and weight refresh instructions are in `docs/verification.md`.
 
 ## Pending hosted acceptance
 
+The first hosted run, [48999300275](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48999300275)
+at `1cd8910`, failed before browser execution: the workflow supplied a relative
+JSON reporter output path and the planner could not find
+`dist/browser-discovery.json`. Local discovery checks had used an absolute
+path. The follow-up carrying `Refs #84` uses the absolute workspace path in
+the workflow as well. This is a workflow integration defect, not an accepted
+browser run or a timing improvement.
+
 The first hosted run of the changed allocation must pass before #84 closes.
 Record its actual shard durations and artifact identities; the estimated table
 above does not establish a speedup or a complete hosted run. Existing protected
