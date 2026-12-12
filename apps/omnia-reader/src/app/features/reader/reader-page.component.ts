@@ -292,6 +292,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   annotationStyleChangePending = false;
   private annotationEditorRevision = 0;
   annotationError: string | null = null;
+  annotationSaveStatus: 'saving' | 'saved' | 'failed' | null = null;
   annotationStatus: string | null = null;
   annotationStatusIsError = false;
   deletedAnnotation: PublicationAnnotation | null = null;
@@ -390,6 +391,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   private submittedSearchQuery: string | null = null;
   private searchResultLocation: string | null = null;
   private focusRequest = 0;
+  private annotationDraftVersion = 0;
   private readerPanelReturnFocus: HTMLElement | null = null;
   private shortcutsReturnFocus: HTMLElement | null = null;
   private clearSelectionInProgress = false;
@@ -746,6 +748,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     this.editingAnnotation = null;
     this.annotationEditorOpen = true;
     this.annotationError = null;
+    this.annotationSaveStatus = null;
     this.changeDetector.markForCheck();
   }
 
@@ -2159,7 +2162,10 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     if (!(await this.waitForAnnotationIdle())) {
       return;
     }
-    if (hasPendingAutosave) {
+    if (
+      hasPendingAutosave ||
+      (this.annotationSaveStatus === 'failed' && this.canSaveAnnotation)
+    ) {
       await this.saveAnnotation();
       return;
     }
@@ -2331,6 +2337,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     this.annotationNote = annotation.note ?? '';
     this.annotationNoteOpen = !!annotation.note;
     this.annotationError = null;
+    this.annotationSaveStatus = null;
     this.annotationsOpen = false;
   }
 
@@ -2357,6 +2364,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   private resetAnnotationDraft(): void {
     this.annotationEditorRevision++;
+    this.annotationSaveStatus = null;
     this.annotationStyle = 'highlight';
     this.annotationStyles = new Set();
     this.annotationDecorationColors = {
@@ -2366,6 +2374,11 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     };
     this.annotationColorPalette = null;
     this.annotationNoteOpen = false;
+  }
+
+  retryAnnotationSave(editor: HTMLElement): void {
+    (editor.querySelector('textarea') ?? editor).focus({ preventScroll: true });
+    void this.saveAnnotation(false);
   }
 
   async saveAnnotation(closeEditor = true): Promise<void> {
@@ -2378,6 +2391,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       return;
     }
     const editorRevision = this.annotationEditorRevision;
+    const draftVersion = this.annotationDraftVersion;
     this.annotationBusy = true;
     this.annotationError = null;
     try {
@@ -2421,7 +2435,12 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         createdAt: this.editingAnnotation?.createdAt ?? timestamp,
         updatedAt: timestamp,
       };
+      this.annotationSaveStatus = 'saving';
+      this.changeDetector.markForCheck();
       await this.repository.saveAnnotation(annotation);
+      if (!this.destroyed && editorRevision === this.annotationEditorRevision) {
+        this.editingAnnotation = annotation;
+      }
       this.annotations = [
         annotation,
         ...this.annotations.filter(
@@ -2430,18 +2449,31 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       ];
       await this.journalAnnotation(annotation);
       await this.engine.setAnnotations(this.annotations);
-      if (this.destroyed || editorRevision !== this.annotationEditorRevision) {
+      if (
+        this.destroyed ||
+        editorRevision !== this.annotationEditorRevision ||
+        draftVersion !== this.annotationDraftVersion
+      ) {
         return;
       }
       if (closeEditor) {
         this.cancelAnnotationEditor();
+        if (!this.deletedAnnotation) {
+          this.clearAnnotationStatusTimeout();
+          this.annotationStatus = 'Annotation saved.';
+          this.annotationStatusIsError = false;
+          this.scheduleAnnotationStatusDismissal(4_000);
+        }
       } else {
-        this.editingAnnotation = annotation;
+        this.annotationSaveStatus = 'saved';
       }
-    } catch (error) {
-      if (!this.destroyed && editorRevision === this.annotationEditorRevision) {
-        this.annotationError =
-          error instanceof Error ? error.message : 'Unable to save annotation';
+    } catch {
+      if (
+        !this.destroyed &&
+        editorRevision === this.annotationEditorRevision &&
+        draftVersion === this.annotationDraftVersion
+      ) {
+        this.annotationSaveStatus = 'failed';
       }
     } finally {
       this.annotationBusy = false;
@@ -3509,6 +3541,8 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   private scheduleAnnotationAutosave(): void {
     this.clearAnnotationAutosaveTimeout();
+    this.annotationDraftVersion++;
+    this.annotationSaveStatus = this.canSaveAnnotation ? 'saving' : null;
     this.annotationAutosaveTimeout = setTimeout(() => {
       this.annotationAutosaveTimeout = null;
       if (this.canSaveAnnotation) {

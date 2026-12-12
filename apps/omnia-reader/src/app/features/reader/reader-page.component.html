@@ -1535,6 +1535,8 @@
 
   <ng-template #annotationDashboard>
     <section
+      #annotationEditor
+      tabindex="-1"
       data-testid="annotation-dashboard"
       class="relative grid w-full font-['Segoe_UI',Arial,sans-serif]"
       role="region"
@@ -1859,12 +1861,7 @@
           class="grid gap-1 border-t border-[#c8cdd3] bg-white px-3 py-2"
           for="annotation-note"
         >
-          <span class="flex items-center justify-between gap-3">
-            <span class="text-xs font-semibold text-[#185abd]">Note</span>
-            <span class="text-[0.6875rem] text-slate-600">
-              Saved automatically
-            </span>
-          </span>
+          <span class="text-xs font-semibold text-[#185abd]">Note</span>
           <textarea
             id="annotation-note"
             class="min-h-16 resize-y rounded-sm border border-[#aeb6c0] bg-white px-3 py-2 text-sm outline-none transition focus:border-[#185abd] focus:ring-1 focus:ring-[#185abd]"
@@ -1876,6 +1873,39 @@
             (blur)="flushAnnotationAutosave()"
           ></textarea>
         </label>
+      }
+      <p
+        data-testid="annotation-save-status"
+        class="m-0 bg-white px-3 text-xs text-slate-700"
+        [class.py-2]="
+          annotationSaveStatus === 'saving' || annotationSaveStatus === 'saved'
+        "
+        role="status"
+      >
+        @switch (annotationSaveStatus) {
+          @case ('saving') {
+            Saving annotation…
+          }
+          @case ('saved') {
+            Annotation saved.
+          }
+        }
+      </p>
+      @if (annotationSaveStatus === 'failed') {
+        <div
+          class="flex items-center justify-between gap-2 bg-red-50 px-3 py-1 text-sm text-red-700"
+        >
+          <p class="m-0" role="alert">
+            Could not save your annotation. Try again.
+          </p>
+          <button
+            mat-button
+            type="button"
+            (click)="retryAnnotationSave(annotationEditor)"
+          >
+            Retry save
+          </button>
+        </div>
       }
       @if (annotationError) {
         <p class="m-0 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">

@@ -28,3 +28,9 @@ committing the reviewed changes after validation; pushing remains out of scope.
 When a saved annotation cannot be opened, show an alert in Highlights and
 notes and keep the list, saved quote, note, and edit action available.
 Keyboard activation stays on the Go to action after a failed attempt.
+
+## Annotation save feedback (T057)
+
+Show when annotation edits are saving and when the current draft has been
+saved locally. On a failed save, keep the draft available, give a clear
+retry action, and avoid sending older save feedback to a different editor.

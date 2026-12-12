@@ -975,7 +975,7 @@ Verification: [Unavailable annotation location](../018-annotation-review-fixes/a
 
 ## T057 — Backlog
 
-- [ ] T057 Improve annotation editing feedback for saving, saved, and retryable failure
+- [x] T057 Improve annotation editing feedback for saving, saved, and retryable failure
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -988,6 +988,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/018-annotation-review-fixes/spec.md](../../specs/018-annotation-review-fixes/spec.md).
+
+Verification: [Annotation save feedback](../018-annotation-review-fixes/save-feedback-verification.md).
 
 ## T058 — Backlog
 

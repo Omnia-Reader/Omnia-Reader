@@ -167,6 +167,56 @@ test('keeps the saved quote and note inspectable when an EPUB section is missing
   ).toHaveValue(annotation.note);
 });
 
+test('retries an annotation save from the keyboard and reopens the saved note', async ({
+  page,
+}) => {
+  const captured = await importLegacyBook(page);
+  await restoreLegacyRecords(page, captured);
+  await page.reload();
+  await openLibraryPublication(page, 'Omnia EPUB Fixture', {
+    navigateToLibrary: false,
+  });
+
+  await page
+    .getByRole('button', { name: 'Toggle highlights and notes' })
+    .press('Enter');
+  await page.getByRole('button', { name: 'Edit annotation' }).press('Enter');
+  const editor = page.getByTestId('annotation-dashboard');
+  await expect(editor).toBeVisible();
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (this.name === 'annotations') {
+        IDBObjectStore.prototype.put = put;
+        throw new DOMException(
+          'Simulated annotation write failure',
+          'QuotaExceededError',
+        );
+      }
+      return put.call(this, value, key);
+    };
+  });
+  const draft = 'A saved retry from the reader.';
+  const note = editor.getByRole('textbox', { name: 'Note' });
+  await note.fill(draft);
+  await expect(editor.getByRole('alert')).toHaveText(
+    'Could not save your annotation. Try again.',
+  );
+  await expect(note).toBeFocused();
+  await expect(note).toHaveValue(draft);
+  await editor.getByRole('button', { name: 'Retry save' }).press('Enter');
+  await expect(editor.getByTestId('annotation-save-status')).toHaveText(
+    'Annotation saved.',
+  );
+  await expect(note).toBeFocused();
+  await page.reload();
+  await page
+    .getByRole('button', { name: 'Toggle highlights and notes' })
+    .press('Enter');
+  await page.getByRole('button', { name: 'Edit annotation' }).press('Enter');
+  await expect(note).toHaveValue(draft);
+});
+
 async function importLegacyBook(page: Page): Promise<LegacyCapture> {
   const fixtures = join(__dirname, 'fixtures', 'legacy-epub');
   const [book, capturedJson] = await Promise.all([

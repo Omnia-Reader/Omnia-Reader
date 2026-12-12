@@ -2120,6 +2120,12 @@ describe('ReaderPageComponent annotations', () => {
         }),
     );
     const oldSave = annotationComponent.saveAnnotation(false);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="annotation-save-status"]',
+      )?.textContent,
+    ).toContain('Saving annotation');
     const newAnnotation = {
       ...restoredAnnotation,
       id: 'new-editor',
@@ -2130,6 +2136,36 @@ describe('ReaderPageComponent annotations', () => {
     await oldSave;
     expect(annotationComponent.editingAnnotation?.id).toBe('new-editor');
     expect(annotationComponent.annotationNote).toBe('New draft');
+
+    const querySaveStatus = () =>
+      fixture.nativeElement.querySelector(
+        '[data-testid="annotation-save-status"]',
+      );
+    fixture.detectChanges();
+    expect(querySaveStatus()?.textContent.trim()).toBe('');
+    saveAnnotation.mockRejectedValueOnce(new Error('Storage write failed'));
+    await annotationComponent.saveAnnotation(false);
+    fixture.detectChanges();
+    const editor = fixture.nativeElement.querySelector(
+      '[data-testid="annotation-dashboard"]',
+    ) as HTMLElement;
+    expect(editor.querySelector('[role="alert"]')?.textContent).toContain(
+      'Could not save your annotation. Try again.',
+    );
+    expect(editor.querySelector('textarea')?.value).toBe('New draft');
+    const retry = Array.from(editor.querySelectorAll('button')).find(
+      (button) => button.textContent.trim() === 'Retry save',
+    );
+    expect(retry).toBeDefined();
+    retry?.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(querySaveStatus()?.textContent).toContain('Annotation saved.');
+    });
+    expect(editor.querySelector('[role="alert"]')).toBeNull();
+    expect(saveAnnotation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'new-editor', note: 'New draft' }),
+    );
 
     annotationComponent.annotationBusy = true;
     const destroyedStyleSave =
