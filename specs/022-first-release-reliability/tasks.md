@@ -903,7 +903,7 @@ Verification: [Legacy EPUB locator replay](../030-legacy-epub-locators/verificat
 
 ## T053 — Backlog
 
-- [ ] T053 Expand the EPUB corpus with XML namespaces, SVG, embedded fonts, and fixed-layout spreads
+- [x] T053 Expand the EPUB corpus with XML namespaces, SVG, embedded fonts, and fixed-layout spreads
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -916,6 +916,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Expanded EPUB browser corpus](../031-epub-corpus/verification.md).
 
 ## T054 — Backlog
 

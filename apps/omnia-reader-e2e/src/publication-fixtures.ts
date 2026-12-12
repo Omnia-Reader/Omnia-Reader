@@ -170,6 +170,45 @@ body {
   });
 }
 
+export async function createNamespacedSvgEpubFixture(): Promise<Buffer> {
+  const archive = await JSZip.loadAsync(
+    await createEpubFixture({
+      title: 'Namespaced SVG EPUB',
+      author: 'Namespace fixture author',
+    }),
+  );
+  const opfPath = 'OEBPS/content.opf';
+  const chapterPath = 'OEBPS/chapter-1.xhtml';
+  const opf = await archive.file(opfPath)?.async('string');
+  const chapter = await archive.file(chapterPath)?.async('string');
+  if (!opf || !chapter)
+    throw new Error('The namespaced EPUB fixture is incomplete');
+
+  archive.file(
+    opfPath,
+    opf
+      .replaceAll('dc:', 'bibliography:')
+      .replace('xmlns:dc=', 'xmlns:bibliography='),
+  );
+  archive.file(
+    chapterPath,
+    chapter.replace(
+      '<body>',
+      `<body>
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        width="160" height="60" viewBox="0 0 160 60" role="img" aria-label="Inline namespace illustration">
+        <defs><rect id="fixture-tile" x="8" y="8" width="70" height="36" rx="8" fill="#334e68"/></defs>
+        <use xlink:href="#fixture-tile" x="38" y="2"/>
+      </svg>
+      <p style='font-family: "Embedded fixture font", serif'>Embedded type fixture.</p>`,
+    ),
+  );
+  return archive.generateAsync({
+    type: 'nodebuffer',
+    mimeType: 'application/epub+zip',
+  });
+}
+
 export async function createLargeEpubFixture(
   chapterCount = 80,
   paragraphsPerChapter = 48,
@@ -348,9 +387,83 @@ export async function createFixedLayoutRtlEpubFixture(): Promise<Buffer> {
   });
 }
 
-function fixedLayoutPage(title: string, contents: string): string {
+export async function createFixedLayoutSpreadEpubFixture(): Promise<Buffer> {
+  const archive = await JSZip.loadAsync(
+    await createFixedLayoutRtlEpubFixture(),
+  );
+  const opfPath = 'OEBPS/content.opf';
+  const navPath = 'OEBPS/nav.xhtml';
+  const opf = await archive.file(opfPath)?.async('string');
+  const nav = await archive.file(navPath)?.async('string');
+  if (!opf || !nav) throw new Error('The spread EPUB fixture is incomplete');
+
+  archive.file(
+    opfPath,
+    opf
+      .replace('omnia-fixed-rtl-e2e', 'omnia-fixed-spread-e2e')
+      .replace('Omnia Fixed RTL Fixture', 'Omnia Fixed Spread Fixture')
+      .replace('<dc:language>ar', '<dc:language>en')
+      .replace('rendition:spread">none', 'rendition:spread">both')
+      .replace('rendition:orientation">portrait', 'rendition:orientation">auto')
+      .replace(
+        'page-progression-direction="rtl"',
+        'page-progression-direction="ltr"',
+      )
+      .replace(
+        '<manifest>',
+        '<manifest>\n    <item id="cover-page" href="cover-page.xhtml" media-type="application/xhtml+xml"/>',
+      )
+      .replace(
+        '<itemref idref="page-1"/>',
+        '<itemref idref="cover-page"/>\n    <itemref idref="page-1" properties="page-spread-left"/>',
+      )
+      .replace(
+        '<itemref idref="page-2"/>',
+        '<itemref idref="page-2" properties="page-spread-right"/>',
+      ),
+  );
+  archive.file(
+    navPath,
+    nav
+      .replace('dir="rtl"', 'dir="ltr"')
+      .replace(
+        '<ol>',
+        '<ol>\n        <li><a href="cover-page.xhtml">Spread cover</a></li>',
+      ),
+  );
+  archive.file(
+    'OEBPS/cover-page.xhtml',
+    fixedLayoutPage('Spread Cover', '<p>Single cover page.</p>', 'ltr'),
+  );
+  archive.file(
+    'OEBPS/page-1.xhtml',
+    fixedLayoutPage(
+      'Fixed Spread Left Page',
+      '<p>Left half of the spread.</p>',
+      'ltr',
+    ),
+  );
+  archive.file(
+    'OEBPS/page-2.xhtml',
+    fixedLayoutPage(
+      'Fixed Spread Right Page',
+      '<p>Right half of the spread.</p>',
+      'ltr',
+    ),
+  );
+  return archive.generateAsync({
+    type: 'nodebuffer',
+    mimeType: 'application/epub+zip',
+  });
+}
+
+function fixedLayoutPage(
+  title: string,
+  contents: string,
+  direction: 'ltr' | 'rtl' = 'rtl',
+): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<html xmlns="http://www.w3.org/1999/xhtml" dir="rtl">
+<html xmlns="http://www.w3.org/1999/xhtml" dir="${direction}">
   <head>
     <title>${title}</title>
     <meta name="viewport" content="width=800,height=1200"/>
