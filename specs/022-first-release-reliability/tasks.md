@@ -1167,7 +1167,7 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T068 — Backlog
 
-- [ ] T068 Verify stale repository and folder selection recovery following a permission change
+- [x] T068 Verify stale repository and folder selection recovery following a permission change
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1180,6 +1180,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+Verification: [Stale provider destinations](../015-sync-stability/sprint-022-stale-destinations.md).
 
 ## T069 — Backlog
 

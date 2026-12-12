@@ -80,6 +80,13 @@ export class SimulatedSyncGateway {
   private readonly gitRepositories: SimulatedGitRepository[];
   private selectedGitRepository: SimulatedGitRepository | null;
   private readonly requests: string[] = [];
+  private selectedMegaFolder = {
+    handle: 'e2e-folder',
+    name: 'Omnia Reader',
+    path: '/Omnia Reader',
+    canWrite: true,
+  };
+  private readonly megaFolders = [this.selectedMegaFolder];
 
   readonly provider: SimulatedSyncProvider;
 
@@ -188,6 +195,28 @@ export class SimulatedSyncGateway {
     return [...this.requests];
   }
 
+  revokeSelectedRepository(): void {
+    if (!this.selectedGitRepository) return;
+    this.selectedGitRepository.canPush = false;
+    this.gitRepositories.push({
+      id: 2,
+      fullName: 'omnia-reader/replacement-library',
+      private: true,
+      defaultBranch: 'main',
+      canPush: true,
+    });
+  }
+
+  revokeSelectedFolder(): void {
+    this.selectedMegaFolder.canWrite = false;
+    this.megaFolders.push({
+      handle: 'replacement-folder',
+      name: 'Replacement',
+      path: '/Replacement',
+      canWrite: true,
+    });
+  }
+
   async handle(route: SimulatedGatewayRoute): Promise<void> {
     const request = route.request();
     const url = new URL(request.url());
@@ -235,14 +264,7 @@ export class SimulatedSyncGateway {
     }
     if (this.provider === 'mega' && path === '/folders') {
       await this.fulfillJson(route, {
-        folders: [
-          {
-            handle: 'e2e-folder',
-            name: 'Omnia Reader',
-            path: '/Omnia Reader',
-            canWrite: true,
-          },
-        ],
+        folders: this.megaFolders,
       });
       return;
     }
@@ -299,6 +321,14 @@ export class SimulatedSyncGateway {
           this.gitRepositories.find(
             (repository) => repository.id === repositoryId,
           ) ?? this.selectedGitRepository;
+      } else {
+        const value: unknown = request.postDataJSON();
+        if (isRecord(value)) {
+          this.selectedMegaFolder =
+            this.megaFolders.find(
+              (folder) => folder.handle === value['handle'],
+            ) ?? this.selectedMegaFolder;
+        }
       }
       await this.fulfillJson(route, this.session());
       return;
@@ -565,12 +595,7 @@ export class SimulatedSyncGateway {
     return {
       authenticated: true,
       account: 'omnia-e2e@example.test',
-      folder: {
-        handle: 'e2e-folder',
-        name: 'Omnia Reader',
-        path: '/Omnia Reader',
-        canWrite: true,
-      },
+      folder: this.selectedMegaFolder,
     };
   }
 

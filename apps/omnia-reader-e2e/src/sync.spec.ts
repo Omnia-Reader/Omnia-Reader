@@ -353,6 +353,79 @@ async function gitSyncSuccessTimestamp(page: Page): Promise<string | null> {
   });
 }
 
+test('recovers a stale GitHub repository selection after write access is revoked', async ({
+  context,
+  page,
+}) => {
+  const gateway = new SimulatedSyncGateway('git');
+  await gateway.install(context);
+  await page.goto('/settings/sync');
+  await selectSyncProvider(page, /^Git \+ LFS/);
+  await expect(page.getByTestId('automatic-sync-status')).toContainText(
+    'Last synced',
+  );
+  gateway.revokeSelectedRepository();
+  await page.getByTestId('connection-settings-toggle').press('Enter');
+  await page
+    .getByRole('button', { name: 'Refresh repositories' })
+    .press('Enter');
+  const repositories = page.getByRole('combobox', {
+    name: 'Git/LFS repository',
+  });
+  await expect(repositories.locator('option[value="1"]')).toBeDisabled();
+  await expect(repositories.locator('option[value="1"]')).toHaveText(
+    'omnia-reader/e2e-library (read-only)',
+  );
+  await repositories.selectOption('2');
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Sync repository set to' }),
+  ).toContainText('Sync repository set to omnia-reader/replacement-library');
+  await expect(page.getByTestId('github-library-status')).toContainText(
+    'Library is up to date',
+  );
+  await expect(
+    page.getByRole('link', { name: 'Open repository', exact: true }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/omnia-reader/replacement-library',
+  );
+});
+
+test('recovers a stale MEGA folder selection after write access is revoked', async ({
+  context,
+  page,
+}) => {
+  const gateway = new SimulatedSyncGateway('mega');
+  await gateway.install(context);
+  await page.goto('/settings/sync');
+  await selectSyncProvider(page, /^MEGA/);
+  await expect(page.getByTestId('automatic-sync-status')).toContainText(
+    'Last synced',
+  );
+  gateway.revokeSelectedFolder();
+  await page.reload();
+  const toggle = page.getByTestId('connection-settings-toggle');
+  await toggle.press('Enter');
+  const folders = page.getByRole('combobox', {
+    name: 'MEGA application folder',
+  });
+  await expect(folders.locator('option[value="e2e-folder"]')).toBeDisabled();
+  await expect(folders.locator('option[value="e2e-folder"]')).toHaveText(
+    '/Omnia Reader (read-only)',
+  );
+  await folders.selectOption('replacement-folder');
+  await expect(
+    page.getByRole('status').filter({ hasText: 'MEGA sync folder set to' }),
+  ).toContainText('MEGA sync folder set to /Replacement.');
+  await expect(page.getByTestId('automatic-sync-status')).toContainText(
+    'Last synced',
+  );
+  await expect(page.getByTestId('global-sync-status')).toHaveAttribute(
+    'aria-label',
+    /MEGA: Synced\..*\/Replacement\./,
+  );
+});
+
 test('recovers when GitHub forbids repository creation', async ({
   context,
   page,
