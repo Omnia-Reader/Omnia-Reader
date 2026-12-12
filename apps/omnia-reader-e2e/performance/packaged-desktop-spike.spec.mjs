@@ -105,7 +105,14 @@ test(
         `Expected one exact release application process, found ${applicationPids.length}`,
       );
 
-      if (files) {
+      if (files && process.env.OMNIA_PACKAGED_FILE_PHASE === 'seed') {
+        const { exercisePackagedSeed } = await import(
+          './packaged-desktop-seed.mjs'
+        );
+        context.diagnostic(
+          JSON.stringify(await exercisePackagedSeed(automation)),
+        );
+      } else if (files) {
         context.diagnostic(
           JSON.stringify(await files.exercisePackagedFiles(automation)),
         );

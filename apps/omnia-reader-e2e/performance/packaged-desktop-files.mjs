@@ -23,7 +23,10 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 export function assertFileSession(env) {
   const phase = env.OMNIA_PACKAGED_FILE_PHASE;
-  assert.ok(phase === 'export' || phase === 'restore', 'unknown file action');
+  assert.ok(
+    phase === 'export' || phase === 'restore' || phase === 'seed',
+    'unknown file action',
+  );
   const owned = dirname(env.OMNIA_PACKAGED_DESKTOP_APPLICATION);
   assert.match(basename(owned), /^omnia-packaged-desktop-[a-zA-Z0-9]{6}$/);
   const root = join(owned, phase);
@@ -146,6 +149,7 @@ async function readArchive(file, pdf) {
 
 export async function exercisePackagedFiles(automation) {
   const phase = assertFileSession(process.env);
+  assert.notEqual(phase, 'seed', 'unexpected seed phase');
   const { createPdfFixture } = await import('../src/publication-fixtures.ts');
   const pdf = createPdfFixture(TITLE);
   const home = process.env.HOME;
