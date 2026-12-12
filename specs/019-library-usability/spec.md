@@ -44,3 +44,11 @@ When importing the exact edition restores an unavailable local copy, show
 editions, new books, and failed files. A second occurrence of the repaired
 edition in the same batch is a duplicate. Repair keeps the edition's identity,
 library membership, and reading state.
+
+## Cancel a multi-file import (sprint #23)
+
+While the library is importing a file and more files are waiting, readers can
+stop the batch from the progress area. The current file finishes its normal
+validation and storage operation. Waiting files do not start. Previously
+imported books stay available, and the result identifies each file that was
+skipped. Cancelling one batch does not affect a later batch.

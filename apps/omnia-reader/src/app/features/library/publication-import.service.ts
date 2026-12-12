@@ -21,6 +21,7 @@ export interface PublicationImportResult {
   duplicates: readonly BookRecord[];
   repaired: readonly BookRecord[];
   failures: readonly PublicationImportFailure[];
+  cancelled?: number;
 }
 
 export interface PublicationImportFailure {
@@ -29,7 +30,10 @@ export interface PublicationImportFailure {
 }
 
 export type PublicationImportOutcome =
-  | { sourceName: string; status: 'added' | 'duplicate' | 'repaired' }
+  | {
+      sourceName: string;
+      status: 'added' | 'duplicate' | 'repaired' | 'cancelled';
+    }
   | (PublicationImportFailure & { status: 'failed' });
 
 interface PublicationImportRetry {
@@ -41,6 +45,7 @@ export interface PublicationImportProgress {
   completed: number;
   total: number;
   currentFile: string | null;
+  cancellationRequested?: true;
 }
 
 export function describePublicationImportFailures(
@@ -82,6 +87,19 @@ export class PublicationImportService {
   readonly error = this.errorState.asReadonly();
   readonly progress = this.progressState.asReadonly();
   readonly outcomes = this.outcomesState.asReadonly();
+
+  cancelActiveBatch(): boolean {
+    const progress = this.progressState();
+    if (
+      !progress?.currentFile ||
+      progress.completed >= progress.total - 1 ||
+      progress.cancellationRequested
+    ) {
+      return false;
+    }
+    this.progressState.set({ ...progress, cancellationRequested: true });
+    return true;
+  }
 
   importPublications(
     sources: readonly BookSource[],
@@ -157,6 +175,7 @@ export class PublicationImportService {
       ),
     );
     for (const [completed, source] of sources.entries()) {
+      if (this.progressState()?.cancellationRequested) break;
       reportProgress({
         completed,
         total: sources.length,
@@ -244,6 +263,11 @@ export class PublicationImportService {
         outcomes.push({ ...failure, status: 'failed' });
       }
     }
+    const completed = outcomes.length;
+    const cancelled = sources.length - completed;
+    for (const source of sources.slice(completed)) {
+      outcomes.push({ sourceName: source.name, status: 'cancelled' });
+    }
     this.outcomesState.set(
       retry
         ? retry.batch.map((outcome, index) =>
@@ -252,7 +276,7 @@ export class PublicationImportService {
         : outcomes,
     );
     reportProgress({
-      completed: sources.length,
+      completed,
       total: sources.length,
       currentFile: null,
     });
@@ -265,7 +289,14 @@ export class PublicationImportService {
         }
       }
     }
-    return { books, added, duplicates, repaired, failures };
+    return {
+      books,
+      added,
+      duplicates,
+      repaired,
+      failures,
+      ...(cancelled > 0 ? { cancelled } : {}),
+    };
   }
 
   async removePublication(book: BookRecord): Promise<void> {

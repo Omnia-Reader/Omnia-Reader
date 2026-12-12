@@ -10,7 +10,11 @@
       >
         Your books
       </p>
-      <h1 class="my-1 text-4xl leading-none font-semibold sm:text-6xl">
+      <h1
+        #libraryHeading
+        tabindex="-1"
+        class="my-1 text-4xl leading-none font-semibold sm:text-6xl"
+      >
         Library
       </h1>
       <p class="m-0 text-stone-600">
@@ -33,9 +37,27 @@
     <p class="mb-4 text-sm text-stone-700" role="status">
       {{ progress.completed }} of {{ progress.total }} files processed.
       @if (progress.currentFile) {
-        Importing {{ progress.currentFile }}…
+        @if (progress.cancellationRequested) {
+          Finishing {{ progress.currentFile }} before stopping…
+        } @else {
+          Importing {{ progress.currentFile }}…
+        }
       }
     </p>
+    @if (
+      progress.currentFile &&
+      progress.completed < progress.total - 1 &&
+      !progress.cancellationRequested
+    ) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="mb-4"
+        (click)="cancelImport(libraryHeading)"
+      >
+        Cancel remaining files
+      </button>
+    }
   }
 
   @if (errorMessage) {
@@ -66,6 +88,9 @@
                 }
                 @case ('repaired') {
                   <span> · Repaired local copy</span>
+                }
+                @case ('cancelled') {
+                  <span> · Skipped</span>
                 }
                 @case ('failed') {
                   <span> · Failed. {{ outcome.message }}</span>

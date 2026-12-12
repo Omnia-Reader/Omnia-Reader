@@ -16,7 +16,10 @@ import { PublicationAssociationService } from './publication-association.service
 import { PublicationEnrichmentService } from './publication-enrichment.service';
 import { PublicationExportService } from './publication-export.service';
 import { PublicationRecoveryService } from './publication-recovery.service';
-import { PublicationImportService } from './publication-import.service';
+import {
+  PublicationImportProgress,
+  PublicationImportService,
+} from './publication-import.service';
 
 describe('LibraryPageComponent', () => {
   const book: BookRecord = {
@@ -60,7 +63,8 @@ describe('LibraryPageComponent', () => {
     pickPublications: vi.fn(),
   };
   const publicationImports = {
-    progress: () => null,
+    progress: vi.fn<() => PublicationImportProgress | null>(),
+    cancelActiveBatch: vi.fn(),
     outcomes: () => [],
     onImported: vi.fn(),
     importPublications: vi.fn(),
@@ -109,6 +113,7 @@ describe('LibraryPageComponent', () => {
     );
     repository.listOpenMembershipReconciliations.mockResolvedValue([]);
     repository.removeBook.mockResolvedValue(undefined);
+    publicationImports.progress.mockReturnValue(null);
     publicationImports.onImported.mockReturnValue(() => undefined);
     publicationImports.importPublications.mockResolvedValue({
       books: [],
@@ -1345,6 +1350,36 @@ describe('LibraryPageComponent', () => {
     expect(document.activeElement).toBe(
       fixture.nativeElement.querySelector('button[id$="-epub"]'),
     );
+  });
+
+  it('allows cancelling queued files and keeps focus in the library', async () => {
+    const active = { completed: 1, total: 3, currentFile: 'active.pdf' };
+    publicationImports.progress.mockReturnValue(active);
+    publicationImports.cancelActiveBatch.mockImplementation(() => {
+      publicationImports.progress.mockReturnValue({
+        ...active,
+        cancellationRequested: true,
+      });
+      return true;
+    });
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const view = fixture.nativeElement as HTMLElement;
+    const cancel = Array.from(view.querySelectorAll('button')).find(
+      (button) => button.textContent.trim() === 'Cancel remaining files',
+    );
+    expect(cancel).toBeDefined();
+    cancel?.focus();
+    cancel?.click();
+    fixture.detectChanges();
+    expect(publicationImports.cancelActiveBatch).toHaveBeenCalledOnce();
+    expect(view.contains(cancel ?? null)).toBe(false);
+    expect(view.querySelector('[role="status"]')?.textContent).toContain(
+      'Finishing active.pdf before stopping',
+    );
+    expect(document.activeElement).toBe(view.querySelector('h1'));
   });
 
   it('reports duplicate and mixed multi-book import outcomes', async () => {

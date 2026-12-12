@@ -12,3 +12,5 @@
 - [x] T010 Verify import, retry, focus, and existing library behavior. See [the verification record](mixed-import-verification.md).
 - [x] T011 Reproduce a missing copy classified as already owned (sprint #22).
 - [x] T012 Report repaired copies separately and verify mixed results and restored readability. See [the verification record](repaired-import-verification.md).
+- [x] T013 Reproduce a batch that cannot be stopped while files remain queued (sprint #23).
+- [x] T014 Cancel at the next file boundary, keep committed books, and verify recovery and focus. See [the verification record](cancel-import-verification.md).

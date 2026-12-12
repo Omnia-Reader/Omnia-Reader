@@ -116,6 +116,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   get importProgress() {
     return this.publicationImports.progress();
   }
+
+  cancelImport(focusTarget: HTMLElement): void {
+    if (this.publicationImports.cancelActiveBatch()) focusTarget.focus();
+  }
   exportingBookId: string | null = null;
   removingBookId: string | null = null;
   addingLogicalBookId: string | null = null;
@@ -1159,6 +1163,15 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 }
 
 function importStatusMessage(result: PublicationImportResult): string | null {
+  const completed = completedImportStatusMessage(result);
+  if (!result.cancelled) return completed;
+  const skipped = `Import stopped. ${result.cancelled} ${result.cancelled === 1 ? 'file' : 'files'} skipped.`;
+  return completed ? `${completed} ${skipped}` : skipped;
+}
+
+function completedImportStatusMessage(
+  result: PublicationImportResult,
+): string | null {
   const added = result.added.length;
   const duplicates = result.duplicates.length;
   const repaired = result.repaired.length;

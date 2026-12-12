@@ -304,8 +304,9 @@ async function initializePublicationIngress(): Promise<void> {
         const result = await publicationImports.importPublications(sources);
         const { books } = result;
         const importError = describePublicationImportFailures(result);
-        if (importError) {
-          publicationImports.reportError(new Error(importError));
+        if (importError || result.cancelled) {
+          if (importError)
+            publicationImports.reportError(new Error(importError));
           await router.navigate(['/library']);
           return;
         }

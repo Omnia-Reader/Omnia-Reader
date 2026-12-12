@@ -182,6 +182,43 @@ describe('PublicationImportService', () => {
     });
   });
 
+  it('finishes the active file, skips waiting files, and clears cancellation for the next batch', async () => {
+    const service = TestBed.inject(PublicationImportService);
+    const active = { ...source, name: 'active.pdf' };
+    const waiting = { ...source, name: 'waiting.pdf' };
+    let complete!: (value: BookRecord) => void;
+    const validation = new Promise<BookRecord>((resolve) => {
+      complete = resolve;
+    });
+    enrichment.validateAndEnrich.mockResolvedValueOnce(book);
+    enrichment.validateAndEnrich.mockReturnValueOnce(validation);
+
+    const result = service.importPublications([source, active, waiting]);
+    await vi.waitFor(() =>
+      expect(service.progress()?.currentFile).toBe(active.name),
+    );
+    try {
+      service.cancelActiveBatch();
+    } finally {
+      complete(book);
+    }
+    await expect(result).resolves.toMatchObject({
+      books: [book, book],
+      cancelled: 1,
+    });
+    expect(repository.importBookWithOutcome).not.toHaveBeenCalledWith(waiting);
+    expect(repository.removeBook).not.toHaveBeenCalled();
+    expect(service.outcomes()).toEqual([
+      { sourceName: source.name, status: 'added' },
+      { sourceName: active.name, status: 'duplicate' },
+      { sourceName: waiting.name, status: 'cancelled' },
+    ]);
+    expect(service.progress()).toBeNull();
+
+    await service.importPublications([waiting]);
+    expect(repository.importBookWithOutcome).toHaveBeenLastCalledWith(waiting);
+  });
+
   it('updates only the selected failed row when two files have the same name', async () => {
     const service = TestBed.inject(PublicationImportService);
     const unreadable = { ...source };

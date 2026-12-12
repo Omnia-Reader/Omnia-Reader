@@ -371,7 +371,7 @@ Existing scope/evidence: [Repaired import verification](../019-library-usability
 
 ## T023 — Backlog
 
-- [ ] T023 Offer cancellation for a multi-file import while keeping books already committed
+- [x] T023 Offer cancellation for a multi-file import while keeping books already committed
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -383,7 +383,7 @@ Acceptance criteria:
 
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
-Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+Existing scope/evidence: [Import cancellation verification](../019-library-usability/cancel-import-verification.md).
 
 ## T024 — Backlog
 

@@ -30,3 +30,9 @@ checks identity and repairs missing binary storage. Keep the existing
 record-only method for callers that do not need classification. The app
 reports the outcome after reader validation. The storage schema and existing
 repair and sync behavior stay the same.
+
+For sprint #23, request cancellation at the serialized import service and
+observe it between files. Keep the current transaction and repository cleanup
+path intact. The library keeps progress and results visible and provides a
+keyboard-operable cancel action. Verify a deferred in-flight operation and a
+subsequent import in unit tests.

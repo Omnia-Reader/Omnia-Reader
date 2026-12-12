@@ -137,3 +137,68 @@ test('shows each mixed import outcome and lets a keyboard user replace one faile
   );
   await expect(page.getByTestId('library-book')).toHaveCount(2);
 });
+
+test('cancels waiting imports by keyboard while keeping the file already processing', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (
+      message: unknown,
+      ...options: unknown[]
+    ) {
+      const send = () => Reflect.apply(post, this, [message, ...options]);
+      if (message instanceof File && message.name === 'keep.pdf') {
+        window.addEventListener('omnia-test-release-import', send, {
+          once: true,
+        });
+      } else {
+        send();
+      }
+    };
+  });
+  await page.goto('/library');
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import books' }).click();
+  await (
+    await picker
+  ).setFiles([
+    {
+      name: 'keep.pdf',
+      mimeType: 'application/pdf',
+      buffer: createPdfFixture(),
+    },
+    {
+      name: 'skip.epub',
+      mimeType: 'application/epub+zip',
+      buffer: await createEpubFixture(),
+    },
+  ]);
+
+  const cancel = page.getByRole('button', { name: 'Cancel remaining files' });
+  await cancel.focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Library', exact: true }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Finishing keep.pdf' }),
+  ).toBeVisible();
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event('omnia-test-release-import')),
+  );
+
+  const rows = page
+    .getByRole('region', { name: 'Import results' })
+    .getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText(/keep\.pdf.*Added/s);
+  await expect(rows.nth(1)).toContainText(/skip\.epub.*Skipped/s);
+  await expect(page.getByTestId('library-status')).toContainText(
+    '1 file skipped',
+  );
+  await expect(page.getByTestId('library-book')).toHaveCount(1);
+  await expect(
+    page.getByRole('heading', { name: 'Omnia PDF Fixture' }),
+  ).toBeVisible();
+});
