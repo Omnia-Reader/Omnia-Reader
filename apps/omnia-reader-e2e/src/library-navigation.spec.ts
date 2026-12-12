@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createEpubFixture, createPdfFixture } from './publication-fixtures';
 
 test('keeps focus in the mobile navigation and returns it on dismissal', async ({
@@ -205,7 +205,7 @@ test('cancels waiting imports by keyboard while keeping the file already process
 
 test('restores the filtered library and its opening control on return from the reader', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto('/library');
   const picker = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import books' }).click();
@@ -243,7 +243,7 @@ test('restores the filtered library and its opening control on return from the r
   await open.focus();
   await page.keyboard.press('Enter');
   await expect(pageStatus).toHaveText('Page 2 of 2');
-  await page.getByRole('link', { name: 'Library', exact: true }).click();
+  await returnThroughLibraryLink(page, testInfo.project.use.isMobile);
   await expect(search).toHaveValue('Omnia PDF');
   await expect(readingStatus).toHaveValue('finished');
   await expect(cards).toHaveCount(1);
@@ -261,9 +261,16 @@ test('restores the filtered library and its opening control on return from the r
   await expect(pageStatus).toHaveText('Page 2 of 2');
   await page.getByRole('slider', { name: 'Book progress' }).fill('0');
   await expect(pageStatus).toHaveText('Page 1 of 2');
-  await page.getByRole('link', { name: 'Library', exact: true }).click();
+  await returnThroughLibraryLink(page, testInfo.project.use.isMobile);
   await expect(search).toHaveValue('Omnia PDF');
   await expect(readingStatus).toHaveValue('finished');
   await expect(cards).toHaveCount(0);
   await expect(search).toBeFocused();
 });
+
+async function returnThroughLibraryLink(page: Page, mobile?: boolean) {
+  if (mobile) {
+    await page.getByRole('button', { name: 'Toggle app navigation' }).click();
+  }
+  await page.getByRole('link', { name: 'Library', exact: true }).click();
+}

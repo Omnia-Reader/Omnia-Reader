@@ -34,3 +34,10 @@ Run against the production preview with each of `chromium`, `firefox`, and
 ```sh
 BASE_URL=http://localhost:4403 FIREFOX_E2E=1 npx playwright test --config apps/omnia-reader-e2e/playwright.config.ts --project="$BROWSER" --workers=1 --retries=0 --trace=retain-on-failure --reporter=line library-navigation.spec.ts -g 'restores the filtered library|keeps focus in the mobile navigation|keeps format actions usable'
 ```
+
+The hosted [mobile Chromium](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48904124575/job/150403879977)
+and [mobile WebKit](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48904124575/job/150403879969)
+jobs showed that the test tried to click the Library link with the mobile
+navigation drawer closed. The test now opens the drawer on mobile. Against the
+same production build, the corrected scenario passed in mobile Chromium and
+mobile WebKit with zero retries and without application changes.
