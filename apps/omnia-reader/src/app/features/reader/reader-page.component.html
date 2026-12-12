@@ -13,7 +13,7 @@
   @if (immersiveMode) {
     <button
       data-testid="immersive-toolbar-reveal"
-      class="peer absolute top-0 right-0 left-0 z-30 block h-2 cursor-default border-0 bg-transparent p-0 [@media(hover:none)]:h-11 [@media(pointer:coarse)]:h-11"
+      class="peer absolute top-0 right-0 left-0 z-30 block h-2 cursor-default border-0 bg-transparent p-0 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-700 [@media(hover:none)]:h-11 [@media(pointer:coarse)]:h-11"
       type="button"
       aria-label="Show reader controls"
       aria-controls="reader-toolbar"
@@ -47,6 +47,7 @@
         ? 'inset 0 -1px 0 #a8b4c3, 0 2px 12px rgb(15 23 42 / 14%)'
         : null
     "
+    (focusin)="showImmersiveToolbar()"
     (focusout)="onReaderToolbarFocusOut($event)"
     (mouseleave)="hideImmersiveToolbar()"
   >

@@ -1043,6 +1043,8 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
 
+Desktop automation: [Immersive keyboard verification](../034-immersive-keyboard/verification.md). Manual assistive technology remains pending.
+
 ## T061 — Backlog
 
 - [ ] T061 Test provider switching with queued changes and verify that destination-specific status and history stay scoped

@@ -2269,8 +2269,9 @@ test('imports an EPUB, navigates chapters, and blocks publication scripts', asyn
   await installMockReaderFullscreen(page);
   await page
     .getByRole('button', { name: 'Enter immersive reading mode' })
-    .click();
+    .press('Enter');
   await expect(readerRoot).toHaveAttribute('data-immersive-mode', 'true');
+  await expect(readerRoot).toBeFocused();
   await expect(readerRoot).toHaveClass(/grid-rows-\[minmax\(0,1fr\)_auto\]/);
   const readerToolbar = page.getByTestId('reader-toolbar');
   const toolbarReveal = page.getByTestId('immersive-toolbar-reveal');
@@ -2327,13 +2328,27 @@ test('imports an EPUB, navigates chapters, and blocks publication scripts', asyn
   await expect(readerToolbar).toHaveClass(/translate-y-0/);
   await page.getByRole('button', { name: 'Hide reader controls' }).click();
   await expect(readerToolbar).toHaveAttribute('aria-hidden', 'true');
-  await toolbarReveal.focus();
+  await readerRoot.focus();
+  await page.keyboard.press('Tab');
+  await expect(toolbarReveal).toBeFocused();
+  await expect(toolbarReveal).toHaveCSS('opacity', '1');
+  await expect(toolbarReveal).toHaveCSS('outline-style', 'solid');
   await expect(readerToolbar).not.toHaveAttribute('aria-hidden');
   await page.keyboard.press('Tab');
   await expect(tocButton).toBeFocused();
+  await page.keyboard.press('Shift+/');
+  const immersiveShortcuts = page.getByRole('dialog', {
+    name: 'Keyboard shortcuts',
+  });
+  await expect(immersiveShortcuts).toBeVisible();
+  await expect(immersiveShortcuts).toContainText('Turn pages');
+  await page.keyboard.press('Escape');
+  await expect(immersiveShortcuts).toBeHidden();
+  await expect(tocButton).toBeFocused();
+  await expect(readerToolbar).not.toHaveAttribute('aria-hidden');
   await page
     .getByRole('button', { name: 'Exit immersive reading mode' })
-    .click();
+    .press('Enter');
   await expect(readerRoot).not.toHaveAttribute('data-immersive-mode');
   const [tocButtonBox, searchButtonBox] = await Promise.all([
     tocButton.boundingBox(),
