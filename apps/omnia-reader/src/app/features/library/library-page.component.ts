@@ -137,6 +137,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   resultSummary = '0 books';
   loading = true;
   importing = false;
+  importSummary = '';
   readonly importOutcomes = this.publicationImports.outcomes;
   get importProgress() {
     return this.publicationImports.progress();
@@ -215,6 +216,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   async importBooks(focusTarget?: { focus(): void }): Promise<void> {
     if (this.importing) return;
+    const initialFocus = this.document.activeElement;
     this.importing = true;
     this.errorMessage = null;
     this.statusMessage = null;
@@ -235,6 +237,21 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       await this.reload();
       this.statusMessage = importStatusMessage(result);
       this.errorMessage = describePublicationImportFailures(result);
+      if (this.destroyed) return;
+      this.importSummary = [this.statusMessage, this.errorMessage]
+        .filter(Boolean)
+        .join(' ');
+      afterNextRender(
+        {
+          write: () => {
+            const active = this.document.activeElement;
+            if (active === this.document.body || active === initialFocus) {
+              this.document.getElementById('import-results-heading')?.focus();
+            }
+          },
+        },
+        { injector: this.injector },
+      );
     } catch (error) {
       this.errorMessage =
         error instanceof Error ? error.message : 'The import failed';
@@ -260,6 +277,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         this.errorMessage = 'Choose one replacement file at a time.';
         return;
       }
+      // A retry only describes the replacement, not the entire batch.
+      this.importSummary = '';
       const result = await this.publicationImports.retryPublication(
         batch,
         index,

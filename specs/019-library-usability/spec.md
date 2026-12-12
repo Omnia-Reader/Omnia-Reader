@@ -121,3 +121,10 @@ Cancelling the import, exact-file replacement, or backup restore picker leaves
 existing editions and their reading data intact. The import and restore buttons
 regain focus; replacement returns focus to the affected format badge. Keep
 the previous import result available when no new file was selected.
+
+## Desktop screen reader import completion (#9)
+
+After a file selection completes, keyboard users must be able to locate the
+result and hear the outcome without searching from the top of the library.
+Preserve focus if they have moved to another control while import was busy.
+Cancelling the picker or stopping a batch must retain its existing target.

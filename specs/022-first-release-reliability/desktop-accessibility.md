@@ -1,9 +1,10 @@
 # Desktop accessibility pass for #9 and #60
 
-**Awaiting a human reviewer.** The fixture selector below located five
-Chromium cases in four files at 433999eb918a711c06deb82f67dbe45649ddd224.
-The desktop environment had no Orca executable. No spoken feedback or
-native fullscreen behavior was verified. Android and TalkBack are deferred.
+**Awaiting a human reviewer.** The original fixture selection used
+433999eb918a711c06deb82f67dbe45649ddd224. Later checks recorded
+[Orca speech output](../019-library-usability/sprint-022-orca.md) and
+[native fullscreen behavior](../034-immersive-keyboard/desktop-fullscreen.md).
+Android and TalkBack are deferred.
 
 ## Prepare a disposable session
 

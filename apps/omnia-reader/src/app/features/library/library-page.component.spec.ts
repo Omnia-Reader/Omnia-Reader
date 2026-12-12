@@ -17,6 +17,7 @@ import { PublicationEnrichmentService } from './publication-enrichment.service';
 import { PublicationExportService } from './publication-export.service';
 import { PublicationRecoveryService } from './publication-recovery.service';
 import {
+  PublicationImportOutcome,
   PublicationImportProgress,
   PublicationImportService,
 } from './publication-import.service';
@@ -70,7 +71,7 @@ describe('LibraryPageComponent', () => {
   const publicationImports = {
     progress: vi.fn<() => PublicationImportProgress | null>(),
     cancelActiveBatch: vi.fn(),
-    outcomes: () => [],
+    outcomes: vi.fn<() => PublicationImportOutcome[]>(),
     onImported: vi.fn(),
     importPublications: vi.fn(),
     removePublication: vi.fn(),
@@ -119,6 +120,7 @@ describe('LibraryPageComponent', () => {
     repository.listOpenMembershipReconciliations.mockResolvedValue([]);
     repository.removeBook.mockResolvedValue(undefined);
     publicationImports.progress.mockReturnValue(null);
+    publicationImports.outcomes.mockReturnValue([]);
     publicationImports.onImported.mockReturnValue(() => undefined);
     publicationImports.importPublications.mockResolvedValue({
       books: [],
@@ -1596,6 +1598,36 @@ describe('LibraryPageComponent', () => {
     );
     expect(document.activeElement).toBe(view.querySelector('h1'));
   });
+
+  it.each([false, true])(
+    'returns lost focus to import results without overriding navigation (moved: %s)',
+    async (moved) => {
+      const fixture = TestBed.createComponent(LibraryPageComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const otherTarget = root.querySelector<HTMLElement>('#library-heading');
+      expect(otherTarget).not.toBeNull();
+      platform.pickPublications.mockResolvedValueOnce([ownedBookSource]);
+      publicationImports.outcomes.mockReturnValue([
+        { sourceName: book.fileName, status: 'added' },
+      ]);
+      publicationImports.importPublications.mockResolvedValueOnce({
+        books: [book],
+        added: [book],
+        duplicates: [],
+        repaired: [],
+        failures: [],
+      });
+      const pending = fixture.componentInstance.importBooks();
+      if (moved) otherTarget?.focus();
+      await pending;
+      fixture.detectChanges();
+      const heading = root.querySelector('#import-results-heading');
+      expect(heading).not.toBeNull();
+      expect(document.activeElement).toBe(moved ? otherTarget : heading);
+    },
+  );
 
   it('reports duplicate and mixed multi-book import outcomes', async () => {
     const fixture = TestBed.createComponent(LibraryPageComponent);

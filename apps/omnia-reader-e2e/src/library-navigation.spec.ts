@@ -162,7 +162,7 @@ test('shows each mixed import outcome and lets a keyboard user replace one faile
 }) => {
   await page.goto('/library');
   const picker = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Import books' }).click();
+  await page.getByRole('button', { name: 'Import books' }).press('Enter');
   const pdf = { mimeType: 'application/pdf', buffer: createPdfFixture() };
   await (
     await picker
@@ -173,6 +173,9 @@ test('shows each mixed import outcome and lets a keyboard user replace one faile
   ]);
 
   const results = page.getByRole('region', { name: 'Import results' });
+  const heading = results.getByRole('heading', { name: 'Import results' });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveAccessibleDescription(/added.*broken\.pdf/is);
   const rows = results.getByRole('listitem');
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText(/new\.pdf.*Added/s);
@@ -184,7 +187,8 @@ test('shows each mixed import outcome and lets a keyboard user replace one faile
   const retry = results.getByRole('button', {
     name: 'Choose replacement for broken.pdf',
   });
-  await retry.focus();
+  await page.keyboard.press('Tab');
+  await expect(retry).toBeFocused();
   const cancelled = page.waitForEvent('filechooser');
   await page.keyboard.press('Enter');
   await (await cancelled).setFiles([]);

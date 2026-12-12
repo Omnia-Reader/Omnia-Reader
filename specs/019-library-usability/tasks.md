@@ -31,3 +31,8 @@
 - [x] T029 Add multilingual title and author fixtures with mixed scripts and verify filtered results in browsers (sprint #37). See [the verification record](multilingual-search-verification.md).
 - [x] T030 Exercise cancelled import, replacement, and restore file selection (sprint #38).
 - [x] T031 Fix import and restore focus return. See [the verification record](picker-cancellation-verification.md).
+
+## Desktop screen reader import completion (#9)
+
+- [x] Reproduce the missing result focus and preserve deliberate navigation.
+- [x] Verify keyboard success, mixed results and cancellation across desktop engines and inspect Orca output.

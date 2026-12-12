@@ -82,3 +82,12 @@ For sprint #38, exercise the browser file input's cancellation event for all
 three entry points. Simulate focus leaving the app while the picker is open
 and verify the action's focus target and unchanged library state. Record
 native file-dialog acceptance separately.
+
+## Desktop screen reader import completion (#9)
+
+The private Orca session returned focus to the document body on import and
+did not announce the new result. Exercise real focus loss in a browser and
+unit-test both completion and independent navigation. Focus the rendered
+result heading when the disabled launch control has lost focus. Associate
+the batch summary with that heading without placing every result in a live
+region. Repeat the keyboard check with Orca and verify cancellation.

@@ -74,9 +74,17 @@
   @if (importOutcomes(); as outcomes) {
     @if (outcomes.length > 0) {
       <section class="my-4" aria-labelledby="import-results-heading">
-        <h2 id="import-results-heading" class="text-base font-semibold">
+        <h2
+          id="import-results-heading"
+          tabindex="-1"
+          [attr.aria-describedby]="importSummary ? 'import-summary' : null"
+          class="text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+        >
           Import results
         </h2>
+        @if (importSummary) {
+          <span hidden id="import-summary">{{ importSummary }}</span>
+        }
         <ul class="list-disc space-y-2 pl-5 text-sm">
           @for (outcome of outcomes; track $index) {
             <li #row tabindex="-1" class="wrap-anywhere">
