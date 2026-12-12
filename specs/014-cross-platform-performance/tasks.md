@@ -155,6 +155,6 @@ Each story lands as an independently testable driver whose live state is either 
 
 - [x] Verify deterministic fixture timestamps, per-distribution statistics, exact counts, incomplete runs and error rejection.
 - [x] Add isolated first-process-open, warm-reopen and both format-switch measurements with source/runtime/artifact identity.
-- [ ] Run a functional smoke and all six full distributions, retain raw evidence, and state supplemental-only scope and unavailable gates.
+- [x] Run a functional smoke and all six full distributions, retain raw evidence, and state supplemental-only scope and unavailable gates.
 
-Evidence: [Supplemental reference reader timings](sprint-022-reader-lifecycle.md). The full benchmark remains pending.
+Evidence: [Supplemental reference reader timings](sprint-022-reader-lifecycle.md). The full clean-commit benchmark passed; the record retains raw supplemental observations.

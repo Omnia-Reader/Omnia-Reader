@@ -1507,7 +1507,7 @@ Verification: [Production build-size inventory](../012-performance-evidence-core
 
 ## T088 — Backlog
 
-- [ ] T088 Benchmark cold open, warm reopen, and repeated format switching on the reference EPUB and PDF corpus
+- [x] T088 Benchmark cold open, warm reopen, and repeated format switching on the reference EPUB and PDF corpus
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1519,6 +1519,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+Verification: [Supplemental reference reader timings and raw results](../014-cross-platform-performance/sprint-022-reader-lifecycle.md).
 
 ## T089 — Backlog
 
