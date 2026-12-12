@@ -52,3 +52,11 @@ stop the batch from the progress area. The current file finishes its normal
 validation and storage operation. Waiting files do not start. Previously
 imported books stay available, and the result identifies each file that was
 skipped. Cancelling one batch does not affect a later batch.
+
+## Return to a filtered library (sprint #24)
+
+When a reader opens a book from the library and returns, restore the search
+text and reading-status filter. Return focus to the card action used to open
+the book if it is still visible. If the result changed while reading and the
+card has left the filtered list, keep the filter and focus the search field
+or the library heading when no search field is present.

@@ -1,10 +1,12 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   OnDestroy,
   OnInit,
   inject,
+  Injector,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -39,6 +41,10 @@ import {
   summarizeReadingProgress,
 } from './library-view';
 import { PublicationEnrichmentService } from './publication-enrichment.service';
+import {
+  LibraryReturnSnapshot,
+  LibraryReturnState,
+} from './library-return-state';
 import { PublicationAssociationService } from './publication-association.service';
 import { PublicationExportService } from './publication-export.service';
 import {
@@ -86,6 +92,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   private readonly associations = inject(PublicationAssociationService);
   private readonly recovery = inject(PublicationRecoveryService);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly returnState = inject(LibraryReturnState);
   private readonly initialViewPreferences = loadLibraryViewPreferences();
   private removeImportListener: (() => void) | null = null;
   private readonly enrichmentInFlight = new Set<string>();
@@ -135,10 +143,41 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly formatOrder: readonly PublicationFormat[] = ['epub', 'pdf'];
 
   async ngOnInit(): Promise<void> {
+    const snapshot = this.returnState.pending;
+    this.returnState.pending = undefined;
+    if (snapshot) {
+      this.searchQuery = snapshot.searchQuery;
+      this.readingStatus = snapshot.readingStatus;
+    }
     this.removeImportListener = this.publicationImports.onImported(() => {
       void this.reload();
     });
     await this.reload();
+    if (snapshot && !this.destroyed) {
+      afterNextRender(
+        {
+          earlyRead: () => this.libraryReturnControl(snapshot),
+          write: (control) => control?.focus(),
+        },
+        { injector: this.injector },
+      );
+    }
+  }
+
+  private libraryReturnControl(
+    snapshot: LibraryReturnSnapshot,
+  ): HTMLElement | null {
+    const { control, logicalBookId } = snapshot;
+    return (
+      (control === 'card'
+        ? null
+        : this.document.getElementById(
+            `format-eye-${logicalBookId}-${control}`,
+          )) ??
+      this.document.getElementById(`library-open-${logicalBookId}`) ??
+      this.document.getElementById('library-search') ??
+      this.document.getElementById('library-heading')
+    );
   }
 
   ngOnDestroy(): void {
@@ -515,10 +554,12 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   async readFormat(
     card: LogicalLibraryCard,
     format: PublicationFormat,
+    control: 'card' | PublicationFormat = format,
   ): Promise<void> {
     const variant = card.variants[format];
     if (!variant) return;
     const opened = await this.repository.openHealthyVariant(variant.id);
+    if (this.destroyed || this.returnState.pending) return;
     if (opened.availability.status !== 'healthy') {
       this.availability = new Map(this.availability).set(
         variant.id,
@@ -532,9 +573,23 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       await this.probeSynchronizedRecovery(variant);
       return;
     }
-    await this.router.navigate(['/reader', variant.id], {
-      queryParams: { explicitFormat: 1 },
-    });
+    const snapshot: LibraryReturnSnapshot = {
+      searchQuery: this.searchQuery,
+      readingStatus: this.readingStatus,
+      logicalBookId: card.id,
+      control,
+    };
+    this.returnState.pending = snapshot;
+    let navigated = false;
+    try {
+      navigated = await this.router.navigate(['/reader', variant.id], {
+        queryParams: { explicitFormat: 1 },
+      });
+    } finally {
+      if (!navigated && this.returnState.pending === snapshot) {
+        this.returnState.pending = undefined;
+      }
+    }
   }
 
   async openPreferredFormat(card: LogicalLibraryCard): Promise<void> {
@@ -544,7 +599,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.changeDetector.markForCheck();
       return;
     }
-    await this.readFormat(card, format);
+    await this.readFormat(card, format, 'card');
   }
 
   isPreferredFormat(

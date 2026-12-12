@@ -387,7 +387,7 @@ Existing scope/evidence: [Import cancellation verification](../019-library-usabi
 
 ## T024 — Backlog
 
-- [ ] T024 Preserve the active search, filters, and focused card when returning from the reader
+- [x] T024 Preserve the active search, filters, and focused card when returning from the reader
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -399,7 +399,7 @@ Acceptance criteria:
 
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
-Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+Existing scope/evidence: [Library return verification](../019-library-usability/library-return-verification.md).
 
 ## T025 — Backlog
 

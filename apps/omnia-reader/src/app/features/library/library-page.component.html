@@ -12,6 +12,7 @@
       </p>
       <h1
         #libraryHeading
+        id="library-heading"
         tabindex="-1"
         class="my-1 text-4xl leading-none font-semibold sm:text-6xl"
       >
@@ -386,6 +387,7 @@
             >
               <button
                 type="button"
+                [id]="'library-open-' + book.id"
                 [class]="
                   viewMode === 'grid'
                     ? 'block w-full cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-violet-600'

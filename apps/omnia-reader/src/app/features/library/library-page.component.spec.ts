@@ -1352,6 +1352,30 @@ describe('LibraryPageComponent', () => {
     );
   });
 
+  it('keeps the original reader navigation when the opening control is activated twice', async () => {
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    await vi.waitFor(() => expect(component.displayedBooks).toHaveLength(1));
+    const [card] = component.displayedBooks;
+    const router = TestBed.inject(Router);
+    let finish!: (navigated: boolean) => void;
+    vi.spyOn(router, 'navigate').mockReturnValueOnce(
+      new Promise<boolean>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const first = component.openPreferredFormat(card);
+    try {
+      await vi.waitFor(() => expect(router.navigate).toHaveBeenCalledOnce());
+      await component.readFormat(card, 'epub');
+      expect(router.navigate).toHaveBeenCalledOnce();
+    } finally {
+      finish(true);
+      await first;
+    }
+  });
+
   it('allows cancelling queued files and keeps focus in the library', async () => {
     const active = { completed: 1, total: 3, currentFile: 'active.pdf' };
     publicationImports.progress.mockReturnValue(active);

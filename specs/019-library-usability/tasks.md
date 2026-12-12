@@ -14,3 +14,5 @@
 - [x] T012 Report repaired copies separately and verify mixed results and restored readability. See [the verification record](repaired-import-verification.md).
 - [x] T013 Reproduce a batch that cannot be stopped while files remain queued (sprint #23).
 - [x] T014 Cancel at the next file boundary, keep committed books, and verify recovery and focus. See [the verification record](cancel-import-verification.md).
+- [x] T015 Reproduce lost search, filter, and focus on return from the reader (sprint #24).
+- [x] T016 Restore the library state, keep focus usable when the result changes, and verify in browsers. See [the verification record](library-return-verification.md).

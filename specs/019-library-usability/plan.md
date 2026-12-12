@@ -36,3 +36,9 @@ observe it between files. Keep the current transaction and repository cleanup
 path intact. The library keeps progress and results visible and provides a
 keyboard-operable cancel action. Verify a deferred in-flight operation and a
 subsequent import in unit tests.
+
+For sprint #24, keep one in-memory snapshot of the library search, filter, and
+opening control. Capture it only on an attempt to open a readable book and
+restore it on return after the cards have loaded. Use the existing logical
+book identity and format-badge IDs for focus. Verify ordinary library navigation
+and browser Back in the production preview.

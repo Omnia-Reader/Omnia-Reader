@@ -202,3 +202,68 @@ test('cancels waiting imports by keyboard while keeping the file already process
     page.getByRole('heading', { name: 'Omnia PDF Fixture' }),
   ).toBeVisible();
 });
+
+test('restores the filtered library and its opening control on return from the reader', async ({
+  page,
+}) => {
+  await page.goto('/library');
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import books' }).click();
+  await (
+    await picker
+  ).setFiles([
+    {
+      name: 'return.pdf',
+      mimeType: 'application/pdf',
+      buffer: createPdfFixture(),
+    },
+    {
+      name: 'other.epub',
+      mimeType: 'application/epub+zip',
+      buffer: await createEpubFixture(),
+    },
+  ]);
+  const cards = page.getByTestId('library-book');
+  await expect(cards).toHaveCount(2);
+  const open = page.getByRole('button', {
+    name: 'Open Omnia PDF Fixture in its preferred format',
+  });
+  await open.click();
+  const pageStatus = page.getByTestId('reader-page-status');
+  await expect(pageStatus).toHaveText('Page 1 of 2');
+  await page.getByRole('slider', { name: 'Book progress' }).fill('100');
+  await expect(pageStatus).toHaveText('Page 2 of 2');
+  await page.goBack();
+
+  const search = page.getByLabel('Search library');
+  const readingStatus = page.getByLabel('Reading status');
+  await search.fill('Omnia PDF');
+  await readingStatus.selectOption('finished');
+  await expect(cards).toHaveCount(1);
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(pageStatus).toHaveText('Page 2 of 2');
+  await page.getByRole('link', { name: 'Library', exact: true }).click();
+  await expect(search).toHaveValue('Omnia PDF');
+  await expect(readingStatus).toHaveValue('finished');
+  await expect(cards).toHaveCount(1);
+  await expect(open).toBeFocused();
+
+  const resume = cards.getByRole('button', { name: /Resume PDF/ });
+  await resume.click();
+  await expect(pageStatus).toHaveText('Page 2 of 2');
+  await page.goBack();
+  await expect(search).toHaveValue('Omnia PDF');
+  await expect(readingStatus).toHaveValue('finished');
+  await expect(resume).toBeFocused();
+
+  await resume.click();
+  await expect(pageStatus).toHaveText('Page 2 of 2');
+  await page.getByRole('slider', { name: 'Book progress' }).fill('0');
+  await expect(pageStatus).toHaveText('Page 1 of 2');
+  await page.getByRole('link', { name: 'Library', exact: true }).click();
+  await expect(search).toHaveValue('Omnia PDF');
+  await expect(readingStatus).toHaveValue('finished');
+  await expect(cards).toHaveCount(0);
+  await expect(search).toBeFocused();
+});
