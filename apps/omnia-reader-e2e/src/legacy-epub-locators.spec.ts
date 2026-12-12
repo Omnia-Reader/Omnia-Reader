@@ -9,6 +9,7 @@ interface LegacyCapture {
   readonly progress: readonly Record<string, unknown>[];
   readonly bookmarks: readonly { label: string }[];
   readonly annotations: readonly {
+    id: string;
     note: string;
     locator: {
       href: string;
@@ -215,6 +216,86 @@ test('retries an annotation save from the keyboard and reopens the saved note', 
     .press('Enter');
   await page.getByRole('button', { name: 'Edit annotation' }).press('Enter');
   await expect(note).toHaveValue(draft);
+});
+
+test('exports the shown annotations as UTF-8 and includes all only when unfiltered', async ({
+  page,
+}) => {
+  const captured = await importLegacyBook(page);
+  const [original] = captured.annotations;
+  const note = 'Caffè 東京 — café ☕';
+  const otherNote = 'Outside the selected export';
+  const otherQuote = 'Only in the unfiltered file';
+  await restoreLegacyRecords(page, {
+    ...captured,
+    annotations: [
+      { ...original, note },
+      {
+        ...original,
+        id: '676ceccc-d87c-4da5-8e42-484a63f5d318',
+        locator: {
+          ...original.locator,
+          text: { highlight: otherQuote },
+        },
+        note: otherNote,
+      },
+    ],
+  });
+  await page.reload();
+  await openLibraryPublication(page, 'Omnia EPUB Fixture', {
+    navigateToLibrary: false,
+  });
+  await page.evaluate(() => {
+    Object.defineProperty(globalThis, 'showSaveFilePicker', {
+      value: undefined,
+      configurable: true,
+    });
+  });
+  await page
+    .getByRole('button', { name: 'Toggle highlights and notes' })
+    .press('Enter');
+  const panel = page.getByRole('complementary', {
+    name: 'Highlights and notes',
+  });
+  const summary = panel.getByTestId('annotation-result-summary');
+  const filter = panel.getByRole('searchbox', { name: 'Find in this book' });
+  const utf8 = new TextDecoder('utf-8', { fatal: true });
+  await expect(summary).toHaveText('2 annotations');
+  await filter.fill('東京');
+  await expect(summary).toHaveText('1 of 2 shown');
+  const downloadSelected = page.waitForEvent('download');
+  await panel
+    .getByRole('button', { name: 'Export 1 shown annotation as Markdown' })
+    .press('Enter');
+  const selectedFile = await downloadSelected;
+  // WebKit can use underscores in the browser's suggested download filename.
+  expect(selectedFile.suggestedFilename()).toMatch(
+    /^Omnia(?: EPUB Fixture|_EPUB_Fixture)-highlights-and-notes\.md$/,
+  );
+  const selected = utf8.decode(await readFile(await selectedFile.path()));
+  expect(selected).toContain('# Highlights and notes — Omnia EPUB Fixture');
+  expect(selected).toContain('**Annotations:** 1');
+  expect(selected).toContain(`> ${original.locator.text.highlight}`);
+  expect(selected).toContain(`> ${note}`);
+  expect(selected).not.toContain(otherNote);
+  expect(selected).not.toContain(otherQuote);
+  await expect(filter).toHaveValue('東京');
+  await expect(summary).toHaveText('1 of 2 shown');
+
+  await panel
+    .getByRole('button', { name: 'Clear annotation search' })
+    .press('Enter');
+  const downloadAll = page.waitForEvent('download');
+  await panel
+    .getByRole('button', { name: 'Export 2 shown annotations as Markdown' })
+    .press('Enter');
+  const allFile = await downloadAll;
+  expect(allFile.suggestedFilename()).toBe(selectedFile.suggestedFilename());
+  const all = utf8.decode(await readFile(await allFile.path()));
+  expect(all).toContain('**Annotations:** 2');
+  expect(all).toContain(`> ${note}`);
+  expect(all).toContain(`> ${otherNote}`);
+  expect(all).toContain(`> ${otherQuote}`);
 });
 
 async function importLegacyBook(page: Page): Promise<LegacyCapture> {

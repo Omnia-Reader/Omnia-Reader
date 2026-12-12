@@ -11,3 +11,9 @@
 - [x] Reproduce missing saving, saved, and retry feedback with a deferred storage write.
 - [x] Keep the edit after a failed save and verify successful keyboard retry.
 - [x] Verify normal browser annotation flows and local persistence.
+
+## T058
+
+- [x] Verify browser download filenames and strict UTF-8 content.
+- [x] Verify that the selected export contains only matching annotations.
+- [x] Verify that clearing the filter restores the complete Markdown export.

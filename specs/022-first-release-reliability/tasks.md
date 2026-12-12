@@ -993,7 +993,7 @@ Verification: [Annotation save feedback](../018-annotation-review-fixes/save-fee
 
 ## T058 — Backlog
 
-- [ ] T058 Verify annotation export filename, UTF-8 content, and selected scope on all three engines
+- [x] T058 Verify annotation export filename, UTF-8 content, and selected scope on all three engines
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -1006,6 +1006,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/018-annotation-review-fixes/spec.md](../../specs/018-annotation-review-fixes/spec.md).
+
+Verification: [Annotation Markdown export](../018-annotation-review-fixes/export-verification.md).
 
 ## T059 — Backlog
 
