@@ -1,11 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { libraryFormatAction } from './library-format-menu';
+import { isExpectedPublicationSecurityConsoleMessage } from './browser-failure-helpers';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   canonicalRecoveryInventory,
   clearStoredPublicationBinaries,
+  publicationBinaryEvidence,
 } from './canonical-recovery-inventory';
+import { openLibraryPublication } from './reader-state-helpers';
 import {
   createEpubFixture,
   createMalformedPdfFixture,
@@ -24,7 +27,10 @@ test.beforeEach(async ({ page }) => {
   const failures: string[] = [];
   browserFailures.set(page, failures);
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    if (
+      message.type() === 'error' &&
+      !isExpectedPublicationSecurityConsoleMessage(message.text())
+    ) {
       failures.push(`console: ${message.text()}`);
     }
   });
@@ -719,6 +725,52 @@ test('preserves local state when backup restore exceeds quota and retries', asyn
   await expect(page.getByTestId('reader-page-status')).toHaveText(
     'Page 1 of 2',
   );
+});
+
+test('stores exact publication bytes in IndexedDB and reopens both formats without OPFS', async ({
+  page,
+}) => {
+  expect(await page.evaluate(() => typeof navigator.storage.getDirectory)).toBe(
+    'undefined',
+  );
+  await page.goto('/library');
+  const pdf = createPdfFixture();
+  const epub = await createEpubFixture();
+  await importPublication(page, {
+    name: 'fallback.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  });
+  await expect(page.getByTestId('library-book')).toHaveCount(1);
+  await importPublication(page, {
+    name: 'fallback.epub',
+    mimeType: 'application/epub+zip',
+    buffer: epub,
+  });
+  await expect(page.getByTestId('library-book')).toHaveCount(2);
+  const expected = [pdf, epub]
+    .map((buffer) => {
+      const sha256 = createHash('sha256').update(buffer).digest('hex');
+      return { bookId: `sha256:${sha256}`, sha256, size: buffer.length };
+    })
+    .sort((left, right) => left.bookId.localeCompare(right.bookId));
+  expect(await publicationBinaryEvidence(page)).toEqual(expected);
+  await page.reload();
+  expect(await publicationBinaryEvidence(page)).toEqual(expected);
+  await openLibraryPublication(page, 'Omnia PDF Fixture', {
+    navigateToLibrary: false,
+  });
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+  await openLibraryPublication(page, 'Omnia EPUB Fixture');
+  await expect(
+    page
+      .getByTestId('publication-viewport')
+      .frameLocator('iframe')
+      .getByRole('heading', { name: 'Chapter One', exact: true })
+      .first(),
+  ).toBeVisible();
 });
 
 test('reports quota and lets the user protect the offline library', async ({

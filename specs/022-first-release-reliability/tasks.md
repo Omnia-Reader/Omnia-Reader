@@ -1233,7 +1233,7 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T072 — Backlog
 
-- [ ] T072 Add explicit browser IndexedDB fallback coverage when OPFS is unavailable
+- [x] T072 Add explicit browser IndexedDB fallback coverage when OPFS is unavailable
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1246,6 +1246,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Verification: [IndexedDB fallback](../015-sync-stability/sprint-022-indexeddb-fallback.md).
 
 ## T073 — Backlog
 
