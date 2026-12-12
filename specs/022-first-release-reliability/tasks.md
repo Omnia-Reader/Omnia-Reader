@@ -1065,7 +1065,7 @@ Verification: [Provider switching](../015-sync-stability/sprint-022-provider-swi
 
 ## T062 — Backlog
 
-- [ ] T062 Show the next retry time during provider backoff and refresh it when connectivity changes
+- [x] T062 Show the next retry time during provider backoff and refresh it when connectivity changes
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1078,6 +1078,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+Verification: [Retry time presentation](../015-sync-stability/sprint-022-retry-time.md).
 
 ## T063 — Backlog
 

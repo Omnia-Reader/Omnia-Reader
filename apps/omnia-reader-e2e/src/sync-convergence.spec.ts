@@ -254,6 +254,56 @@ test('keeps an active transfer and success history scoped to its selected destin
   ).toEqual({ git: expect.any(String), mega: null });
 });
 
+test('shows the persisted retry time and refreshes it after connectivity changes', async ({
+  context,
+  page,
+}) => {
+  const git = new SimulatedSyncGateway('git');
+  await git.install(context);
+  await page.goto('/settings/sync');
+  const deadline = await page.evaluate(() => {
+    const deadline = Date.now() + 120_000;
+    localStorage.setItem('omnia-reader.sync-provider', 'git');
+    localStorage.setItem(
+      'omnia-reader.auto-sync.v1.retry-after.git',
+      String(deadline),
+    );
+    return deadline;
+  });
+  await page.reload();
+  const automatic = page.getByTestId('automatic-sync-status');
+  await expect(automatic).toContainText('Next attempt');
+  const expectedTime = await page.evaluate(
+    (timestamp) => new Date(timestamp).toLocaleTimeString('en-US'),
+    deadline,
+  );
+  await expect(automatic).toContainText(expectedTime);
+  const firstMessage = await automatic.textContent();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      get: () => false,
+    });
+    window.dispatchEvent(new Event('offline'));
+  });
+  await expect(automatic).toContainText('Offline.');
+  await expect(automatic).not.toContainText('Next attempt');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      get: () => true,
+    });
+    window.dispatchEvent(new Event('online'));
+  });
+  await expect(automatic).toHaveText(firstMessage ?? '');
+  expect(
+    await page.evaluate(() =>
+      Number(localStorage.getItem('omnia-reader.auto-sync.v1.retry-after.git')),
+    ),
+  ).toBe(deadline);
+  expect(git.documentPaths()).toEqual([]);
+});
+
 test('switches providers with queued reading changes and preserves separate success histories', async ({
   context,
   page,
