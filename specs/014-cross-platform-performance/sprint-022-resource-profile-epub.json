@@ -1,0 +1,947 @@
+{
+  "schemaVersion": 1,
+  "kind": "supplemental-reader-resource-profile",
+  "format": "epub",
+  "primaryPerformanceAcceptance": false,
+  "completed": true,
+  "source": {
+    "commit": "d11b397da33614369e9b0663e22f272374c53704",
+    "dirty": false
+  },
+  "sourceAtEnd": {
+    "commit": "d11b397da33614369e9b0663e22f272374c53704",
+    "dirty": false
+  },
+  "runtime": {
+    "node": "v26.15.0",
+    "playwright": "1.66.0",
+    "browser": "160.0.8195.19",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "7.0.0-48-generic"
+  },
+  "artifact": {
+    "manifestSha256": "e0f44f763bf97c7e4cc41146ee347895bc53da8cc8b2edd0253a79fde09de1c5"
+  },
+  "corpus": {
+    "size": 966021,
+    "sha256": "08b72ee371e827ae68d7e1fe281ee8a492c377536fbd43087f9f8a4216e14285"
+  },
+  "warmups": 2,
+  "measuredCycles": 10,
+  "postCloseObservationDelayMs": 2000,
+  "scope": "One isolated page/context per format, SW blocked. Object URLs cover only the top document, dedicated workers exclude service workers. CDP counters cover renderer DOM including detached documents; heap excludes native/GPU allocations. GC and instrumentation affect this diagnostic. No universal leak-free conclusion.",
+  "baseline": "Second warmup close; deltas recorded on subsequent closes only",
+  "snapshots": [
+    {
+      "phase": "imported",
+      "cycle": -1,
+      "heapBytes": 5924492,
+      "dom": {
+        "documents": 1,
+        "nodes": 320,
+        "jsEventListeners": 61
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-open",
+      "cycle": 0,
+      "heapBytes": 9294416,
+      "dom": {
+        "documents": 3,
+        "nodes": 669,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close-immediate",
+      "cycle": 0,
+      "heapBytes": 9747816,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 103
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close",
+      "cycle": 0,
+      "heapBytes": 7585660,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-open",
+      "cycle": 1,
+      "heapBytes": 9604876,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close-immediate",
+      "cycle": 1,
+      "heapBytes": 10068432,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 103
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close",
+      "cycle": 1,
+      "heapBytes": 8049028,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 2,
+      "heapBytes": 10644008,
+      "dom": {
+        "documents": 4,
+        "nodes": 836,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 2,
+      "heapBytes": 10324616,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 103
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 2,
+      "heapBytes": 8325340,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 276312,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 3,
+      "heapBytes": 10094404,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 3,
+      "heapBytes": 11396572,
+      "dom": {
+        "documents": 4,
+        "nodes": 810,
+        "jsEventListeners": 105
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/worker-YIZD3JH2.js"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 3,
+      "heapBytes": 8583452,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 534424,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 4,
+      "heapBytes": 10444848,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 4,
+      "heapBytes": 10741724,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 105
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 4,
+      "heapBytes": 8760032,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 711004,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 5,
+      "heapBytes": 10534996,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 5,
+      "heapBytes": 10768636,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 103
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 5,
+      "heapBytes": 8826184,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 777156,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 6,
+      "heapBytes": 10593696,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 6,
+      "heapBytes": 10847732,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 105
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 6,
+      "heapBytes": 8887160,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 838132,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 7,
+      "heapBytes": 10692040,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 7,
+      "heapBytes": 11002696,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 105
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 7,
+      "heapBytes": 9082544,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1033516,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 8,
+      "heapBytes": 11113056,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 8,
+      "heapBytes": 11358464,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 105
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 8,
+      "heapBytes": 9349380,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1300352,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 9,
+      "heapBytes": 11754956,
+      "dom": {
+        "documents": 4,
+        "nodes": 836,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 9,
+      "heapBytes": 11405216,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 105
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 9,
+      "heapBytes": 9393824,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1344796,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 10,
+      "heapBytes": 11184540,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 10,
+      "heapBytes": 11375028,
+      "dom": {
+        "documents": 3,
+        "nodes": 642,
+        "jsEventListeners": 103
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 10,
+      "heapBytes": 9451916,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1402888,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 11,
+      "heapBytes": 11215504,
+      "dom": {
+        "documents": 3,
+        "nodes": 668,
+        "jsEventListeners": 186
+      },
+      "attached": {
+        "frames": 1,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 2,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 11,
+      "heapBytes": 11981204,
+      "dom": {
+        "documents": 4,
+        "nodes": 810,
+        "jsEventListeners": 105
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/worker-YIZD3JH2.js"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 11,
+      "heapBytes": 9477592,
+      "dom": {
+        "documents": 1,
+        "nodes": 322,
+        "jsEventListeners": 59
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 0,
+          "revoked": 0,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1428564,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    }
+  ],
+  "errors": [],
+  "errorCount": 0
+}

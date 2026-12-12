@@ -1,0 +1,1192 @@
+{
+  "schemaVersion": 1,
+  "kind": "supplemental-reader-resource-profile",
+  "format": "pdf",
+  "primaryPerformanceAcceptance": false,
+  "completed": true,
+  "source": {
+    "commit": "d11b397da33614369e9b0663e22f272374c53704",
+    "dirty": false
+  },
+  "sourceAtEnd": {
+    "commit": "d11b397da33614369e9b0663e22f272374c53704",
+    "dirty": false
+  },
+  "runtime": {
+    "node": "v26.15.0",
+    "playwright": "1.66.0",
+    "browser": "160.0.8195.19",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "7.0.0-48-generic"
+  },
+  "artifact": {
+    "manifestSha256": "e0f44f763bf97c7e4cc41146ee347895bc53da8cc8b2edd0253a79fde09de1c5"
+  },
+  "corpus": {
+    "size": 53593,
+    "sha256": "6d0cf3050b95a75bff722c6315a266704e5720d94869e724b632e2318aed7341"
+  },
+  "warmups": 2,
+  "measuredCycles": 10,
+  "postCloseObservationDelayMs": 2000,
+  "scope": "One isolated page/context per format, SW blocked. Object URLs cover only the top document, dedicated workers exclude service workers. CDP counters cover renderer DOM including detached documents; heap excludes native/GPU allocations. GC and instrumentation affect this diagnostic. No universal leak-free conclusion.",
+  "baseline": "Second warmup close; deltas recorded on subsequent closes only",
+  "snapshots": [
+    {
+      "phase": "imported",
+      "cycle": -1,
+      "heapBytes": 6253160,
+      "dom": {
+        "documents": 1,
+        "nodes": 318,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 2,
+          "revoked": 0,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-open",
+      "cycle": 0,
+      "heapBytes": 8299964,
+      "dom": {
+        "documents": 1,
+        "nodes": 1781,
+        "jsEventListeners": 132
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 2,
+          "revoked": 2,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close-immediate",
+      "cycle": 0,
+      "heapBytes": 8191132,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 62
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 4,
+          "revoked": 2,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close",
+      "cycle": 0,
+      "heapBytes": 8204916,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 4,
+          "revoked": 2,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-open",
+      "cycle": 1,
+      "heapBytes": 8903112,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 4,
+          "revoked": 4,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close-immediate",
+      "cycle": 1,
+      "heapBytes": 8638400,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 6,
+          "revoked": 4,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "warmup-close",
+      "cycle": 1,
+      "heapBytes": 8638444,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 6,
+          "revoked": 4,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 2,
+      "heapBytes": 9328060,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 6,
+          "revoked": 6,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 2,
+      "heapBytes": 8946712,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 8,
+          "revoked": 6,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 2,
+      "heapBytes": 8946828,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 8,
+          "revoked": 6,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 308384,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 3,
+      "heapBytes": 9566260,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 8,
+          "revoked": 8,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 3,
+      "heapBytes": 9347316,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 10,
+          "revoked": 8,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 3,
+      "heapBytes": 9347360,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 10,
+          "revoked": 8,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 708916,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 4,
+      "heapBytes": 10044988,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 10,
+          "revoked": 10,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 4,
+      "heapBytes": 9661416,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 12,
+          "revoked": 10,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 4,
+      "heapBytes": 9661460,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 12,
+          "revoked": 10,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1023016,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 5,
+      "heapBytes": 10135620,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 12,
+          "revoked": 12,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 5,
+      "heapBytes": 9741644,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 14,
+          "revoked": 12,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 5,
+      "heapBytes": 9741644,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 14,
+          "revoked": 12,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1103200,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 6,
+      "heapBytes": 10205932,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 14,
+          "revoked": 14,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 6,
+      "heapBytes": 9818412,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 16,
+          "revoked": 14,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 6,
+      "heapBytes": 9818412,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 16,
+          "revoked": 14,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1179968,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 7,
+      "heapBytes": 10343164,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 16,
+          "revoked": 16,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 7,
+      "heapBytes": 10012440,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 18,
+          "revoked": 16,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 7,
+      "heapBytes": 10012440,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 18,
+          "revoked": 16,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1373996,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 8,
+      "heapBytes": 10565424,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 18,
+          "revoked": 18,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 8,
+      "heapBytes": 10210564,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 20,
+          "revoked": 18,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 8,
+      "heapBytes": 10210564,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 20,
+          "revoked": 18,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1572120,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 9,
+      "heapBytes": 10635120,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 20,
+          "revoked": 20,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 9,
+      "heapBytes": 10247052,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 22,
+          "revoked": 20,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 9,
+      "heapBytes": 10247052,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 22,
+          "revoked": 20,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1608608,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 10,
+      "heapBytes": 10695228,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 22,
+          "revoked": 22,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 10,
+      "heapBytes": 10333556,
+      "dom": {
+        "documents": 1,
+        "nodes": 474,
+        "jsEventListeners": 62
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 24,
+          "revoked": 22,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 10,
+      "heapBytes": 10311112,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 24,
+          "revoked": 22,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1672668,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    },
+    {
+      "phase": "measured-open",
+      "cycle": 11,
+      "heapBytes": 10718076,
+      "dom": {
+        "documents": 1,
+        "nodes": 1930,
+        "jsEventListeners": 133
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 3,
+        "urls": {
+          "created": 24,
+          "revoked": 24,
+          "active": []
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [
+        "http://localhost:4484/assets/pdfjs/pdf.worker.min.mjs"
+      ],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close-immediate",
+      "cycle": 11,
+      "heapBytes": 10330596,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 26,
+          "revoked": 24,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": null
+    },
+    {
+      "phase": "measured-close",
+      "cycle": 11,
+      "heapBytes": 10330848,
+      "dom": {
+        "documents": 1,
+        "nodes": 471,
+        "jsEventListeners": 60
+      },
+      "attached": {
+        "frames": 0,
+        "canvases": 0,
+        "urls": {
+          "created": 26,
+          "revoked": 24,
+          "active": [
+            {
+              "type": "image/webp",
+              "size": 2088
+            },
+            {
+              "type": "image/webp",
+              "size": 2088
+            }
+          ]
+        }
+      },
+      "frameCount": 1,
+      "dedicatedWorkers": [],
+      "deltaFromWarmBaseline": {
+        "heapBytes": 1692404,
+        "documents": 0,
+        "nodes": 0,
+        "listeners": 0,
+        "frames": 0,
+        "canvases": 0,
+        "workers": 0,
+        "objectUrls": 0
+      }
+    }
+  ],
+  "errors": [],
+  "errorCount": 0
+}

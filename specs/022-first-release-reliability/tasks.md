@@ -1524,7 +1524,7 @@ Verification: [Supplemental reference reader timings and raw results](../014-cro
 
 ## T089 — Backlog
 
-- [ ] T089 Profile repeated open-and-close cycles for retained frames, canvases, workers, and object URLs
+- [x] T089 Profile repeated open-and-close cycles for retained frames, canvases, workers, and object URLs
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1536,6 +1536,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../specs/012-performance-evidence-core/spec.md), [specs/014-cross-platform-performance/spec.md](../../specs/014-cross-platform-performance/spec.md).
+
+Verification: [Clean resource profiles and teardown regression](../014-cross-platform-performance/sprint-022-resource-profile.md).
 
 ## T090 — Backlog
 

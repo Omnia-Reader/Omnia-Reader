@@ -162,5 +162,5 @@ Evidence: [Supplemental reference reader timings](sprint-022-reader-lifecycle.md
 ## Sprint T089: retained reader resources
 
 - [x] Add an opt-in reference EPUB/PDF repeated-cycle profiler with raw active/closed samples and source/artifact identity.
-- [ ] Run two warmups and ten measured cycles per format, inspect baseline deltas, preserve exact commands and unavailable boundaries.
-- [ ] Review probe side effects and lifecycle cleanup; run E2E lint and retain clean-commit observations.
+- [x] Run two warmups and ten measured cycles per format, inspect baseline deltas, preserve exact commands and unavailable boundaries.
+- [x] Review probe side effects and lifecycle cleanup; run E2E lint and retain clean-commit observations.
