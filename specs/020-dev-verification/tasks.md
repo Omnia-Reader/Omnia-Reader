@@ -6,3 +6,9 @@
 - [x] T004 Validate workflow commands and record exact evidence.
 
 - [x] T005 Consolidate the contributor preflight and commands for sprint #10; verify links, shell syntax, targets, and browser smoke.
+
+## Sprint T082–T083: sync report context and named stages
+
+- [x] Add typed native steps and structured failing-stage context for the complete deterministic two-device provider/format matrix.
+- [x] Preserve callback results, original failures, expected journey outcomes, and existing context cleanup.
+- [x] Verify six reporter probes and twelve real journeys across Chromium, Firefox, and WebKit. See [commands, artifact identity, and boundaries](sprint-022-sync-reporting.md).

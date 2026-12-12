@@ -1403,7 +1403,7 @@ Verification: [Browser fixture schema ownership](../021-dependency-refresh/sprin
 
 ## T082 — Backlog
 
-- [ ] T082 Make test reports identify the browser, provider, publication format, device, and stage that failed
+- [x] T082 Make test reports identify the browser, provider, publication format, device, and stage that failed
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1416,9 +1416,11 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
 
+Verification: [Sync report context and named stages](../020-dev-verification/sprint-022-sync-reporting.md).
+
 ## T083 — Backlog
 
-- [ ] T083 Add named sync test steps for connect, transfer, converge, tombstone, and replacement to make failures easier to locate
+- [x] T083 Add named sync test steps for connect, transfer, converge, tombstone, and replacement to make failures easier to locate
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1430,6 +1432,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+Verification: [Sync report context and named stages](../020-dev-verification/sprint-022-sync-reporting.md).
 
 ## T084 — Backlog
 

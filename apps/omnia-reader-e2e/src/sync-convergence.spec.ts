@@ -1,3 +1,8 @@
+import {
+  syncTestStep,
+  type SyncTestDevice,
+  type SyncTestStage,
+} from './sync-test-step';
 import { createHash } from 'node:crypto';
 import {
   expect,
@@ -410,157 +415,224 @@ async function synchronizeBetweenTwoDevices(
   browser: Browser,
   scenario: SyncScenario,
 ): Promise<{ documentPaths: readonly string[] }> {
-  const publication = await scenario.publication();
+  const runStage = <T>(
+    device: SyncTestDevice,
+    stage: SyncTestStage,
+    body: () => Promise<T>,
+  ) =>
+    syncTestStep(
+      {
+        browser,
+        provider: scenario.provider,
+        publicationFormat:
+          scenario.publicationExtension === '.pdf' ? 'pdf' : 'epub',
+        device,
+        stage,
+      },
+      body,
+    );
+  const publication = await runStage('first-device', 'prepare', async () =>
+    scenario.publication(),
+  );
   const gateway = new SimulatedSyncGateway(scenario.provider, {
     interruptFirstObjectUpload: scenario.provider === 'git',
     conflictFirstBookManifestWrite: scenario.provider === 'git',
     expectedPublication: publication,
   });
-  const firstDevice = await createDevice(browser, gateway);
+  const firstDevice = await runStage('first-device', 'connect', () =>
+    createDevice(browser, gateway),
+  );
   const firstDeviceFailures = monitorSyncBrowserFailures(firstDevice.page);
   try {
-    await firstDevice.page.goto('/');
-    await expect(
-      firstDevice.page.getByRole('heading', { name: 'Library', exact: true }),
-    ).toBeVisible();
-    await importSyncPublication(
-      firstDevice.page,
-      scenario.name,
-      scenario.mimeType,
-      publication,
-      scenario.title,
-    );
-    await openLibraryPublication(firstDevice.page, scenario.title, {
-      navigateToLibrary: false,
-      keyboard: true,
+    await runStage('first-device', 'prepare', async () => {
+      await firstDevice.page.goto('/');
+      await expect(
+        firstDevice.page.getByRole('heading', { name: 'Library', exact: true }),
+      ).toBeVisible();
+      await importSyncPublication(
+        firstDevice.page,
+        scenario.name,
+        scenario.mimeType,
+        publication,
+        scenario.title,
+      );
+      await openLibraryPublication(firstDevice.page, scenario.title, {
+        navigateToLibrary: false,
+        keyboard: true,
+      });
+      await expectInitialReaderLocation(firstDevice.page, scenario);
+      await scenario.navigate(firstDevice.page);
+      await createReaderState(firstDevice.page, scenario);
     });
-    await expectInitialReaderLocation(firstDevice.page, scenario);
-    await scenario.navigate(firstDevice.page);
-    await createReaderState(firstDevice.page, scenario);
 
-    await firstDevice.page.goto('/settings/sync');
-    await selectSyncProvider(firstDevice.page, scenario.providerButtonName);
+    await runStage('first-device', 'connect', async () => {
+      await firstDevice.page.goto('/settings/sync');
+      await selectSyncProvider(firstDevice.page, scenario.providerButtonName);
+    });
+
     const syncButton = firstDevice.page.getByRole('button', {
       name: 'Sync books and progress',
     });
 
-    await scenario.prepareSuccessfulSync(firstDevice.page, gateway);
-    await activateControlWithKeyboard(syncButton);
-    await expect(firstDevice.page.getByRole('status')).toContainText(
-      'Sync complete:',
-      { timeout: 30_000 },
-    );
-    await scenario.expectSuccessfulSync(firstDevice.page);
-    await expect(
-      firstDevice.page.getByText(/\d+ changes? waiting to sync\./),
-    ).toHaveCount(0);
-    expect(
-      gateway.documentPaths().some((path) => path.endsWith('/book.json')),
-    ).toBe(true);
-    expect(
-      gateway.documentPaths().some((path) => path.includes('/progress/')),
-    ).toBe(true);
-    expect(
-      gateway.documentPaths().some((path) => path.includes('/bookmarks/')),
-    ).toBe(true);
-    expect(
-      gateway.documentPaths().some((path) => path.includes('/annotations/')),
-    ).toBe(true);
-    expect(gateway.documentPaths()).toContain(
-      '.omnia-reader/preferences/state.json',
-    );
-    expect(
-      gateway
-        .objectPaths()
-        .some((path) => path.endsWith(scenario.publicationExtension)),
-    ).toBe(true);
-
-    const secondDevice = await createDevice(browser, gateway);
-    const secondDeviceFailures = monitorSyncBrowserFailures(secondDevice.page);
-    try {
-      await secondDevice.page.goto('/settings/sync');
-      await selectSyncProvider(secondDevice.page, scenario.providerButtonName);
-      await activateControlWithKeyboard(
-        secondDevice.page.getByRole('button', {
-          name: 'Sync books and progress',
-        }),
-      );
-      await expect(secondDevice.page.getByRole('status')).toContainText(
-        'Sync complete:',
-        { timeout: 30_000 },
-      );
-
-      await openLibraryPublication(secondDevice.page, scenario.title, {
-        keyboard: true,
-      });
+    await runStage('first-device', 'transfer', async () => {
+      await scenario.prepareSuccessfulSync(firstDevice.page, gateway);
+      await activateControlWithKeyboard(syncButton);
       await expect(
-        secondDevice.page.getByText(scenario.title, { exact: true }),
-      ).toBeVisible();
-      await scenario.expectRestoredLocation(secondDevice.page);
-      await expectRestoredReaderState(secondDevice.page, scenario);
-      await scenario.navigateToSecondDeviceState(secondDevice.page);
-      await createSecondDeviceReaderState(secondDevice.page, scenario);
-
-      await synchronizeConfiguredDevice(secondDevice.page);
+        firstDevice.page
+          .getByRole('status')
+          .filter({ hasText: 'Sync complete:' }),
+      ).toContainText('Sync complete:', { timeout: 30_000 });
+      await scenario.expectSuccessfulSync(firstDevice.page);
+      await expect(
+        firstDevice.page.getByText(/\d+ changes? waiting to sync\./),
+      ).toHaveCount(0);
       expect(
-        gateway.documentPaths().filter((path) => path.includes('/progress/')),
-      ).toHaveLength(2);
+        gateway.documentPaths().some((path) => path.endsWith('/book.json')),
+      ).toBe(true);
       expect(
-        gateway.documentPaths().filter((path) => path.includes('/bookmarks/')),
-      ).toHaveLength(2);
+        gateway.documentPaths().some((path) => path.includes('/progress/')),
+      ).toBe(true);
+      expect(
+        gateway.documentPaths().some((path) => path.includes('/bookmarks/')),
+      ).toBe(true);
+      expect(
+        gateway.documentPaths().some((path) => path.includes('/annotations/')),
+      ).toBe(true);
+      expect(gateway.documentPaths()).toContain(
+        '.omnia-reader/preferences/state.json',
+      );
       expect(
         gateway
-          .documentPaths()
-          .filter((path) => path.includes('/annotations/')),
-      ).toHaveLength(2);
+          .objectPaths()
+          .some((path) => path.endsWith(scenario.publicationExtension)),
+      ).toBe(true);
+    });
 
-      await synchronizeConfiguredDevice(firstDevice.page);
-      await openLibraryPublication(firstDevice.page, scenario.title, {
-        keyboard: true,
+    const secondDevice = await runStage('second-device', 'connect', () =>
+      createDevice(browser, gateway),
+    );
+    const secondDeviceFailures = monitorSyncBrowserFailures(secondDevice.page);
+    try {
+      await runStage('second-device', 'connect', async () => {
+        await secondDevice.page.goto('/settings/sync');
+        await selectSyncProvider(
+          secondDevice.page,
+          scenario.providerButtonName,
+        );
       });
-      await expectConvergedReaderState(firstDevice.page, scenario);
-      await secondDevice.page.bringToFront();
-      await openLibraryPublication(secondDevice.page, scenario.title, {
-        keyboard: true,
-      });
-      await expectConvergedReaderState(secondDevice.page, scenario);
 
-      await firstDevice.page.bringToFront();
-      const concurrentUpdateNote = await updateSecondDeviceContribution(
-        firstDevice.page,
-        scenario,
-      );
-      await secondDevice.page.bringToFront();
-      await deleteSecondDeviceContributions(secondDevice.page, scenario);
-      await synchronizeConfiguredDevice(firstDevice.page);
-      await synchronizeConfiguredDevice(secondDevice.page);
-      await synchronizeConfiguredDevice(firstDevice.page);
-      await openLibraryPublication(firstDevice.page, scenario.title, {
-        keyboard: true,
-      });
-      await expectTombstonedReaderState(
-        firstDevice.page,
-        scenario,
-        concurrentUpdateNote,
-      );
+      await runStage('second-device', 'transfer', async () => {
+        await activateControlWithKeyboard(
+          secondDevice.page.getByRole('button', {
+            name: 'Sync books and progress',
+          }),
+        );
+        await expect(
+          secondDevice.page
+            .getByRole('status')
+            .filter({ hasText: 'Sync complete:' }),
+        ).toContainText('Sync complete:', { timeout: 30_000 });
 
-      const authoritativeInventory = await canonicalRecoveryInventory(
-        firstDevice.page,
+        await openLibraryPublication(secondDevice.page, scenario.title, {
+          keyboard: true,
+        });
+        await expect(
+          secondDevice.page.getByText(scenario.title, { exact: true }),
+        ).toBeVisible();
+        await scenario.expectRestoredLocation(secondDevice.page);
+        await expectRestoredReaderState(secondDevice.page, scenario);
+        await scenario.navigateToSecondDeviceState(secondDevice.page);
+        await createSecondDeviceReaderState(secondDevice.page, scenario);
+
+        await synchronizeConfiguredDevice(secondDevice.page);
+        expect(
+          gateway.documentPaths().filter((path) => path.includes('/progress/')),
+        ).toHaveLength(2);
+        expect(
+          gateway
+            .documentPaths()
+            .filter((path) => path.includes('/bookmarks/')),
+        ).toHaveLength(2);
+        expect(
+          gateway
+            .documentPaths()
+            .filter((path) => path.includes('/annotations/')),
+        ).toHaveLength(2);
+      });
+
+      await runStage('first-device', 'converge', async () => {
+        await synchronizeConfiguredDevice(firstDevice.page);
+        await openLibraryPublication(firstDevice.page, scenario.title, {
+          keyboard: true,
+        });
+        await expectConvergedReaderState(firstDevice.page, scenario);
+      });
+
+      await runStage('second-device', 'converge', async () => {
+        await secondDevice.page.bringToFront();
+        await openLibraryPublication(secondDevice.page, scenario.title, {
+          keyboard: true,
+        });
+        await expectConvergedReaderState(secondDevice.page, scenario);
+      });
+
+      const concurrentUpdateNote = await runStage(
+        'first-device',
+        'tombstone',
+        async () => {
+          await firstDevice.page.bringToFront();
+          return updateSecondDeviceContribution(firstDevice.page, scenario);
+        },
       );
-      await verifyCleanReplacementDevice(
-        browser,
-        gateway,
-        scenario,
-        publication,
-        authoritativeInventory,
-        concurrentUpdateNote,
+      await runStage('second-device', 'tombstone', async () => {
+        await secondDevice.page.bringToFront();
+        await deleteSecondDeviceContributions(secondDevice.page, scenario);
+      });
+
+      await runStage('first-device', 'tombstone', () =>
+        synchronizeConfiguredDevice(firstDevice.page),
+      );
+      await runStage('second-device', 'tombstone', () =>
+        synchronizeConfiguredDevice(secondDevice.page),
+      );
+      await runStage('first-device', 'tombstone', () =>
+        synchronizeConfiguredDevice(firstDevice.page),
+      );
+      const authoritativeInventory = await runStage(
+        'first-device',
+        'tombstone',
+        async () => {
+          await openLibraryPublication(firstDevice.page, scenario.title, {
+            keyboard: true,
+          });
+          await expectTombstonedReaderState(
+            firstDevice.page,
+            scenario,
+            concurrentUpdateNote,
+          );
+          return canonicalRecoveryInventory(firstDevice.page);
+        },
+      );
+      await runStage('replacement-device', 'replacement', () =>
+        verifyCleanReplacementDevice(
+          browser,
+          gateway,
+          scenario,
+          publication,
+          authoritativeInventory,
+          concurrentUpdateNote,
+        ),
       );
     } finally {
       await secondDevice.context.close();
     }
 
-    expect(firstDeviceFailures()).toEqual([]);
-    expect(secondDeviceFailures()).toEqual([]);
+    await runStage('first-device', 'diagnostics', async () => {
+      expect(firstDeviceFailures()).toEqual([]);
+    });
+    await runStage('second-device', 'diagnostics', async () => {
+      expect(secondDeviceFailures()).toEqual([]);
+    });
     return { documentPaths: gateway.documentPaths() };
   } finally {
     await firstDevice.context.close();
@@ -675,10 +747,11 @@ async function verifyCleanReplacementDevice(
         name: 'Sync books and progress',
       }),
     );
-    await expect(replacement.page.getByRole('status')).toContainText(
-      'Sync complete:',
-      { timeout: 30_000 },
-    );
+    await expect(
+      replacement.page
+        .getByRole('status')
+        .filter({ hasText: 'Sync complete:' }),
+    ).toContainText('Sync complete:', { timeout: 30_000 });
 
     const inventory = await canonicalRecoveryInventory(replacement.page);
     expect(replacementState(inventory)).toEqual(
@@ -963,7 +1036,9 @@ async function synchronizeConfiguredDevice(page: Page): Promise<void> {
   await activateControlWithKeyboard(
     page.getByRole('button', { name: 'Sync books and progress' }),
   );
-  await expect(page.getByRole('status')).toContainText('Sync complete:', {
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Sync complete:' }),
+  ).toContainText('Sync complete:', {
     timeout: 30_000,
   });
   await expect(page.getByText(/\d+ changes? waiting to sync\./)).toHaveCount(0);

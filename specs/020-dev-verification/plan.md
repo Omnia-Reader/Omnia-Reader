@@ -10,3 +10,14 @@ The sprint #10 follow-up consolidates existing commands in
 verify referenced targets, local links, shell syntax, and the documented
 three-browser smoke command. Existing unit/build/native evidence remains
 artifact-specific rather than being relabeled as a new clean-host run.
+
+## Sprint T082–T083: sync failure context and named stages
+
+Use one typed wrapper around Playwright's native test.step. Include browser,
+provider, format, device role, and stage in its title and attach JSON context
+when its callback fails. Preserve callback return values and thrown errors.
+Apply it to the complete two-device provider/format matrix without changing
+journey order, expected results, gateway behavior, or cleanup. Verify a controlled
+failure probe against retained JSON report artifacts and native step metadata,
+then run the actual
+four provider/format journeys on the three browser engines.
