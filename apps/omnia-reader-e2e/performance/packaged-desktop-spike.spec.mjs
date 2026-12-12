@@ -18,15 +18,27 @@ const MAXIMUM_ARTIFACT_BYTES = 256 * 1024 * 1024;
 const MAXIMUM_DIAGNOSTIC_BYTES = 32 * 1024;
 const SERVER_WAIT_MS = 10_000;
 
+const filePhase = Object.hasOwn(process.env, 'OMNIA_PACKAGED_FILE_PHASE');
 const configuration = liveConfiguration();
 
 test(
   'external WebDriver controls one exact unmodified release artifact',
   {
-    skip: configuration.skipReason,
-    timeout: 60_000,
+    skip: filePhase ? false : configuration.skipReason,
+    timeout: filePhase ? 120_000 : 60_000,
   },
   async (context) => {
+    const files = filePhase
+      ? await import('./packaged-desktop-files.mjs')
+      : undefined;
+    if (files) {
+      assert.equal(
+        configuration.skipReason,
+        undefined,
+        'missing packaged file prerequisites',
+      );
+      await files.assertIsolatedFileSession();
+    }
     const applicationBefore = await exactExecutableIdentity(
       configuration.application,
       'release application',
@@ -93,7 +105,13 @@ test(
         `Expected one exact release application process, found ${applicationPids.length}`,
       );
 
-      await exercisePackagedLibrary(automation);
+      if (files) {
+        context.diagnostic(
+          JSON.stringify(await files.exercisePackagedFiles(automation)),
+        );
+      } else {
+        await exercisePackagedLibrary(automation);
+      }
       assert.deepEqual(
         await executablePids(configuration.application),
         applicationPids,
