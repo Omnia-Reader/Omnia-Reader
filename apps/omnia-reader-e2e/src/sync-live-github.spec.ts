@@ -8,6 +8,7 @@ import {
   type BrowserContextOptions,
   type Locator,
   type Page,
+  type Request,
 } from '@playwright/test';
 import {
   canonicalRecoveryInventory,
@@ -47,6 +48,7 @@ test('proves real GitHub synchronization and recovery through the public applica
   if (!configuration) throw new Error('Live GitHub configuration is required');
 
   test.setTimeout(20 * 60_000);
+  const recoveryCutoff = Date.now() + test.info().timeout - 3 * 60_000;
   const storageState = await readProtectedGitHubStorageState(
     configuration.authStatePath,
   );
@@ -115,6 +117,7 @@ test('proves real GitHub synchronization and recovery through the public applica
     await test.step('retain the authenticated destination across a gateway replica restart', async () => {
       await invokeLiveGitHubControl(configuration, 'restart-gateway');
       await first.reload();
+      await showConnectionSettings(first);
       await expect(first.getByText('Connected to GitHub as')).toBeVisible({
         timeout: 60_000,
       });
@@ -141,9 +144,7 @@ test('proves real GitHub synchronization and recovery through the public applica
       await createSecondClientContributions(second);
       await invokeLiveGitHubControl(configuration, 'force-conflict-once');
       await synchronize(second, 'optimistic-conflict');
-      await expect(second.getByRole('status')).toContainText(
-        'conflicts retried',
-      );
+      await expect(manualResult(second)).toContainText('conflicts retried');
       await synchronize(first, 'first-client-convergence');
       await expectConvergedContributions(first);
     });
@@ -187,19 +188,17 @@ test('proves real GitHub synchronization and recovery through the public applica
     });
 
     await test.step('sanitize provider failures and recover repository permission', async () => {
+      await readyForManualSync(first);
       await invokeLiveGitHubControl(
         configuration,
         'inject-provider-error-once',
       );
-      await first.goto('/settings/sync');
-      await first
-        .getByRole('button', { name: 'Sync books and progress' })
-        .click();
+      await manualButton(first).click();
       await expect(first.getByRole('alert')).toBeVisible({ timeout: 30_000 });
       await assertNoSecretCanary(surfaces, configuration.secretCanary);
       await assertLocalReadingAndMutationRemainUsable(first);
-      await first.reload();
       await synchronize(first, 'provider-error-recovery');
+      await showConnectionSettings(first);
 
       await invokeLiveGitHubControl(configuration, 'remove-repository-access');
       await first.getByRole('button', { name: 'Refresh repositories' }).click();
@@ -208,7 +207,11 @@ test('proves real GitHub synchronization and recovery through the public applica
       );
       await assertLocalReadingAndMutationRemainUsable(first);
       await invokeLiveGitHubControl(configuration, 'restore-repository-access');
+      await showConnectionSettings(first);
       await first.getByRole('button', { name: 'Refresh repositories' }).click();
+      await expect(
+        first.getByText('GitHub repositories refreshed.'),
+      ).toBeVisible();
       await selectRepository(first, configuration.repositoryName);
       await synchronize(first, 'permission-recovery');
     });
@@ -216,6 +219,7 @@ test('proves real GitHub synchronization and recovery through the public applica
     await test.step('refresh, revoke, disconnect, and reconnect without orphaned authority', async () => {
       await invokeLiveGitHubControl(configuration, 'expire-provider-token');
       await first.reload();
+      await showConnectionSettings(first);
       await expect(first.getByText('Connected to GitHub as')).toBeVisible({
         timeout: 60_000,
       });
@@ -232,7 +236,10 @@ test('proves real GitHub synchronization and recovery through the public applica
       await connectGitHub(first, configuration.baseUrl);
       await selectRepository(first, configuration.repositoryName);
 
+      await showConnectionSettings(first);
       await first.getByRole('button', { name: 'Disconnect' }).click();
+      await expect(first.getByText(/Sync disconnected[.]/)).toBeVisible();
+      await first.getByTestId('sync-provider-git').click();
       await expect(first.getByTestId('sync-connect')).toBeVisible();
       await connectGitHub(first, configuration.baseUrl);
       await selectRepository(first, configuration.repositoryName);
@@ -241,6 +248,7 @@ test('proves real GitHub synchronization and recovery through the public applica
     });
 
     await test.step('observe safe throttling or record the live gate as unavailable', async () => {
+      await readyForManualSync(first);
       const result = await invokeLiveGitHubControl(
         configuration,
         'throttle-once',
@@ -253,14 +261,7 @@ test('proves real GitHub synchronization and recovery through the public applica
         });
         return;
       }
-      await first.goto('/settings/sync');
-      await first
-        .getByRole('button', { name: 'Sync books and progress' })
-        .click();
-      await expect(first.getByRole('alert')).toContainText(
-        'temporarily rate limiting synchronization',
-      );
-      await assertLocalReadingAndMutationRemainUsable(first);
+      await verifyGitHubThrottle(first, recoveryCutoff);
       await synchronize(first, 'throttle-recovery');
     });
 
@@ -334,9 +335,15 @@ async function createProtectedDevice(
 
 async function connectGitHub(page: Page, baseUrl: string): Promise<void> {
   await page.goto('/settings/sync');
-  await page.getByRole('button', { name: /^Git \+ LFS/ }).click();
+  await showConnectionSettings(page);
+  await page.getByTestId('sync-provider-git').click();
+  await expect(page.getByTestId('sync-provider-git')).toBeEnabled({
+    timeout: 60_000,
+  });
+  await showConnectionSettings(page);
   const connected = page.getByText('Connected to GitHub as');
-  if (await connected.isVisible().catch(() => false)) return;
+  await expect(connected.or(page.getByTestId('sync-connect'))).toBeVisible();
+  if (await connected.isVisible()) return;
 
   await page.getByTestId('sync-connect').click();
   await page.waitForLoadState('domcontentloaded');
@@ -362,6 +369,7 @@ async function connectGitHub(page: Page, baseUrl: string): Promise<void> {
       candidate.pathname.endsWith('/settings/sync'),
     { timeout: 90_000 },
   );
+  await showConnectionSettings(page);
   await expect(connected).toBeVisible({ timeout: 60_000 });
 }
 
@@ -377,32 +385,73 @@ async function createPrivateRepository(
   await creation
     .getByRole('button', { name: 'Create private repository' })
     .click();
-  await expect(page.getByRole('status')).toContainText(
-    `Created and selected private repository`,
-    { timeout: 60_000 },
-  );
+  await expect(
+    page
+      .getByRole('status')
+      .filter({ hasText: 'Created and selected private repository' }),
+  ).toContainText(repositoryName, { timeout: 60_000 });
   await expect(page.getByText(repositoryName).first()).toBeVisible();
 }
 
 async function selectRepository(page: Page, repositoryName: string) {
-  await page.goto('/settings/sync');
-  await page.getByRole('button', { name: /^Git \+ LFS/ }).click();
-  const repository = page.getByLabel('Git/LFS repository');
-  const option = repository
-    .locator('option')
-    .filter({ hasText: repositoryName });
+  await showConnectionSettings(page);
+  const repository = page.getByRole('combobox', { name: 'Git/LFS repository' });
+  // The protected run ID is restricted to lowercase letters, digits and hyphens.
+  const destination = new RegExp('/' + repositoryName + '\\s*$');
+  const option = repository.locator('option').filter({ hasText: destination });
   await expect(option).toHaveCount(1, { timeout: 30_000 });
-  await repository.selectOption(await option.getAttribute('value'));
-  await expect(page.getByText(repositoryName).first()).toBeVisible();
+  await expect(option).toBeEnabled();
+  const id = await option.getAttribute('value');
+  if (!id) throw new Error('Missing private repository ID');
+  if ((await repository.inputValue()) !== id) {
+    await repository.selectOption(id);
+    await expect(page.getByText(/Sync repository set to/)).toContainText(
+      repositoryName,
+    );
+  }
+  await showConnectionSettings(page);
+  await expect(
+    page.getByTestId('github-setup-progress').getByText(destination),
+  ).toBeVisible();
+}
+
+async function showConnectionSettings(page: Page) {
+  await expect(
+    page.getByRole('heading', { name: 'Library sync' }),
+  ).toBeVisible();
+  await expect(page.getByText('Checking sync connection…')).toBeHidden();
+  const toggle = page.getByTestId('connection-settings-toggle');
+  if (
+    (await toggle.isVisible()) &&
+    (await toggle.getAttribute('aria-expanded')) === 'false'
+  ) {
+    await toggle.click();
+  }
+  await expect(page.getByTestId('sync-provider-git')).toBeVisible();
+}
+
+function manualButton(page: Page) {
+  return page.getByRole('button', { name: 'Sync books and progress' });
+}
+
+function manualResult(page: Page) {
+  return page.getByRole('status').filter({ hasText: 'Sync complete:' });
+}
+
+async function readyForManualSync(page: Page) {
+  await page.bringToFront();
+  if (new URL(page.url()).pathname !== '/settings/sync') {
+    await page.getByTestId('global-sync-status').click();
+  }
+  await expect(manualButton(page)).toBeEnabled({ timeout: 30_000 });
 }
 
 async function synchronize(page: Page, sample: string): Promise<void> {
-  await page.goto('/settings/sync');
-  const button = page.getByRole('button', { name: 'Sync books and progress' });
-  await expect(button).toBeEnabled({ timeout: 30_000 });
+  await readyForManualSync(page);
+  const button = manualButton(page);
   const started = Date.now();
   await button.click();
-  await expect(page.getByRole('status')).toContainText('Sync complete:', {
+  await expect(manualResult(page)).toContainText('Sync complete:', {
     timeout: 90_000,
   });
   test.info().annotations.push({
@@ -412,10 +461,108 @@ async function synchronize(page: Page, sample: string): Promise<void> {
   await expect(page.getByText(/\d+ changes? waiting to sync\./)).toHaveCount(0);
 }
 
+async function verifyGitHubThrottle(page: Page, recoveryCutoff: number) {
+  const button = manualButton(page);
+  const automatic = page.getByTestId('automatic-sync-status');
+  const pending = page.getByText(/\d+ changes? waiting to sync\./);
+  const readDeadline = () =>
+    page.evaluate(() =>
+      Number(localStorage.getItem('omnia-reader.auto-sync.v1.retry-after.git')),
+    );
+  const origin = new URL(page.url()).origin;
+  const isSyncRequest = (request: Request) => {
+    const url = new URL(request.url());
+    return (
+      url.origin === origin &&
+      url.pathname.startsWith('/api/sync/github/') &&
+      url.pathname !== '/api/sync/github/session'
+    );
+  };
+  let throttled = false;
+  let firstRetry: number | undefined;
+  const observe = (request: Request) => {
+    if (throttled && isSyncRequest(request)) firstRetry ??= Date.now();
+  };
+  page.on('request', observe);
+  try {
+    const started = Date.now();
+    const [limited] = await Promise.all([
+      page.waitForResponse((response) => {
+        if (response.status() !== 429 || !isSyncRequest(response.request()))
+          return false;
+        throttled = true;
+        return true;
+      }),
+      button.click(),
+    ]);
+    const seconds = Number(await limited.headerValue('retry-after'));
+    expect(Number.isSafeInteger(seconds)).toBe(true);
+    expect(seconds).toBeGreaterThan(0);
+    await expect(page.getByTestId('sync-error')).toContainText(
+      'GitHub is temporarily rate limiting synchronization',
+    );
+    await expect(button).toBeDisabled();
+    const deadline = await readDeadline();
+    // Keep time for recovery and protected cleanup. Do not fast-forward a
+    // real provider deadline or send a manual probe during backoff.
+    expect(deadline).toBeLessThan(recoveryCutoff);
+    expect(deadline).toBeGreaterThanOrEqual(started + seconds * 1000);
+    expect(deadline).toBeLessThanOrEqual(Date.now() + seconds * 1000);
+    await assertLocalReadingAndMutationRemainUsable(page);
+    await expect(pending).toBeVisible();
+    await page.reload();
+    await expect(automatic).toContainText('Next attempt');
+    await expect(button).toBeDisabled();
+    expect(await readDeadline()).toBe(deadline);
+    await page.context().setOffline(true);
+    try {
+      await expect(automatic).toContainText('Offline.');
+    } finally {
+      await page.context().setOffline(false);
+    }
+    await expect(automatic).toContainText('Next attempt');
+    await expect(pending).toBeVisible();
+    await expect(button).toBeDisabled();
+    expect(await readDeadline()).toBe(deadline);
+    expect(Date.now()).toBeLessThan(deadline);
+    await expect
+      .poll(() => firstRetry, {
+        timeout: deadline - Date.now() + 30_000,
+      })
+      .toBeDefined();
+    expect(firstRetry).toBeGreaterThanOrEqual(deadline);
+    await expect(automatic).toContainText('Last synced', { timeout: 90_000 });
+    await expect(pending).toHaveCount(0);
+    await expect(button).toBeEnabled();
+    expect(await readDeadline()).toBe(0);
+  } finally {
+    page.off('request', observe);
+  }
+}
+
 async function createInitialReadingState(page: Page): Promise<void> {
   await openLibraryPublication(page, 'Omnia PDF Fixture');
   await setInitialPdfPreferences(page);
   await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 2 of 2',
+  );
+  await expect
+    .poll(async () => {
+      const inventory = await canonicalRecoveryInventory(page);
+      const pending = inventory['pendingJournalOperations'] as {
+        journal: {
+          entity: string;
+          payload?: { locator?: { locations?: { position?: number } } };
+        }[];
+      };
+      return pending.journal.some(
+        (operation) =>
+          operation.entity === 'progress' &&
+          operation.payload?.locator?.locations?.position === 2,
+      );
+    })
+    .toBe(true);
   await addBookmark(page);
   await createPdfHighlight(page, 2, 'Page Two', 'Live GitHub PDF note.');
 
@@ -616,7 +763,12 @@ async function addBookmark(page: Page): Promise<void> {
 async function assertLocalReadingAndMutationRemainUsable(
   page: Page,
 ): Promise<void> {
-  await openLibraryPublication(page, 'Omnia Large EPUB Fixture');
+  // Stay in the running app. A new document would schedule startup sync
+  // before the interrupted upload and its queue have been inspected.
+  await page.getByRole('link', { name: 'Library', exact: true }).click();
+  await openLibraryPublication(page, 'Omnia Large EPUB Fixture', {
+    navigateToLibrary: false,
+  });
   const toggle = page.getByRole('button', { name: 'Toggle bookmarks' });
   await toggle.click();
   const bookmarks = page.getByRole('complementary', { name: 'Bookmarks' });
@@ -637,6 +789,9 @@ async function assertLocalReadingAndMutationRemainUsable(
     await expect(remove).toBeVisible();
   }
   await toggle.click();
+  await page.getByTestId('global-sync-status').click();
+  await expect(page).toHaveURL(/\/settings\/sync$/);
+  await expect(page.getByTestId('automatic-sync-status')).toBeVisible();
 }
 
 async function deletePdfAndCurrentEpubBookmark(page: Page): Promise<void> {
