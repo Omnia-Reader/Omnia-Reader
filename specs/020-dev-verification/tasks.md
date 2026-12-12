@@ -29,3 +29,10 @@ Evidence: [Browser file timing and shard allocation](sprint-022-browser-shards.m
 - [x] Run the default contributor command with Firefox and record exact counts and boundaries.
 
 Evidence: [Default contributor Firefox verification](sprint-022-default-firefox.md).
+
+## Sprint T086: hosted browser failure reproduction
+
+- [x] Document exact-run/commit and trace retrieval, detached checkout, locked browser setup, isolated production preview, zero-retry replay and failure retention.
+- [x] Validate the recipe against a retained real hosted failure and record the local outcome without claiming an intermittent failure fixed.
+
+Evidence: [Hosted failure reproduction recipe](sprint-022-hosted-reproduction.md).

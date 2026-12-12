@@ -1473,7 +1473,7 @@ Verification: [Default contributor Firefox verification](../020-dev-verification
 
 ## T086 — Backlog
 
-- [ ] T086 Add a repeatable local recipe for reproducing a failed hosted browser case from its trace and exact commit
+- [x] T086 Add a repeatable local recipe for reproducing a failed hosted browser case from its trace and exact commit
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1485,6 +1485,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
+
+Verification: [Hosted failure reproduction recipe](../020-dev-verification/sprint-022-hosted-reproduction.md).
 
 ## T087 — Backlog
 

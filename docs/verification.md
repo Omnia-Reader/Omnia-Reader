@@ -137,6 +137,9 @@ checking currently has baseline diagnostics recorded in
 [the recovery evidence](../specs/019-library-usability/evidence.md); passing lint
 does not mean that extra check passed.
 
+For exact-commit downloads, trace inspection and an isolated local replay, see
+[Reproduce a hosted browser failure](reproduce-hosted-browser-failure.md).
+
 ## Browser shard timings
 
 The broad Chromium/WebKit CI jobs discover the full current corpus, then assign
