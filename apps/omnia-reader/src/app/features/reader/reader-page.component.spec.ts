@@ -397,6 +397,26 @@ describe('ReaderPageComponent annotations', () => {
     fixture.componentInstance.toggleBookmarks();
     engine.goTo.mockClear();
 
+    const searchResult = {
+      locator: tocEntry.locator,
+      excerpt: 'Search fixture',
+    };
+    fixture.componentInstance.searchResults = [searchResult];
+    engine.goTo.mockRejectedValueOnce(new Error('Cannot open this match'));
+    await fixture.componentInstance.goToSearchResult(searchResult);
+    expect(fixture.componentInstance.searchError).toBe(
+      'Cannot open this match',
+    );
+    expect(fixture.componentInstance.searchResultPosition).toBe('');
+    await fixture.componentInstance.goToSearchResult(searchResult);
+    expect(fixture.componentInstance.searchResultPosition).toBe(
+      'Search result 1 of 1',
+    );
+    await fixture.componentInstance.runSearch(new Event('submit'));
+    expect(fixture.componentInstance.activeSearchResultIndex).toBeNull();
+    expect(fixture.componentInstance.searchResultPosition).toBe('');
+    engine.goTo.mockClear();
+
     expect(annotationsTrigger.querySelector('mat-icon')?.textContent).toBe(
       'highlight',
     );

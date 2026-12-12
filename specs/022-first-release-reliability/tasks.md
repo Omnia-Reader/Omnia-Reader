@@ -777,7 +777,7 @@ Verification: [Reader panel dismissal](../026-reader-panel-focus/dismissal-verif
 
 ## T046 — Backlog
 
-- [ ] T046 Verify search navigation keeps the active result visible and announces result position
+- [x] T046 Verify search navigation keeps the active result visible and announces result position
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -790,6 +790,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Reader search position](../027-reader-search-position/verification.md).
 
 ## T047 — Backlog
 

@@ -268,6 +268,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   visibleTocItems: readonly FlattenedTocEntry[] = [];
   chapterProgressMilestones: readonly ReaderProgressMilestone[] = [];
   searchResults: readonly SearchResult[] = [];
+  activeSearchResultIndex: number | null = null;
   searchQuery = '';
   searching = false;
   loading = true;
@@ -380,6 +381,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   private annotationStatusTimeout: ReturnType<typeof setTimeout> | null = null;
   private annotationAutosaveTimeout: ReturnType<typeof setTimeout> | null =
     null;
+  private searchResultLocation: string | null = null;
   private focusRequest = 0;
   private readerPanelReturnFocus: HTMLElement | null = null;
   private shortcutsReturnFocus: HTMLElement | null = null;
@@ -608,6 +610,12 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         signal.throwIfAborted();
       }
       this.removeRelocationListener = this.engine.onRelocated((locator) => {
+        if (
+          this.searchResultLocation &&
+          this.searchResultLocation !== locatorKey(locator)
+        ) {
+          this.searchResultLocation = null;
+        }
         this.currentLocator = locator;
         this.currentPageNumber = locator.locations?.position ?? 1;
         this.pageStatus = this.engine?.pageStatus?.() ?? null;
@@ -1831,11 +1839,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     this.closeReaderPanels();
     this.setReaderPanelOpen(panel, true);
     this.changeDetector.detectChanges();
-    this.queueFocus(
-      panel === 'search'
-        ? this.searchInput?.nativeElement
-        : this.readerPanelElement(panel),
-    );
+    this.focusOpenedReaderPanel(panel);
   }
 
   toggleTocItem(item: FlattenedTocEntry): void {
@@ -2920,6 +2924,10 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   async runSearch(event: Event): Promise<void> {
     event.preventDefault();
+    if (this.searching || this.navigationBusy) return;
+    this.searchError = null;
+    this.activeSearchResultIndex = null;
+    this.searchResultLocation = null;
     const query = this.searchQuery.trim();
     if (!query || !this.engine) {
       this.searchResults = [];
@@ -2927,7 +2935,6 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     }
 
     this.searching = true;
-    this.searchError = null;
     this.searchResults = [];
     this.changeDetector.markForCheck();
 
@@ -2949,8 +2956,34 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  get searchResultPosition(): string {
+    return this.activeSearchResultIndex !== null && this.searchResultLocation
+      ? `Search result ${this.activeSearchResultIndex + 1} of ${this.searchResults.length}`
+      : '';
+  }
+
   async goToSearchResult(result: SearchResult): Promise<void> {
-    await this.goToAndFocusReader(result.locator);
+    const index = this.searchResults.indexOf(result);
+    if (!this.engine || this.navigationBusy || index === -1) return;
+    this.navigationBusy = true;
+    this.searchError = null;
+    this.changeDetector.markForCheck();
+    try {
+      await this.goToAndFocusReader(result.locator);
+      if (this.destroyed) return;
+      this.activeSearchResultIndex = index;
+      this.searchResultLocation = locatorKey(
+        this.engine.currentLocator() ?? result.locator,
+      );
+    } catch (error) {
+      this.searchError =
+        error instanceof Error
+          ? error.message
+          : 'Unable to open the search result';
+    } finally {
+      this.navigationBusy = false;
+      if (!this.destroyed) this.changeDetector.markForCheck();
+    }
   }
 
   ngOnDestroy(): void {
@@ -3039,12 +3072,8 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     }
     this.changeDetector.detectChanges();
 
-    const focusTarget = opening
-      ? panel === 'search'
-        ? this.searchInput?.nativeElement
-        : this.readerPanelElement(panel)
-      : returningFocusTarget;
-    this.queueFocus(focusTarget);
+    if (opening) this.focusOpenedReaderPanel(panel);
+    else this.queueFocus(returningFocusTarget);
   }
 
   private closeReaderPanels(): void {
@@ -3105,6 +3134,17 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         this.annotationsOpen = open;
         break;
     }
+  }
+
+  private focusOpenedReaderPanel(panel: ReaderPanel): void {
+    if (panel === 'search') {
+      this.searchPanel?.nativeElement
+        .querySelector('[aria-current="true"]')
+        ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      this.queueFocus(this.searchInput?.nativeElement);
+      return;
+    }
+    this.queueFocus(this.readerPanelElement(panel));
   }
 
   private readerPanelElement(panel: ReaderPanel): HTMLElement | undefined {

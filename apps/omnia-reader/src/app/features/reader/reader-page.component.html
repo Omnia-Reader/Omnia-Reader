@@ -997,7 +997,7 @@
       #searchPanel
       id="reader-search-panel"
       tabindex="-1"
-      class="absolute top-14 right-0 bottom-16 z-4 w-[min(420px,90vw)] overflow-auto bg-white p-6 shadow-[-8px_0_24px_rgb(15_23_42/16%)]"
+      class="absolute top-14 right-0 bottom-16 z-4 flex w-[min(420px,90vw)] flex-col overflow-hidden bg-white p-6 shadow-[-8px_0_24px_rgb(15_23_42/16%)]"
       aria-label="Publication search"
     >
       <div class="mb-4 flex items-center justify-between gap-2">
@@ -1022,7 +1022,11 @@
           autocomplete="off"
           [(ngModel)]="searchQuery"
         />
-        <button mat-flat-button type="submit" [disabled]="searching">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="searching || navigationBusy"
+        >
           {{ searching ? 'Searching…' : 'Search' }}
         </button>
       </form>
@@ -1031,15 +1035,15 @@
       } @else if (!searching && searchQuery && searchResults.length === 0) {
         <p class="text-stone-600">No matches found.</p>
       }
-      <div class="mt-4 grid">
-        @for (
-          result of searchResults;
-          track result.locator.href +
-            (result.locator.locations?.fragments?.[0] ?? '')
-        ) {
+      <div class="mt-4 min-h-0 overflow-y-auto">
+        @for (result of searchResults; track result; let index = $index) {
           <button
-            class="cursor-pointer border-0 border-b border-stone-200 bg-transparent py-3 text-left"
+            class="block w-full cursor-pointer border-0 border-b border-stone-200 bg-transparent py-3 text-left aria-[current=true]:bg-violet-50"
             type="button"
+            [attr.aria-current]="
+              activeSearchResultIndex === index ? 'true' : null
+            "
+            [disabled]="navigationBusy"
             (click)="goToSearchResult(result)"
           >
             @if (result.locator.title) {
@@ -2086,6 +2090,12 @@
           </button>
         </div>
       }
+      <span
+        role="status"
+        class="text-center text-xs whitespace-nowrap text-stone-600"
+        [class.sr-only]="!searchResultPosition"
+        >{{ searchResultPosition }}</span
+      >
       @if (progressSeekingAvailable) {
         <div class="flex min-w-10 max-w-3xl flex-1 items-center">
           <label class="sr-only" for="reader-progress">Book progress</label>
