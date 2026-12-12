@@ -129,6 +129,11 @@ export class ChangeAwareSyncWorker implements SyncWorker {
       typeof this.remote.destinationRevision !== 'function'
     ) {
       this.readingStateContinuationScope = null;
+      if (provider && provider !== 'git') {
+        // Another provider can consume journal entries or merge local state.
+        // The previous Git revision alone can no longer prove convergence.
+        safeCheckpointWrite(this.checkpoints, 'git', null);
+      }
       return this.delegate.synchronize(options);
     }
 

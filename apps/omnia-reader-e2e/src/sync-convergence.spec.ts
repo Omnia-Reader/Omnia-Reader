@@ -254,6 +254,92 @@ test('keeps an active transfer and success history scoped to its selected destin
   ).toEqual({ git: expect.any(String), mega: null });
 });
 
+test('switches providers with queued reading changes and preserves separate success histories', async ({
+  context,
+  page,
+}) => {
+  const publication = createPdfFixture();
+  const git = new SimulatedSyncGateway('git', {
+    expectedPublication: publication,
+  });
+  const mega = new SimulatedSyncGateway('mega', {
+    expectedPublication: publication,
+  });
+  await git.install(context);
+  await mega.install(context);
+  await page.goto('/library');
+  await importSyncPublication(
+    page,
+    'provider-switch.pdf',
+    'application/pdf',
+    publication,
+    'Omnia PDF Fixture',
+  );
+  await page.goto('/settings/sync');
+  await selectSyncProvider(page, /^Git \+ LFS/);
+  const automatic = page.getByTestId('automatic-sync-status');
+  await expect(automatic).toContainText('Last synced');
+  await openLibraryPublication(page, 'Omnia PDF Fixture');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      get: () => false,
+    });
+    window.dispatchEvent(new Event('offline'));
+  });
+  await addBookmark(page);
+  const toSettings = page.getByTestId('global-sync-status');
+  await toSettings.press('Enter');
+  await expect(page.getByText(/\d+ changes? waiting to sync\./)).toBeVisible();
+  const gitHistory = await page.evaluate(() =>
+    localStorage.getItem('omnia-reader.auto-sync.v1.history.git'),
+  );
+  expect(gitHistory).not.toBeNull();
+
+  await selectSyncProvider(page, /^MEGA/);
+  await expect(automatic).toContainText('Offline.');
+  await expect(automatic).not.toContainText('Last synced');
+  expect(mega.objectPaths()).toEqual([]);
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem('omnia-reader.auto-sync.v1.history.mega'),
+    ),
+  ).toBeNull();
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      get: () => true,
+    });
+    window.dispatchEvent(new Event('online'));
+  });
+  await expect(automatic).toContainText('Last synced', { timeout: 30_000 });
+  expect(
+    mega.documentPaths().some((path) => path.includes('/bookmarks/')),
+  ).toBe(true);
+  const histories = await page.evaluate(() => ({
+    git: localStorage.getItem('omnia-reader.auto-sync.v1.history.git'),
+    mega: localStorage.getItem('omnia-reader.auto-sync.v1.history.mega'),
+  }));
+  expect(histories.git).toBe(gitHistory);
+  expect(histories.mega).not.toBeNull();
+  await selectSyncProvider(page, /^Git \+ LFS/);
+  await expect(page.getByTestId('github-library-status')).toContainText(
+    'Library is up to date',
+    { timeout: 30_000 },
+  );
+  await expect
+    .poll(() =>
+      git.documentPaths().some((path) => path.includes('/bookmarks/')),
+    )
+    .toBe(true);
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem('omnia-reader.auto-sync.v1.history.mega'),
+    ),
+  ).toBe(histories.mega);
+});
+
 for (const scenario of scenarios) {
   test(`synchronizes an exact ${scenario.mimeType} publication and reader state between two devices through ${scenario.provider}`, async ({
     browser,

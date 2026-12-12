@@ -496,6 +496,7 @@ describe('ChangeAwareSyncWorker', () => {
 
   it('uses complete synchronization for MEGA and transports without a revision capability', async () => {
     const delegate = worker();
+    const checkpoints = checkpointStore('repository:main:a');
     const selection: SyncProviderSelection = {
       current: () => 'mega',
       select: vi.fn(),
@@ -504,12 +505,22 @@ describe('ChangeAwareSyncWorker', () => {
     const sync = createWorker({
       delegate,
       selection,
+      checkpoints,
       remote: {} as LibrarySyncTransport,
     });
 
     await sync.synchronize();
 
     expect(delegate.synchronize).toHaveBeenCalledTimes(1);
+    expect(checkpoints.write).toHaveBeenCalledWith('git', null);
+    selection.current = () => 'git';
+    const returnedDelegate = worker();
+    await createWorker({
+      delegate: returnedDelegate,
+      checkpoints,
+      remote: revisionTransport('repository:main:a', 'repository:main:a'),
+    }).synchronize();
+    expect(returnedDelegate.synchronize).toHaveBeenCalledOnce();
   });
 
   it('coalesces concurrent checks into one active synchronization', async () => {
