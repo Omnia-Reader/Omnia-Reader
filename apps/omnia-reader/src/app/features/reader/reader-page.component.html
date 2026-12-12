@@ -527,7 +527,7 @@
         class="mb-4 w-full"
         mat-stroked-button
         type="button"
-        [disabled]="loading || !!errorMessage || bookmarkBusy"
+        [disabled]="loading || !!openFailure || bookmarkBusy"
         (click)="toggleCurrentBookmark()"
       >
         <mat-icon>
@@ -1308,25 +1308,37 @@
     (mouseenter)="hideImmersiveToolbar()"
     (pointerdown)="hideImmersiveToolbar()"
   >
-    @if (loading && !passwordChallenge) {
+    @if (loading && !passwordChallenge && !openFailure) {
       <div
         class="absolute inset-0 grid place-content-center justify-items-center gap-4 text-center"
-        aria-live="polite"
+        role="status"
       >
-        <mat-spinner
-          diameter="40"
-          aria-label="Opening publication"
-        ></mat-spinner>
+        <mat-spinner diameter="40" aria-hidden="true"></mat-spinner>
         <span>Opening publication…</span>
       </div>
     }
-    @if (errorMessage) {
+    @if (openFailure) {
       <div
         class="absolute inset-0 grid place-content-center justify-items-center gap-4 text-center text-red-700"
         role="alert"
       >
         <mat-icon>error_outline</mat-icon>
-        <p>{{ errorMessage }}</p>
+        <div>
+          <h2 class="m-0 text-lg font-semibold">
+            @switch (openFailure.kind) {
+              @case ('unavailable') {
+                Publication unavailable
+              }
+              @case ('display') {
+                Could not display this publication
+              }
+              @default {
+                Could not open this publication
+              }
+            }
+          </h2>
+          <p>{{ openFailure.detail }}</p>
+        </div>
         <a mat-stroked-button routerLink="/library">Return to library</a>
       </div>
     }
@@ -1346,7 +1358,7 @@
       class="box-border h-full min-w-0 w-full max-w-full"
       style="touch-action: pan-y pinch-zoom"
       [class.bg-stone-300]="book?.format === 'pdf'"
-      [class.invisible]="loading || errorMessage"
+      [class.invisible]="loading || openFailure"
       (wheel)="onPublicationWheel($event)"
       (pointerdown)="onPublicationPointerDown($event)"
       (pointerup)="onPublicationPointerUp($event)"
@@ -2004,7 +2016,7 @@
     </div>
   }
 
-  @if (!errorMessage) {
+  @if (!openFailure) {
     <footer
       data-testid="reader-footer"
       class="z-2 flex min-h-4 flex-wrap items-center justify-center gap-x-1 bg-white/95 px-1 shadow-[0_1px_10px_rgb(15_23_42/10%)]"

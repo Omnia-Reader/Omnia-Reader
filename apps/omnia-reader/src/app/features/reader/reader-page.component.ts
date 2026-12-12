@@ -93,6 +93,10 @@ type ReaderPanel =
 
 type AnnotationFilter = 'all' | 'notes' | PublicationAnnotationStyle;
 type AnnotationSort = 'reading-order' | 'updated-desc';
+interface ReaderOpenFailure {
+  kind: 'open' | 'unavailable' | 'display';
+  detail: string;
+}
 const ANNOTATION_STYLE_ORDER: readonly PublicationAnnotationStyle[] = [
   'highlight',
   'underline',
@@ -267,7 +271,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   searchQuery = '';
   searching = false;
   loading = true;
-  errorMessage: string | null = null;
+  openFailure: ReaderOpenFailure | null = null;
   searchError: string | null = null;
   tocOpen = false;
   actionsOpen = false;
@@ -402,6 +406,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       void this.queueProgressSave().catch(() => undefined);
     });
 
+    let failureKind: ReaderOpenFailure['kind'] = 'open';
     try {
       const [book, progress, bookmarks, annotations, logicalBook] =
         await Promise.all([
@@ -412,17 +417,22 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
           this.repository.findLogicalBookByVariant(bookId),
         ]);
       if (!book) {
-        throw new Error(
-          'This publication is no longer available on this device',
-        );
+        this.openFailure = {
+          kind: 'unavailable',
+          detail: 'This publication is no longer available on this device',
+        };
+        return;
       }
       const opened = await this.repository.openHealthyVariant(bookId);
       if (!('source' in opened)) {
-        throw new Error(
-          `This ${book.format.toUpperCase()} source is ${availabilityMessage(
-            opened.availability,
-          )}. ${publicationRecoveryGuidance(opened.availability)}`.trim(),
-        );
+        this.openFailure = {
+          kind: 'unavailable',
+          detail:
+            `This ${book.format.toUpperCase()} source is ${availabilityMessage(
+              opened.availability,
+            )}. ${publicationRecoveryGuidance(opened.availability)}`.trim(),
+        };
+        return;
       }
       const source = opened.source;
 
@@ -445,6 +455,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       this.lastPersistedLocator = progress
         ? serializeLocator(progress.locator)
         : '';
+      failureKind = 'display';
       this.engine = await this.engines.create(book.format);
       if (this.engine.onAnnotationGroupActivated) {
         this.removeAnnotationActivationListener =
@@ -610,8 +621,11 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       }
       this.updateVisibleTocItems();
     } catch (error) {
-      this.errorMessage =
-        error instanceof Error ? error.message : 'Unable to open this book';
+      this.openFailure ??= {
+        kind: failureKind,
+        detail:
+          error instanceof Error ? error.message : 'Unable to open this book',
+      };
     } finally {
       this.loading = false;
       this.changeDetector.markForCheck();
@@ -673,7 +687,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   }
 
   onPublicationContextMenu(event: MouseEvent): void {
-    if (!this.pendingSelection || this.loading || this.errorMessage) {
+    if (!this.pendingSelection || this.loading || this.openFailure) {
       return;
     }
     event.preventDefault();
@@ -703,7 +717,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     }
     if (
       this.loading ||
-      this.errorMessage ||
+      this.openFailure ||
       this.passwordChallenge ||
       this.pendingExternalUrl ||
       this.pendingSelection ||
@@ -1392,7 +1406,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     if (
       !this.book ||
       this.loading ||
-      this.errorMessage ||
+      this.openFailure ||
       this.passwordChallenge ||
       this.pendingSelection ||
       this.readerPanelOpen
@@ -1425,7 +1439,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     if (
       this.book?.format !== 'pdf' ||
       this.loading ||
-      this.errorMessage ||
+      this.openFailure ||
       this.passwordChallenge ||
       this.pendingSelection ||
       this.readerPanelOpen ||
@@ -1444,7 +1458,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       !gesture ||
       this.book?.format !== 'pdf' ||
       this.loading ||
-      this.errorMessage ||
+      this.openFailure ||
       this.passwordChallenge ||
       this.pendingSelection ||
       this.readerPanelOpen ||
@@ -1476,7 +1490,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     if (
       this.book?.format !== 'pdf' ||
       this.loading ||
-      this.errorMessage ||
+      this.openFailure ||
       this.passwordChallenge ||
       this.pendingSelection ||
       this.readerPanelOpen ||
@@ -1495,7 +1509,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       !gesture ||
       this.book?.format !== 'pdf' ||
       this.loading ||
-      this.errorMessage ||
+      this.openFailure ||
       this.passwordChallenge ||
       this.pendingSelection ||
       this.readerPanelOpen ||
@@ -2767,7 +2781,13 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     this.passwordChallenge = null;
     this.pdfPassword = '';
     this.passwordError = null;
-    challenge?.cancel();
+    if (challenge) {
+      this.openFailure = {
+        kind: 'open',
+        detail: 'PDF password entry was cancelled',
+      };
+      challenge.cancel();
+    }
   }
 
   cancelExternalLink(): void {
@@ -3160,7 +3180,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
       this.openKeyboardShortcuts();
       return true;
     }
-    if (this.loading || this.errorMessage) {
+    if (this.loading || this.openFailure) {
       return false;
     }
 

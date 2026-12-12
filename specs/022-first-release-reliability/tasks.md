@@ -705,7 +705,7 @@ Verification: [Reader page navigation](../023-reader-page-navigation/verificatio
 
 ## T042 — Backlog
 
-- [ ] T042 Distinguish active loading, password-required, unavailable, and rendering-failed states in the reader
+- [x] T042 Distinguish active loading, password-required, unavailable, and rendering-failed states in the reader
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -718,6 +718,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Reader open states](../024-reader-open-states/verification.md).
 
 ## T043 — Backlog
 

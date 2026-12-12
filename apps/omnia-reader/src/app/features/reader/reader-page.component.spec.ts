@@ -2013,6 +2013,34 @@ describe('ReaderPageComponent annotations', () => {
     );
     reopened.destroy();
     expect(callbacks.command).toBeUndefined();
+    openHealthyVariant.mockResolvedValueOnce({
+      availability: { status: 'unavailable', cause: 'missing' },
+    });
+    const unavailable = TestBed.createComponent(ReaderPageComponent);
+    await vi.waitFor(() => {
+      unavailable.detectChanges();
+      expect(unavailable.nativeElement.textContent).toContain(
+        'Publication unavailable',
+      );
+    });
+    expect(unavailable.nativeElement.textContent).toContain(
+      'Restore a copy of the exact edition.',
+    );
+    unavailable.destroy();
+
+    engine.mount.mockRejectedValueOnce(new Error('Cannot mount the renderer'));
+    const failed = TestBed.createComponent(ReaderPageComponent);
+    await vi.waitFor(() => {
+      failed.detectChanges();
+      expect(failed.nativeElement.textContent).toContain(
+        'Could not display this publication',
+      );
+    });
+    expect(failed.nativeElement.textContent).toContain(
+      'Cannot mount the renderer',
+    );
+    failed.destroy();
+
     vi.unstubAllGlobals();
   }, 15_000);
 });
