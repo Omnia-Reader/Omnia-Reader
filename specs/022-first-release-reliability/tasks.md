@@ -1167,6 +1167,8 @@ Prerequisites: [T003](#t003--deferred-platform-acceptance-lowest-priority), [T00
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
+Partial verification: [Linux protected credential restart and revocation](../015-sync-stability/sprint-022-credential-linux.md). Windows and Apple Silicon remain deferred.
+
 ## T068 — Backlog
 
 - [x] T068 Verify stale repository and folder selection recovery following a permission change

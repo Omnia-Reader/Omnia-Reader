@@ -48,6 +48,33 @@ const nativeBinary = process.env['OMNIA_NATIVE_BINARY']
 
 async function main() {
   await prepareNativeFixtures();
+  if (process.argv[2] === '--isolated-linux-credentials') {
+    assert.equal(process.platform, 'linux');
+    assert.equal(process.env['HOME'], '/run/omnia-test/home');
+    assert.ok(process.env['DBUS_SESSION_BUS_ADDRESS']);
+    assert.equal(await readFile('/run/omnia-test/isolated', 'utf8'), 'ready');
+    const { createNativeTestCertificate } = await import(
+      './native-test-certificate.mjs'
+    );
+    const { verifyCredentialRevocation } = await import(
+      './native-credential-revocation.mjs'
+    );
+    const tls = await createNativeTestCertificate(NATIVE_FIXTURE_DIRECTORY);
+    syncTestCaPath = tls.caPath;
+    await verifyCredentialRevocation(tls, async (origin, check) => {
+      syncGatewayOrigin = origin;
+      const app = startNativeApp();
+      try {
+        await waitForServer(app, 60_000);
+        const driver = await NativeWebDriver.connect();
+        await driver.setTimeouts();
+        await check(driver);
+      } finally {
+        await killProcess(app.child);
+      }
+    });
+    return;
+  }
   if (packagedDesktopFile) {
     await configurePackagedDesktopActivation(packagedDesktopFile);
   }
