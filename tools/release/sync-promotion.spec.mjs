@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 import { MANDATORY_SYNC_GATE_IDS } from './verify-sync-evidence.mjs';
 import {
@@ -7,6 +9,8 @@ import {
   canarySyncCandidate,
   createPromotionCommandDriver,
   rollbackSyncCandidate,
+  rehearseStaging,
+  stagingSignatureArguments,
   stageSyncCandidate,
 } from './sync-promotion.mjs';
 
@@ -328,3 +332,185 @@ function runForGate(gateId, attempt) {
 function nextSeed(seed) {
   return String.fromCharCode(seed.charCodeAt(0) + 1);
 }
+
+function rehearsalInputs() {
+  const evidence = candidateEvidence();
+  const previousAcceptedEvidence = acceptedEvidence({
+    commit: '2'.repeat(40),
+    release: 'sync-accepted-0',
+    digestSeed: 'c',
+  });
+  for (const manifest of [evidence, previousAcceptedEvidence])
+    manifest.artifacts[1].name = 'gateway';
+  return {
+    evidence,
+    previousAcceptedEvidence,
+    expectedCommit: evidence.candidate.commit,
+    expectedRelease: evidence.candidate.release,
+  };
+}
+
+test('rehearsal verifies both image pairs before staging and restores exact accepted digests', async () => {
+  const inputs = rehearsalInputs();
+  const verified = [];
+  const requests = [];
+  const report = await rehearseStaging({
+    ...inputs,
+    verifyImage: (artifact) => {
+      verified.push(artifact);
+      return true;
+    },
+    deploy: async (request) => {
+      assert.equal(verified.length, 4);
+      return recordingDriver(requests)(request);
+    },
+  });
+  assert.deepEqual(verified, [
+    ...inputs.evidence.artifacts,
+    ...inputs.previousAcceptedEvidence.artifacts,
+  ]);
+  assert.equal(report.result, 'passed');
+  assert.deepEqual(
+    requests.map(({ phase, mode }) => [phase, mode]),
+    [
+      ['staging', 'promote'],
+      ['staging', 'rollback'],
+    ],
+  );
+  assert.deepEqual(report.promotion.artifacts, inputs.evidence.artifacts);
+  assert.deepEqual(
+    report.rollback.artifacts,
+    inputs.previousAcceptedEvidence.artifacts,
+  );
+  assert.deepEqual(report.rollback.replaces, inputs.evidence.candidate);
+});
+
+test('refuses mismatched, unsigned or ineligible rehearsal evidence before staging', async () => {
+  const requests = [];
+  for (const change of [
+    (input) => {
+      input.verifyImage = () => false;
+    },
+    (input) => {
+      input.expectedRelease = 'other';
+    },
+    (input) => {
+      input.expectedCommit = '0'.repeat(40);
+    },
+    (input) => {
+      input.evidence.result = 'rejected';
+    },
+    (input) => {
+      input.previousAcceptedEvidence.result = 'candidate';
+    },
+    (input) => {
+      input.previousAcceptedEvidence.candidate = input.evidence.candidate;
+    },
+    (input) => {
+      input.previousAcceptedEvidence.artifacts = input.evidence.artifacts;
+    },
+    (input) => {
+      input.evidence.artifacts[0].name = 'other';
+    },
+    (input) => {
+      input.previousAcceptedEvidence.artifacts.pop();
+    },
+    (input) => {
+      input.verifyImage = async (artifact) => {
+        if (
+          artifact.digest === input.previousAcceptedEvidence.artifacts[1].digest
+        )
+          throw Error('unsigned');
+        return true;
+      };
+    },
+  ]) {
+    const inputs = {
+      ...rehearsalInputs(),
+      verifyImage: () => true,
+      deploy: recordingDriver(requests),
+    };
+    change(inputs);
+    await assert.rejects(rehearseStaging(inputs));
+  }
+  assert.deepEqual(requests, []);
+});
+
+test('attempts staging recovery on ambiguous promotion and fails if either receipt is unconfirmed', async () => {
+  for (const failure of ['promote', 'rollback']) {
+    const requests = [];
+    const report = await rehearseStaging({
+      ...rehearsalInputs(),
+      verifyImage: () => true,
+      deploy: async (request) => {
+        requests.push(request);
+        if (request.mode !== failure) return receiptFor(request);
+        if (failure === 'promote') throw Error('private driver error');
+        return { ...receiptFor(request), phase: 'production' };
+      },
+    });
+    assert.equal(report.result, 'failed');
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].phase, 'staging');
+    assert.equal(requests[1].mode, 'rollback');
+    assert.equal(
+      failure === 'promote' ? report.promotion : report.rollback,
+      null,
+    );
+    assert.doesNotMatch(JSON.stringify(report), /private driver error/);
+  }
+});
+
+test('pins the trusted main workflow and exact repository digests for signature verification', () => {
+  const { evidence } = rehearsalInputs();
+  for (const [index, image] of ['web', 'sync-gateway'].entries()) {
+    const artifact = evidence.artifacts[index];
+    assert.deepEqual(stagingSignatureArguments('Org/Reader', artifact), [
+      'verify',
+      '--certificate-identity',
+      'https://github.com/Org/Reader/.github/workflows/sync-release.yml@refs/heads/main',
+      '--certificate-oidc-issuer',
+      'https://token.actions.githubusercontent.com',
+      'ghcr.io/org/reader/' + image + '@' + artifact.digest,
+    ]);
+  }
+  assert.throws(
+    () => stagingSignatureArguments(undefined, evidence.artifacts[0]),
+    /trusted repository/,
+  );
+});
+
+test('retains failed staging receipts while restoring the previous digests', async () => {
+  const report = await rehearseStaging({
+    ...rehearsalInputs(),
+    verifyImage: () => true,
+    deploy: async (request) =>
+      receiptFor(request, request.mode === 'promote' ? 'failed' : 'passed'),
+  });
+  assert.equal(report.result, 'failed');
+  assert.equal(report.promotion.result, 'failed');
+  assert.equal(report.rollback.result, 'passed');
+});
+
+test('rehearsal CLI refuses ordinary deployment credentials and absent pins before calling tools', () => {
+  const cli = fileURLToPath(new URL('./sync-promotion.mjs', import.meta.url));
+  const evidence = fileURLToPath(
+    new URL('./fixtures/sync-evidence/candidate.json', import.meta.url),
+  );
+  const run = (env) =>
+    spawnSync(process.execPath, [cli, 'rehearse-staging', evidence, evidence], {
+      encoding: 'utf8',
+      env,
+    });
+  const staging = { OMNIA_SYNC_STAGING_REHEARSAL_DRIVER: cli };
+  const production = { OMNIA_SYNC_PROMOTION_DRIVER: cli };
+  for (const env of [production, { ...staging, ...production }, staging]) {
+    const result = run(env);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(
+      result.stderr,
+      env === staging ? /SHA-256/ : /dedicated staging rehearsal driver/,
+    );
+  }
+});

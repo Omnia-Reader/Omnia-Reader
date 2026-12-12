@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -28,6 +29,13 @@ test('loads bounded JSON evidence and rejects malformed or oversized files', asy
   const validPath = join(directory, 'valid.json');
   await writeFile(validPath, JSON.stringify(draftEvidence()));
   assert.equal((await loadSyncEvidence(validPath)).result, 'candidate');
+  const pin = createHash('sha256')
+    .update(await readFile(validPath))
+    .digest('hex');
+  assert.equal((await loadSyncEvidence(validPath, pin)).result, 'candidate');
+  await assert.rejects(loadSyncEvidence(validPath, ''), /SHA-256/);
+  await writeFile(validPath, JSON.stringify(draftEvidence()) + '\n');
+  await assert.rejects(loadSyncEvidence(validPath, pin), /SHA-256/);
 
   const malformedPath = join(directory, 'malformed.json');
   await writeFile(malformedPath, '{');

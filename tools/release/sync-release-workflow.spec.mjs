@@ -120,3 +120,51 @@ test('scopes deployment authority to protected promotion steps', async () => {
     /runs-on: \[self-hosted, omnia-sync-canary-ephemeral]/,
   );
 });
+
+test('rehearses only in protected staging with trusted main tools and immutable artifacts', async () => {
+  const workflow = await readFile(workflowUrl, 'utf8');
+  assert.match(workflow, /^          - rehearse-staging$/m);
+  const jobs = workflow.split(/^  (?=[a-z-]+:\n)/m).slice(1);
+  const rehearsal = jobs.find((job) => job.startsWith('rehearse-staging:'));
+  assert.ok(rehearsal);
+  for (const name of [
+    'build-web',
+    'build-gateway',
+    'integrity',
+    'stage',
+    'canary',
+    'promote',
+    'rollback',
+  ]) {
+    const job = jobs.find((section) => section.startsWith(name + ':'));
+    assert.ok(job);
+    assert.match(
+      job,
+      /^    if: inputs.operation == '(build-canary|promote|rollback)'$/m,
+    );
+  }
+  assert.match(rehearsal, /^    if: inputs.operation == 'rehearse-staging'$/m);
+  assert.match(rehearsal, /^    needs: trust$/m);
+  assert.match(rehearsal, /^    environment: sync-staging$/m);
+  assert.match(
+    rehearsal,
+    /runs-on: \[self-hosted, omnia-sync-staging-ephemeral\]/,
+  );
+  assert.match(rehearsal, /ref: \$\{\{ github.sha }}/);
+  assert.match(rehearsal, /cosign-release: v3\.0\.6/);
+  assert.match(rehearsal, /secrets\.OMNIA_SYNC_STAGING_REHEARSAL_DRIVER/);
+  assert.match(rehearsal, /vars\.OMNIA_SYNC_REHEARSAL_CANDIDATE_SHA256/);
+  assert.match(rehearsal, /vars\.OMNIA_SYNC_REHEARSAL_PREVIOUS_SHA256/);
+  for (const key of ['primary', 'supporting']) {
+    assert.ok(
+      rehearsal.includes('artifact-ids: ${{ inputs.' + key + '_artifact_id }}'),
+    );
+    assert.ok(rehearsal.includes('run-id: ${{ inputs.' + key + '_run_id }}'));
+  }
+  assert.match(rehearsal, /sync-promotion\.mjs rehearse-staging/);
+  assert.match(rehearsal, /name: sync-staging-rehearsal-/);
+  assert.doesNotMatch(
+    rehearsal,
+    /ref: \$\{\{ inputs\.|OMNIA_SYNC_PROMOTION_DRIVER|build-push-action|: write|sync-promotion\.mjs (accept|rollback|canary)/,
+  );
+});

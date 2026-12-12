@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
@@ -89,12 +90,18 @@ export function aggregateSyncEvidence(evidence) {
   return aggregateValidatedEvidence(evidence);
 }
 
-export async function loadSyncEvidence(filePath) {
+export async function loadSyncEvidence(filePath, expectedSha256) {
   const contents = await readFile(filePath);
   assert(
     contents.byteLength <= MAX_EVIDENCE_BYTES,
     `Sync evidence exceeds ${MAX_EVIDENCE_BYTES} bytes.`,
   );
+  if (expectedSha256 !== undefined) {
+    assert(
+      createHash('sha256').update(contents).digest('hex') === expectedSha256,
+      'Sync evidence SHA-256 does not match the reviewed manifest.',
+    );
+  }
   let evidence;
   try {
     evidence = JSON.parse(contents.toString('utf8'));

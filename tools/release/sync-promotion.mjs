@@ -89,6 +89,101 @@ export async function rollbackSyncCandidate({
   });
 }
 
+export async function rehearseStaging({
+  evidence,
+  previousAcceptedEvidence,
+  expectedCommit,
+  expectedRelease,
+  verifyImage,
+  deploy,
+}) {
+  validateSyncEvidence(evidence);
+  validateSyncEvidence(previousAcceptedEvidence);
+  assert(
+    evidence.result === 'candidate' &&
+      candidateMatches(evidence.candidate, {
+        commit: expectedCommit,
+        release: expectedRelease,
+      }),
+    'Rehearsal requires the dispatched candidate.',
+  );
+  assert(
+    previousAcceptedEvidence.result === 'accepted' &&
+      !sameCandidate(evidence, previousAcceptedEvidence) &&
+      !artifactsMatch(evidence.artifacts, previousAcceptedEvidence.artifacts),
+    'Rehearsal requires a different accepted rollback target and digest set.',
+  );
+  for (const manifest of [evidence, previousAcceptedEvidence]) {
+    assert(
+      manifest.artifacts
+        .map(({ name }) => name)
+        .sort()
+        .join(',') === 'gateway,web',
+      'Rehearsal requires the exact gateway and web image pair.',
+    );
+  }
+  for (const artifact of [
+    ...evidence.artifacts,
+    ...previousAcceptedEvidence.artifacts,
+  ]) {
+    assert(
+      (await verifyImage(artifact)) === true,
+      'Staging image signature verification failed.',
+    );
+  }
+  // An absent or invalid receipt does not prove that staging was unchanged.
+  // Recovery is conditional on the driver's exact active-candidate check.
+  const promotion = await stageSyncCandidate({ evidence, deploy }).catch(
+    () => null,
+  );
+  const rollback = await executeDeployment({
+    evidence: previousAcceptedEvidence,
+    phase: 'staging',
+    mode: 'rollback',
+    replaces: evidence.candidate,
+    deploy,
+  }).catch(() => null);
+  return {
+    schemaVersion: 1,
+    operation: 'rehearse-staging',
+    promotion,
+    rollback,
+    result:
+      promotion?.result === 'passed' && rollback?.result === 'passed'
+        ? 'passed'
+        : 'failed',
+  };
+}
+
+export function stagingSignatureArguments(repository, { name, digest }) {
+  assert(
+    repository && /^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repository),
+    'Missing trusted repository.',
+  );
+  const image = name === 'gateway' ? 'sync-gateway' : 'web';
+  return [
+    'verify',
+    '--certificate-identity',
+    `https://github.com/${repository}/.github/workflows/sync-release.yml@refs/heads/main`,
+    '--certificate-oidc-issuer',
+    'https://token.actions.githubusercontent.com',
+    `ghcr.io/${repository.toLowerCase()}/${image}@${digest}`,
+  ];
+}
+
+function verifyStagingImage(artifact) {
+  const args = stagingSignatureArguments(
+    process.env['GITHUB_REPOSITORY'],
+    artifact,
+  );
+  const result = spawnSync('cosign', args, {
+    shell: false,
+    stdio: 'ignore',
+    timeout: 60000,
+  });
+  return !result.error && result.status === 0;
+}
+
 export function createPromotionCommandDriver(executable) {
   assert(
     typeof executable === 'string' && isAbsolute(executable),
@@ -329,6 +424,35 @@ function assert(condition, message) {
 async function main() {
   const [operation, evidencePath, supportingPath, ...extra] =
     process.argv.slice(2);
+  if (operation === 'rehearse-staging') {
+    const driver = process.env['OMNIA_SYNC_STAGING_REHEARSAL_DRIVER'];
+    assert(
+      evidencePath &&
+        supportingPath &&
+        extra.length === 0 &&
+        driver &&
+        isAbsolute(driver) &&
+        !process.env['OMNIA_SYNC_PROMOTION_DRIVER'],
+      'Expected two evidence paths and a dedicated staging rehearsal driver.',
+    );
+    const report = await rehearseStaging({
+      evidence: await loadSyncEvidence(
+        evidencePath,
+        process.env['OMNIA_SYNC_REHEARSAL_CANDIDATE_SHA256'] ?? '',
+      ),
+      previousAcceptedEvidence: await loadSyncEvidence(
+        supportingPath,
+        process.env['OMNIA_SYNC_REHEARSAL_PREVIOUS_SHA256'] ?? '',
+      ),
+      expectedCommit: process.env['CANDIDATE_COMMIT'],
+      expectedRelease: process.env['CANDIDATE_RELEASE'],
+      verifyImage: verifyStagingImage,
+      deploy: createPromotionCommandDriver(driver),
+    });
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    if (report.result !== 'passed') process.exitCode = 1;
+    return;
+  }
   const driverPath = process.env['OMNIA_SYNC_PROMOTION_DRIVER'];
   assert(
     driverPath,

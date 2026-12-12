@@ -127,6 +127,38 @@ Rollback is valid only when the driver confirms the previously accepted
 digests. Never synthesize an accepted manifest from receipts or reuse a receipt
 from another commit, release, or artifact set.
 
+### Rehearse signed digests in staging
+
+Use the manual `rehearse-staging` operation of `sync-release.yml` on
+`main` only. Require reviewer approval and branch protection on the
+`sync-staging` environment and a disposable staging runner. Keep this
+operation disabled until all of these conditions hold.
+
+1. Review the signed candidate and the previously accepted baseline. Confirm
+   the source revisions, immutable artifact IDs, scan decisions, provenance
+   and current staging deployment. Both `sync-evidence.json` files must name
+   exactly `web` and `gateway`. Record the lowercase SHA-256 of each exact
+   JSON file in the protected staging variables
+   `OMNIA_SYNC_REHEARSAL_CANDIDATE_SHA256` and
+   `OMNIA_SYNC_REHEARSAL_PREVIOUS_SHA256`. Do not use archive digests.
+2. Configure `OMNIA_SYNC_STAGING_REHEARSAL_DRIVER` as a protected environment
+   secret containing the absolute path of a reviewed staging-only driver.
+   Restrict its authority to this disposable deployment. It must support
+   `staging/promote` and `staging/rollback`, check the active identity before
+   replacing anything and verify the deployed digests and health before
+   returning a passing receipt. Rollback must refuse to overwrite unrelated
+   state. Do not expose production credentials on this runner.
+3. Supply the candidate commit and release, the candidate manifest's run
+   and artifact IDs as primary inputs, and the previous accepted manifest's
+   run and artifact IDs as supporting inputs. Trusted dispatch tooling verifies
+   both manifest hashes and the four GHCR image signatures before staging.
+4. Retain the `sync-staging-rehearsal-<run>-<attempt>` report. The job
+   attempts rollback even after a failed promotion or an invalid receipt.
+   A null receipt means the corresponding state is unconfirmed. Verify
+   the active digests independently after interruption or failure. Recover
+   staging under operator control before retrying. Never submit the report
+   as a canary checkpoint or production acceptance.
+
 ## Canary thresholds and decision window
 
 Record the injected alert policy with the candidate. The checked-in defaults
