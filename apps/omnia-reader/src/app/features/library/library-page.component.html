@@ -23,11 +23,12 @@
       </p>
     </div>
     <button
+      #importButton
       class="w-full sm:w-auto"
       mat-flat-button
       type="button"
       [disabled]="importing"
-      (click)="importBooks()"
+      (click)="importBooks(importButton)"
     >
       <mat-icon>add</mat-icon>
       {{ importing ? 'Importing…' : 'Import books' }}
@@ -200,10 +201,11 @@
         Import an EPUB or PDF to start reading offline.
       </p>
       <button
+        #choosePublicationsButton
         mat-stroked-button
         type="button"
         [disabled]="importing"
-        (click)="importBooks()"
+        (click)="importBooks(choosePublicationsButton)"
       >
         Choose publications
       </button>

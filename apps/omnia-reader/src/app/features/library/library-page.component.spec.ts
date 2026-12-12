@@ -33,6 +33,11 @@ describe('LibraryPageComponent', () => {
     importedAt: '2026-07-26T00:00:00.000Z',
     coverState: 'unavailable',
   };
+  const ownedBookSource = {
+    name: book.fileName,
+    mediaType: book.mediaType,
+    open: async () => new Blob(),
+  };
   const secondBook: BookRecord = {
     id: `sha256:${'c'.repeat(64)}`,
     format: 'pdf',
@@ -335,6 +340,8 @@ describe('LibraryPageComponent', () => {
     expect(platform.pickPublications).toHaveBeenCalledOnce();
     resolve([]);
     await first;
+    expect(publicationImports.importPublications).not.toHaveBeenCalled();
+    expect(repository.listBooks).not.toHaveBeenCalled();
   });
 
   it('keeps the newer library snapshot when an earlier read finishes late', async () => {
@@ -349,7 +356,7 @@ describe('LibraryPageComponent', () => {
     const fixture = TestBed.createComponent(LibraryPageComponent);
     const first = fixture.componentInstance.ngOnInit();
     repository.listBooks.mockResolvedValue([]);
-    await fixture.componentInstance.importBooks();
+    await fixture.componentInstance.retryLibraryLoad();
     resolve([book]);
     await first;
     expect(fixture.componentInstance.displayedBooks).toEqual([]);
@@ -1569,6 +1576,7 @@ describe('LibraryPageComponent', () => {
       expect(fixture.componentInstance.loading).toBe(false);
     });
 
+    platform.pickPublications.mockResolvedValueOnce([ownedBookSource]);
     publicationImports.importPublications.mockResolvedValueOnce({
       books: [book],
       added: [],
@@ -1582,6 +1590,10 @@ describe('LibraryPageComponent', () => {
       fixture.nativeElement.querySelector('[role="status"]').textContent,
     ).toContain('“Owned book” is already in your library.');
 
+    platform.pickPublications.mockResolvedValueOnce([
+      ownedBookSource,
+      ownedBookSource,
+    ]);
     publicationImports.importPublications.mockResolvedValueOnce({
       books: [book, book],
       added: [book],
@@ -1603,6 +1615,14 @@ describe('LibraryPageComponent', () => {
       fixture.detectChanges();
       expect(fixture.componentInstance.loading).toBe(false);
     });
+    platform.pickPublications.mockResolvedValueOnce([
+      ownedBookSource,
+      {
+        name: 'damaged.pdf',
+        mediaType: 'application/pdf',
+        open: async () => new Blob(),
+      },
+    ]);
     publicationImports.importPublications.mockResolvedValueOnce({
       books: [book],
       added: [book],

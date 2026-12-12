@@ -210,7 +210,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  async importBooks(): Promise<void> {
+  async importBooks(focusTarget?: { focus(): void }): Promise<void> {
     if (this.importing) return;
     this.importing = true;
     this.errorMessage = null;
@@ -219,6 +219,15 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
     try {
       const sources = await this.platform.pickPublications();
+      if (sources.length === 0) {
+        if (focusTarget && !this.destroyed) {
+          afterNextRender(
+            { write: () => focusTarget.focus() },
+            { injector: this.injector },
+          );
+        }
+        return;
+      }
       const result = await this.publicationImports.importPublications(sources);
       await this.reload();
       this.statusMessage = importStatusMessage(result);

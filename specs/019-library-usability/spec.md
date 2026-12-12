@@ -114,3 +114,10 @@ export and local diagnostics can use it. Embedded titles retain precedence.
 Exercise title and author search with real imported EPUB metadata that combines
 Latin diacritics with Japanese, Cyrillic, and Greek text. Verify uppercase and
 decomposed queries, and confirm clearing search restores the full library.
+
+## Cancel file selection (sprint #38)
+
+Cancelling the import, exact-file replacement, or backup restore picker leaves
+existing editions and their reading data intact. The import and restore buttons
+regain focus; replacement returns focus to the affected format badge. Keep
+the previous import result available when no new file was selected.

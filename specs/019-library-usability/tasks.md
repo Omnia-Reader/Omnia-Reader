@@ -29,3 +29,5 @@
 - [x] T027 Reproduce a title with filename separators and verify exact-file export (sprint #36).
 - [x] T028 Share fallback title conversion and preserve the original filename. See [the verification record](filename-title-verification.md).
 - [x] T029 Add multilingual title and author fixtures with mixed scripts and verify filtered results in browsers (sprint #37). See [the verification record](multilingual-search-verification.md).
+- [x] T030 Exercise cancelled import, replacement, and restore file selection (sprint #38).
+- [x] T031 Fix import and restore focus return. See [the verification record](picker-cancellation-verification.md).

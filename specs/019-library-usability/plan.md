@@ -77,3 +77,8 @@ suggested filename and bytes. Use domain tests for the separator rules.
 For sprint #37, pass multilingual metadata into the existing generated EPUB
 fixture and check which card matches each query at the normal library search
 entry point. Keep the existing search normalization.
+
+For sprint #38, exercise the browser file input's cancellation event for all
+three entry points. Simulate focus leaving the app while the picker is open
+and verify the action's focus target and unchanged library state. Record
+native file-dialog acceptance separately.

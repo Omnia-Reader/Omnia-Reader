@@ -157,6 +157,7 @@
           type="file"
           accept=".omnia-backup,.zip,application/zip,application/vnd.omnia-reader.backup+zip"
           (change)="importBackup($event)"
+          (cancel)="restoreBackupButton.focus()"
         />
       </div>
 

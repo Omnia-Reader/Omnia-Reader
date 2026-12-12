@@ -633,7 +633,7 @@ Verification: [Multilingual library search](../019-library-usability/multilingua
 
 ## T038 — Backlog
 
-- [ ] T038 Verify file-picker cancellation from import, replacement, and restore returns focus and leaves the library intact
+- [x] T038 Verify file-picker cancellation from import, replacement, and restore returns focus and leaves the library intact
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -646,6 +646,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [File-picker cancellation and focus](../019-library-usability/picker-cancellation-verification.md).
 
 ## T039 — Backlog
 
