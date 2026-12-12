@@ -79,3 +79,7 @@ T053/T089 are complete for the deterministic container gate.
 review; shared-branch integration remains pending. Public HTTPS, real Redis
 failure injection, live-provider behavior, signing, and promotion remain
 separate unverified gates.
+
+## Integration
+
+The integrated [deterministic container job](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826/job/150391184538) passed on `01cb0c1`, which is now on `main`. HTTPS staging and live provider acceptance remain pending.

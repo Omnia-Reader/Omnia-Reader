@@ -66,3 +66,7 @@ Review found no remaining actionable issue in this test-only scope. This is a
 local simulated-publication archive rehearsal, not provider, native-package,
 manual assistive-technology, or physical-device acceptance. Hosted execution
 and shared-branch integration remain pending.
+
+## Integration
+
+The rehearsal is integrated on `main` at `01cb0c1` after [Verify passed](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826). The [combined local browser verification](../021-dependency-refresh/bundle-verification.md) records the first Firefox storage failure and the successful separate zero-retry run.

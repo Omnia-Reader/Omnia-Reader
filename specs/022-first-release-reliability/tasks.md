@@ -113,7 +113,7 @@ Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-
 
 ## T007 — Sprint commitment
 
-- [ ] T007 Make unavailable books recoverable from the library card
+- [x] T007 Make unavailable books recoverable from the library card
 
 User outcome: Readers can recover an unavailable copy without losing reading data.
 
@@ -127,9 +127,11 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
 
+Integrated verification: [Issue evidence](../019-library-usability/evidence.md#sprint-7-recovery-follow-up-2026-12-11) and [Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826).
+
 ## T008 — Sprint commitment
 
-- [ ] T008 Make sync interruption and recovery actionable
+- [x] T008 Make sync interruption and recovery actionable
 
 User outcome: Readers understand interrupted synchronization and can take the correct recovery action.
 
@@ -142,6 +144,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/004-sync-status-ux/spec.md](../../specs/004-sync-status-ux/spec.md), [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md).
+
+Integrated verification: [Issue evidence](../004-sync-status-ux/sprint-022-evidence.md) and [Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826).
 
 ## T009 — Sprint commitment
 
@@ -160,7 +164,7 @@ Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-re
 
 ## T010 — Sprint commitment
 
-- [ ] T010 Give contributors one starting point for verification
+- [x] T010 Give contributors one starting point for verification
 
 User outcome: Contributors can reproduce the required checks from a clean checkout.
 
@@ -173,9 +177,11 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/020-dev-verification/spec.md](../../specs/020-dev-verification/spec.md), [specs/017-development-startup/spec.md](../../specs/017-development-startup/spec.md).
 
+Integrated verification: [Issue evidence](../020-dev-verification/evidence.md) and [Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826).
+
 ## T011 — Stretch
 
-- [ ] T011 Add the existing deterministic container smoke to hosted `Verify` with image digests, readiness results, and shutdown evidence
+- [x] T011 Add the existing deterministic container smoke to hosted `Verify` with image digests, readiness results, and shutdown evidence
 
 User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
 
@@ -188,9 +194,11 @@ Prerequisites: [T001](#t001--sprint-commitment)
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
+Integrated verification: [Issue evidence](../015-sync-stability/sprint-022-container-evidence.md) and [Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826).
+
 ## T012 — Stretch
 
-- [ ] T012 Run the existing convergence suite three consecutive times per browser on the release candidate with one worker, zero retries, and retained failure traces
+- [x] T012 Run the existing convergence suite three consecutive times per browser on the release candidate with one worker, zero retries, and retained failure traces
 
 User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
 
@@ -203,9 +211,11 @@ Prerequisites: [T001](#t001--sprint-commitment)
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
+Integrated verification: [Issue evidence](../015-sync-stability/sprint-022-convergence-evidence.md) and [Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826).
+
 ## T013 — Stretch
 
-- [ ] T013 Add a packaged Linux sync journey against an isolated simulated gateway. Verify exact bytes, annotations, and progress on a replacement profile
+- [x] T013 Add a packaged Linux sync journey against an isolated simulated gateway. Verify exact bytes, annotations, and progress on a replacement profile
 
 User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
 
@@ -217,6 +227,8 @@ Acceptance criteria:
 Prerequisites: [T006](#t006--sprint-commitment)
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Integrated verification: [Issue evidence](../015-sync-stability/sprint-022-native-linux-evidence.md) and [Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826).
 
 ## T014 — Deferred platform acceptance (lowest priority)
 
@@ -280,7 +292,7 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T018 — Stretch
 
-- [ ] T018 Add a restore rehearsal using a real exported archive in a clean browser profile. Confirm exact editions, associations, progress, annotations, and preferences
+- [x] T018 Add a restore rehearsal using a real exported archive in a clean browser profile. Confirm exact editions, associations, progress, annotations, and preferences
 
 User outcome: Release owners and contributors can assess first-release reliability using reproducible evidence for this activity.
 
@@ -292,6 +304,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Integrated verification: [Issue evidence](../015-sync-stability/sprint-022-backup-evidence.md) and [Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826).
 
 ## T019 — Stretch
 

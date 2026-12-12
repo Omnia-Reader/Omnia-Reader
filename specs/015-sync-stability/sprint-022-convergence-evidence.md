@@ -61,3 +61,7 @@ accepted matrix. No product-code fix or causal explanation is claimed for it.
 The correction enforces the acceptance gate rather than masking failures with
 retries. These are isolated provider fixtures, not live-provider or staging
 acceptance, and do not authorize a provider-maturity promotion.
+
+## Integration
+
+The zero-retry gate is integrated on `main` at `01cb0c1`. [Verify passed](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826) for that integrated revision. The three consecutive convergence runs above belong to the separate release candidate.

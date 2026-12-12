@@ -75,3 +75,7 @@ fixture compatibility, exact identity and record assertions, and cleanup.
 No remaining actionable finding was identified in this scope. Windows/macOS,
 Android, live providers, protected credentials, and HTTPS staging remain
 unverified. The Node type-stripping module warning is retained in the log.
+
+## Integration
+
+The integrated [Linux lifecycle job](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/48900475826/job/150391184664) passed on `01cb0c1`, which is now on `main`. Other native platforms and credentialed live-provider acceptance remain separate.
