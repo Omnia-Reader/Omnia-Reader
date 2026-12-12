@@ -26,3 +26,5 @@
 - [x] T024 Provide a limited preview, matching saved report, and focus return. See [the verification record](recovery-diagnostics-verification.md).
 - [x] T025 Reproduce the missing action for a readable edition with fallback metadata (sprint #35).
 - [x] T026 Add explicit extraction retry and verify success, failure, and focus. See [the verification record](metadata-refresh-verification.md).
+- [x] T027 Reproduce a title with filename separators and verify exact-file export (sprint #36).
+- [x] T028 Share fallback title conversion and preserve the original filename. See [the verification record](filename-title-verification.md).

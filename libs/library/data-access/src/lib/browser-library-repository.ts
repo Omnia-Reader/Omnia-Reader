@@ -3,6 +3,7 @@ import {
   BookRecord,
   BookSource,
   detectPublicationFormat,
+  titleFromFileName,
   isBookRecord,
   isLogicalBookFormatPreference,
   isLogicalBookChange,
@@ -2622,10 +2623,6 @@ function idbTransactionComplete(transaction: IDBTransaction): Promise<void> {
       reject(transaction.error ?? new Error('IndexedDB transaction failed')),
     );
   });
-}
-
-function titleFromFileName(fileName: string): string {
-  return fileName.replace(/\.(epub|pdf)$/i, '') || 'Untitled publication';
 }
 
 function blobBytes(blob: Blob): Promise<ArrayBuffer> {

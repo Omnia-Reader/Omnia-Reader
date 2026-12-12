@@ -8,6 +8,7 @@ import {
   BookRecord,
   BookSource,
   detectPublicationFormat,
+  titleFromFileName,
   LogicalBookId,
   LogicalBookRecord,
   LogicalBookMutationResult,
@@ -245,8 +246,4 @@ function createMutationIdentity(deviceId: string): LogicalMutationIdentity {
     deviceId,
     appVersion: '0.0.0',
   };
-}
-
-function titleFromFileName(fileName: string): string {
-  return fileName.replace(/\.(epub|pdf)$/i, '') || 'Untitled publication';
 }

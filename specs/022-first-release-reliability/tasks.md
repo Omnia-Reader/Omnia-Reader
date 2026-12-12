@@ -597,7 +597,7 @@ Verification: [Metadata refresh](../019-library-usability/metadata-refresh-verif
 
 ## T036 — Backlog
 
-- [ ] T036 Normalize fallback titles derived from filenames while preserving the original filename for export and diagnostics
+- [x] T036 Normalize fallback titles derived from filenames while preserving the original filename for export and diagnostics
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -610,6 +610,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [Filename title and exact export](../019-library-usability/filename-title-verification.md).
 
 ## T037 — Backlog
 

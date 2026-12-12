@@ -1742,6 +1742,33 @@ test('keeps local reading available when browser storage is denied', async ({
   ).toBeVisible();
 });
 
+test('normalizes a fallback title and exports the original filename', async ({
+  page,
+}) => {
+  const name = 'Field_Guide--Second_Edition.PDF';
+  const title = 'Field Guide Second Edition';
+  const bytes = createEncryptedPdfFixture();
+  await importPublication(page, name, 'application/pdf', bytes, title);
+  await page.evaluate(() => {
+    Object.defineProperty(globalThis, 'showSaveFilePicker', {
+      value: undefined,
+      configurable: true,
+    });
+  });
+
+  const exportAction = await libraryFormatAction(
+    page,
+    title,
+    'PDF',
+    `Export PDF for ${title}`,
+  );
+  const downloadPromise = page.waitForEvent('download');
+  await exportAction.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe(name);
+  await expectDownloadedBytes(download, bytes);
+});
+
 test('opens an encrypted PDF after an accessible password retry', async ({
   page,
 }) => {

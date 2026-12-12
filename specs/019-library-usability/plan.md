@@ -68,3 +68,8 @@ Bypass the automatic cover shortcuts only for this action and verify the source
 before reading it. Keep the existing logical-book catalog policy. Verify a
 stale fallback title is replaced from the stored file, with the same card and
 focus return.
+
+For sprint #36, share the filename-to-title conversion across import and
+association. Apply it only when initializing fallback metadata. Import a
+protected PDF with a separator-heavy filename, then export it to verify the
+suggested filename and bytes. Use domain tests for the separator rules.

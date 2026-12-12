@@ -99,3 +99,12 @@ It retries extraction from the existing verified file even if an earlier cover
 or metadata attempt failed. Success updates the available catalog metadata
 and preserves the edition's identity and reading state. A failed refresh
 explains the problem while keeping the existing entry available.
+
+## Filename-derived titles (sprint #36)
+
+When a newly imported or attached edition has no embedded title, derive its
+display title from the filename. Remove the final EPUB or PDF extension and
+collapse whitespace, underscore, and repeated hyphen separators. Preserve lone
+hyphens, case, and the original script. Show “Untitled publication” if only
+separators remain. Keep the original filename in the edition record, where
+export and local diagnostics can use it. Embedded titles retain precedence.

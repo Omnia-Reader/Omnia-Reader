@@ -28,3 +28,11 @@ export function detectPublicationFormat(
 
   return null;
 }
+
+export function titleFromFileName(fileName: string): string {
+  const stem = fileName.trim().replace(/\.(epub|pdf)$/i, '');
+  if (/^[\s_-]*$/.test(stem)) {
+    return 'Untitled publication';
+  }
+  return stem.replace(/(?:-{2,}|[\s_])+/g, ' ').trim();
+}
