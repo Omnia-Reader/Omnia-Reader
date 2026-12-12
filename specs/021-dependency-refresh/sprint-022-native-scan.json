@@ -1,0 +1,226 @@
+{
+  "candidate": "d11b397da33614369e9b0663e22f272374c53704",
+  "run": 49012194153,
+  "packages": [
+    {
+      "name": "Omnia Reader_0.1.0_amd64.AppImage",
+      "bytes": 87087608,
+      "sha256": "76d8289b7254d576657c671601fc9ba648b629eb157a2201b636c53a105aa5e7"
+    },
+    {
+      "name": "Omnia Reader_0.1.0_aarch64.dmg",
+      "bytes": 7643458,
+      "sha256": "c1a2736091a354b1e40c2119f5e806ded29b7c0459078bdfd4f56343bbfa2e14"
+    },
+    {
+      "name": "Omnia Reader_0.1.0_x64_en-US.msi",
+      "bytes": 7028736,
+      "sha256": "a3168494690d107bb68085d780158dddf12936bd305f8a8d98be6693ac313abc"
+    },
+    {
+      "name": "Omnia Reader_0.1.0_x64-setup.exe",
+      "bytes": 5334171,
+      "sha256": "c8a38b87ed377764d1debea96a6d0ea0784f9b0aa6460a6c9c3f2362d75b56e1"
+    }
+  ],
+  "inventories": {
+    "AppImage": {
+      "components": 0,
+      "cycloneDxSha256": "7eee068105859430a50e8b8da7820c37eb21a73cfa288f0d6661c5097f916ce9",
+      "scanInputSha256": "481e57b92d2e1687cff02c6f68c7c732d81dac122175dc8253b620194259485a",
+      "reportSha256": "3cb66dd68692229173b1feb6424e8d98c5c1c77154074bacb9ed1ae99951dc00",
+      "matches": []
+    },
+    "dmg-root": {
+      "components": 2,
+      "cycloneDxSha256": "20289b04f882ed4580868916c5cd398fae3a475a0d56088c2eb808c6313ba72d",
+      "scanInputSha256": "6ed97d6c3b0d7ff9d85fe2d4b4862485a5e10bbe9e39d7adedad53161262cf7a",
+      "reportSha256": "16ed56753739cdf9d87d06508b7f016a824e33053e1174b248d826dcc3f31635",
+      "matches": []
+    },
+    "dmg": {
+      "components": 0,
+      "cycloneDxSha256": "78c9aa5a0328bcf25e4547b29f17e76576a332ee0ad76ed60c05296d6cfdb097",
+      "scanInputSha256": "53b63b6b461e2db3a19300d37a1826a3d9093de73b472180b022b4dfb74bf2c0",
+      "reportSha256": "dc432660f04b3ea9958a0b099bb54a9efe883dcf8ecc7e33eb8c11697efeafd4",
+      "matches": []
+    },
+    "exe-root": {
+      "components": 12,
+      "cycloneDxSha256": "5949c62afa5a5b9711a7ae1843b1bbd29ce387baeb92779f869049c334b387c7",
+      "scanInputSha256": "6e6265efb16bf592fc54e8f1e0eea7733e2748ceee7926e0cb85da805a2f82f0",
+      "reportSha256": "679bd2dc0f568c7af0bdf3c02016b33f43cb0460b3e0bc1a6b8aef2c38a229ad",
+      "matches": []
+    },
+    "exe": {
+      "components": 2,
+      "cycloneDxSha256": "7151f66b0301646647b26e006a965911077cfd49a1770efac77bc311d18279bc",
+      "scanInputSha256": "071ee1f394488951bed8e56049ca7780cc5f319135e0540b67a826c8fc102449",
+      "reportSha256": "2560531afe2f9aa58e85ec1d96c5bcc785f5147bab889b2327b25f25123e4867",
+      "matches": []
+    },
+    "linux-root": {
+      "components": 7,
+      "cycloneDxSha256": "4d71744d6cb640a4deb9803ffb94419ee905c3203353a8643c7d800c8b277a1a",
+      "scanInputSha256": "6da3376fcd32d47bd3ecef4cf9ee8b4e1edf4b6c17f550e56c6a2501d62f828f",
+      "reportSha256": "336163d20d4ec7bea74e5bcb363c27016bd3203392d4cd352db5d1774762e187",
+      "matches": []
+    },
+    "linux-ubuntu": {
+      "components": 7,
+      "cycloneDxSha256": "4d71744d6cb640a4deb9803ffb94419ee905c3203353a8643c7d800c8b277a1a",
+      "scanInputSha256": "6da3376fcd32d47bd3ecef4cf9ee8b4e1edf4b6c17f550e56c6a2501d62f828f",
+      "reportSha256": "fc3e3e5b4c695c96e5d2ba11e5d1d437dfd77bfba5aae1d20321a33c3ccbb381",
+      "matches": [
+        {
+          "package": "libzstd",
+          "version": "1.5.5+dfsg2-2build1.1",
+          "id": "CVE-2026-124851",
+          "severity": "Medium",
+          "fix": ["1.5.5+dfsg2-2ubuntu0.1"]
+        },
+        {
+          "package": "gcc-14",
+          "version": "14.2.0-4ubuntu2~24.04.1",
+          "id": "CVE-2026-114691",
+          "severity": "Medium",
+          "fix": []
+        },
+        {
+          "package": "gcc-14",
+          "version": "14.2.0-4ubuntu2~24.04.1",
+          "id": "CVE-2026-115456",
+          "severity": "Medium",
+          "fix": []
+        },
+        {
+          "package": "gcc-14",
+          "version": "14.2.0-4ubuntu2~24.04.1",
+          "id": "CVE-2026-115455",
+          "severity": "Medium",
+          "fix": []
+        },
+        {
+          "package": "gcc-14",
+          "version": "14.2.0-4ubuntu2~24.04.1",
+          "id": "CVE-2026-102010",
+          "severity": "Medium",
+          "fix": []
+        },
+        {
+          "package": "gcc-14",
+          "version": "14.2.0-4ubuntu2~24.04.1",
+          "id": "CVE-2026-125709",
+          "severity": "Medium",
+          "fix": []
+        },
+        {
+          "package": "gcc-14",
+          "version": "14.2.0-4ubuntu2~24.04.1",
+          "id": "CVE-2026-114690",
+          "severity": "Medium",
+          "fix": []
+        },
+        {
+          "package": "systemd",
+          "version": "255.4-1ubuntu8.19",
+          "id": "CVE-2026-121876",
+          "severity": "Medium",
+          "fix": []
+        },
+        {
+          "package": "systemd",
+          "version": "255.4-1ubuntu8.19",
+          "id": "CVE-2026-40228",
+          "severity": "Low",
+          "fix": []
+        }
+      ]
+    },
+    "msi-payload": {
+      "components": 2,
+      "cycloneDxSha256": "02d2125e1533725829508b8fb2bdc57d213a5389c8cc440fc6c42918cc3177b7",
+      "scanInputSha256": "2623cd6977decdf01e0e6a38e06da756cef62ee0e15623becc7421da9bcbf8f6",
+      "reportSha256": "65fc74b48ee4f4fec00160be3a1d681b58a6a293a9025c346667ae80b0ec416a",
+      "matches": []
+    },
+    "msi-root": {
+      "components": 0,
+      "cycloneDxSha256": "ec37af083a675640c49ec7112f8295e2e606e0a862e73e61610d35ade850d4fe",
+      "scanInputSha256": "1fd041e169fac0c25e64c02e5ee20a6e1aa5dab525738b43e76c1de4cb2c4de4",
+      "reportSha256": "441b37fc45b8fa40df77db654db4eb529db5eda141260497f1ddd51c9489c757",
+      "matches": []
+    },
+    "msi": {
+      "components": 0,
+      "cycloneDxSha256": "5a0ce74e0a487ffd6e55056dce99e7564496d059e3d8381af55b171054b81489",
+      "scanInputSha256": "6d9b3b7e3728fa0ab76407f4358346cb90624e9e3e1063499b9081837dc49d9a",
+      "reportSha256": "3896c9eb68cb18bdcd47ad3a1ec07ae3d77d043b27f309e2bddbeadfd0f1616c",
+      "matches": []
+    },
+    "npm": {
+      "components": 70,
+      "cycloneDxSha256": "c76b9e8eb49e3352d4dcfc8143094a3ddb955cd9da12d85bdaae241b6b14ff37",
+      "scanInputSha256": "c76b9e8eb49e3352d4dcfc8143094a3ddb955cd9da12d85bdaae241b6b14ff37",
+      "reportSha256": "7ae66c9a2283c02f14d097738fd76f0e01c296f3c0587d42d8ca0ea802a14794",
+      "matches": []
+    },
+    "rust": {
+      "components": 573,
+      "cycloneDxSha256": "b7db5efc509292e8922bfdd5f47fd22e1c57ad0170aa462410b42941e7e67d54",
+      "scanInputSha256": "b7db5efc509292e8922bfdd5f47fd22e1c57ad0170aa462410b42941e7e67d54",
+      "reportSha256": "2502678cf94ab3ec3052f6244dc8ed1ada290334de83e857e83f08424ba54f7e",
+      "matches": [
+        {
+          "package": "cookie",
+          "version": "0.18.1",
+          "id": "GHSA-8wcq-xq25-7fhm",
+          "severity": "Medium",
+          "fix": ["0.18.3"]
+        },
+        {
+          "package": "glib",
+          "version": "0.18.5",
+          "id": "GHSA-wrw7-89jp-8q8g",
+          "severity": "Medium",
+          "fix": ["0.20.0"]
+        },
+        {
+          "package": "rustls",
+          "version": "0.23.44",
+          "id": "GHSA-2mjx-qc3c-rqvc",
+          "severity": "Medium",
+          "fix": ["0.23.45"]
+        },
+        {
+          "package": "rustls",
+          "version": "0.23.44",
+          "id": "GHSA-c8m5-c952-6cm4",
+          "severity": "Medium",
+          "fix": ["0.23.46"]
+        },
+        {
+          "package": "rustls",
+          "version": "0.23.44",
+          "id": "GHSA-h2v8-394m-p7vv",
+          "severity": "Low",
+          "fix": ["0.23.46"]
+        },
+        {
+          "package": "rustls",
+          "version": "0.23.44",
+          "id": "GHSA-vp88-798v-h67f",
+          "severity": "Low",
+          "fix": ["0.23.46"]
+        },
+        {
+          "package": "rustls",
+          "version": "0.23.44",
+          "id": "GHSA-w44r-93j7-qv28",
+          "severity": "Low",
+          "fix": ["0.23.46"]
+        }
+      ]
+    }
+  }
+}
