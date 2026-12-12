@@ -1265,6 +1265,8 @@ Prerequisites: No additional sprint dependency; use the linked owning specificat
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
 
+Partial verification: [Interrupted binary migration](../015-sync-stability/sprint-022-binary-migration.md). Chromium and Firefox passed. Writable OPFS was unavailable in the local WebKit runtime.
+
 ## T074 — Backlog
 
 - [ ] T074 Show a clear backup preflight summary of included books, skipped entries, and any detected conflicts
