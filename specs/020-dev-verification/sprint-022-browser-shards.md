@@ -119,3 +119,27 @@ not relabelled as lifecycle fixes or zero-retry passes. Artifacts are retained
 under `browser-timings-<browser>-<job-index>-attempt-1`; downloaded copies are
 in `dist/hosted-shard-d6ba563/`. Both shard pairs still cover the same full
 189-test corpus. Primary performance and full provider promotion stay separate.
+
+## Further hosted observations, without a speedup claim
+
+Run 49010824080 at `b8bc8a15e8ae3816ff3b95b0be1b1f66041dab46` completed
+all four broad browser shards with zero failed attempts or retries. Downloaded
+artifact JSON verified an exact disjoint cover of all **190 discovered cases**
+per browser (the new opt-in benchmark is skipped in ordinary CI):
+
+| Shard        | Actual wall time | Passed | Skipped |
+| ------------ | ---------------: | -----: | ------: |
+| Chromium 1/2 |        168.690 s |     55 |       1 |
+| Chromium 2/2 |        142.906 s |    105 |      29 |
+| WebKit 1/2   |        234.138 s |     74 |      32 |
+| WebKit 2/2   |        306.388 s |     78 |       6 |
+
+Artifacts: 16632394073, 16632690973, 16633046004, 16632308259 respectively,
+retained locally under `dist/hosted-shard-b8bc8a1/`. Overall run was subsequently
+cancelled when dev advanced; this is completed browser-job proof, not a fully
+verified packaging run. No failed-attempt trace artifact was expected on those
+zero-failure shards. At the later d11b397 run, the legacy locator case failed
+once then passed; the new selective artifact upload retained that first trace
+even though the job succeeded. See the [hosted replay receipt](sprint-022-hosted-reproduction.md).
+Historical WebKit retries remain recorded above; these observations do not
+establish a performance improvement or erase earlier intermittent failures.

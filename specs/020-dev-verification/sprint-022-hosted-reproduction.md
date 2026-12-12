@@ -98,3 +98,23 @@ Log: `/tmp/omnia-retry-trace-probe.log`; JSON: `dist/retry-trace-probe.json`.
 The deliberately flaky file was removed and is never part of the committed
 browser suite. This validates local trace generation/retention, not a clean
 application test or a completed hosted upload of the new artifact.
+
+## Hosted proof of traces retained after a successful retry
+
+At candidate `d11b397da33614369e9b0663e22f272374c53704`, Verify run
+[49012194153](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/49012194153)
+retained artifact **16633720055**,
+`browser-attempt-failures-chromium-0-attempt-1` (3233006 compressed bytes), even
+though the Chromium shard eventually passed. The native report records one
+failed first attempt and one successful retry for the legacy blob-era EPUB
+locator case. Its initial failure was the Highlights and notes panel remaining
+visible after the expected dismissal; this receipt does not claim that
+intermittent UI failure fixed.
+
+The downloaded `trace.zip` is 3370998 bytes, SHA-256
+`b140081454f2e016324671cb586f5343d312ce285297cb5105d66791fb934e0c`; ZIP integrity
+passed. Files are under `dist/hosted-failure-d11b397/`. The matching timing
+artifact **16632892147** records unexpected=0, flaky=1 and retries=1 for the
+shard. This is actual hosted upload proof for a failed attempt in a successful
+job, beyond the local controlled retry fixture. Overall candidate verification
+and main promotion are tracked separately.
