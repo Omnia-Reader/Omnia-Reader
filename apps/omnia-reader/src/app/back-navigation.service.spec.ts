@@ -84,6 +84,31 @@ describe('BackNavigationService', () => {
     expect(stopPlatformListener).toHaveBeenCalledOnce();
   });
 
+  it('ignores a handled or auto-repeated Escape without dismissing another layer', async () => {
+    const dismiss = vi.fn(() => true);
+    const unregister = service.registerTransientHandler(dismiss);
+    const stop = await service.start();
+    try {
+      const handled = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        cancelable: true,
+      });
+      handled.preventDefault();
+      document.dispatchEvent(handled);
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', repeat: true }),
+      );
+      expect(dismiss).not.toHaveBeenCalled();
+
+      await requestBack();
+      expect(dismiss).toHaveBeenCalledOnce();
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    } finally {
+      unregister();
+      stop();
+    }
+  });
+
   it('closes transient UI before navigating Android back to a parent route', async () => {
     const transientHandler = vi.fn(() => true);
     const unregister = service.registerTransientHandler(transientHandler);

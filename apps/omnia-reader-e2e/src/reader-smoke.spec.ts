@@ -99,6 +99,75 @@ test('exposes page navigation next to the EPUB section position', async ({
   await expect(next).toBeFocused();
 });
 
+test('dismisses reader panels with Escape and returns to their opener', async ({
+  page,
+}, testInfo) => {
+  await importAndOpen(
+    page,
+    'Omnia EPUB Fixture',
+    'dismiss-panels.epub',
+    'application/epub+zip',
+    await createEpubFixture(),
+  );
+
+  const panels = [
+    { id: 'toc', toolbar: 'Toggle table of contents' },
+    { id: 'bookmarks', toolbar: 'Toggle bookmarks', action: 'Bookmarks' },
+    {
+      id: 'search',
+      toolbar: 'Open publication search',
+      action: 'Search publication',
+    },
+    {
+      id: 'settings',
+      toolbar: 'Open reader settings',
+      action: 'Reader settings',
+    },
+    {
+      id: 'annotations',
+      toolbar: 'Toggle highlights and notes',
+      action: 'Highlights and notes',
+    },
+  ];
+
+  for (const { id, toolbar, action } of panels) {
+    const opener = await openPanel(page, {
+      toolbar,
+      action,
+      mobile: testInfo.project.use.isMobile,
+    });
+    const panel = page.locator(`#reader-${id}-panel`);
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+  await expect(page.getByTestId('reader-root')).toBeVisible();
+});
+
+async function openPanel(
+  page: Page,
+  {
+    toolbar,
+    action,
+    mobile,
+  }: { toolbar: string; action?: string; mobile?: boolean },
+) {
+  if (mobile && action) {
+    const opener = page.getByRole('button', { name: 'Toggle reader actions' });
+    await opener.press('Enter');
+    await page
+      .getByRole('navigation', { name: 'Mobile reader tools' })
+      .getByRole('button', { name: action, exact: true })
+      .press('Enter');
+    return opener;
+  }
+  const opener = page.getByRole('button', { name: toolbar, exact: true });
+  await expect(opener).toBeEnabled();
+  await opener.press('Enter');
+  return opener;
+}
+
 async function importAndOpen(
   page: Page,
   title: string,

@@ -30,7 +30,12 @@ export class BackNavigationService {
 
   async start(): Promise<() => void> {
     const onEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape' && this.consumeTransientHandler()) {
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        !event.repeat &&
+        this.consumeTransientHandler()
+      ) {
         event.preventDefault();
       }
     };

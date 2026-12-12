@@ -759,7 +759,7 @@ Verification: [Reader panel focus during navigation](../026-reader-panel-focus/v
 
 ## T045 — Backlog
 
-- [ ] T045 Standardize Escape and Back behavior across TOC, bookmarks, search, settings, and annotation panels
+- [x] T045 Standardize Escape and Back behavior across TOC, bookmarks, search, settings, and annotation panels
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -772,6 +772,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Reader panel dismissal](../026-reader-panel-focus/dismissal-verification.md).
 
 ## T046 — Backlog
 
