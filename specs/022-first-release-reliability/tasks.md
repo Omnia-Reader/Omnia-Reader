@@ -615,7 +615,7 @@ Verification: [Filename title and exact export](../019-library-usability/filenam
 
 ## T037 — Backlog
 
-- [ ] T037 Add multilingual title and author search fixtures covering diacritics and mixed scripts
+- [x] T037 Add multilingual title and author search fixtures covering diacritics and mixed scripts
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -628,6 +628,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [Multilingual library search](../019-library-usability/multilingual-search-verification.md).
 
 ## T038 — Backlog
 

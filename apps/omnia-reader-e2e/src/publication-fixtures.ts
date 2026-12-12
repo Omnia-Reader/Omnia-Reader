@@ -7,7 +7,10 @@ const resolveFixtureDependency = createRequire(
   resolve(process.cwd(), 'package.json'),
 ).resolve;
 
-export async function createEpubFixture(): Promise<Buffer> {
+export async function createEpubFixture({
+  title = 'Omnia EPUB Fixture',
+  author = 'Omnia Test Suite',
+}: { title?: string; author?: string } = {}): Promise<Buffer> {
   const archive = new JSZip();
   const longChapter = Array.from(
     { length: 64 },
@@ -34,8 +37,8 @@ export async function createEpubFixture(): Promise<Buffer> {
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="book-id">urn:uuid:omnia-e2e</dc:identifier>
-    <dc:title>Omnia EPUB Fixture</dc:title>
-    <dc:creator>Omnia Test Suite</dc:creator>
+    <dc:title>${escapeXmlText(title)}</dc:title>
+    <dc:creator>${escapeXmlText(author)}</dc:creator>
     <dc:language>en</dc:language>
     <meta property="dcterms:modified">2026-07-24T00:00:00Z</meta>
   </metadata>
@@ -527,4 +530,11 @@ function buildPdfFixture(
   content += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info ${infoObject} 0 R >>\n`;
   content += `startxref\n${xrefOffset}\n%%EOF\n`;
   return Buffer.from(content);
+}
+
+function escapeXmlText(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
 }

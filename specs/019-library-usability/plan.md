@@ -73,3 +73,7 @@ For sprint #36, share the filename-to-title conversion across import and
 association. Apply it only when initializing fallback metadata. Import a
 protected PDF with a separator-heavy filename, then export it to verify the
 suggested filename and bytes. Use domain tests for the separator rules.
+
+For sprint #37, pass multilingual metadata into the existing generated EPUB
+fixture and check which card matches each query at the normal library search
+entry point. Keep the existing search normalization.

@@ -108,3 +108,9 @@ collapse whitespace, underscore, and repeated hyphen separators. Preserve lone
 hyphens, case, and the original script. Show “Untitled publication” if only
 separators remain. Keep the original filename in the edition record, where
 export and local diagnostics can use it. Embedded titles retain precedence.
+
+## Multilingual search coverage (sprint #37)
+
+Exercise title and author search with real imported EPUB metadata that combines
+Latin diacritics with Japanese, Cyrillic, and Greek text. Verify uppercase and
+decomposed queries, and confirm clearing search restores the full library.

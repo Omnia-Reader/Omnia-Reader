@@ -28,3 +28,4 @@
 - [x] T026 Add explicit extraction retry and verify success, failure, and focus. See [the verification record](metadata-refresh-verification.md).
 - [x] T027 Reproduce a title with filename separators and verify exact-file export (sprint #36).
 - [x] T028 Share fallback title conversion and preserve the original filename. See [the verification record](filename-title-verification.md).
+- [x] T029 Add multilingual title and author fixtures with mixed scripts and verify filtered results in browsers (sprint #37). See [the verification record](multilingual-search-verification.md).
