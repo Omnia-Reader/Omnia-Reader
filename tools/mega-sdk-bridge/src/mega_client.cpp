@@ -273,14 +273,8 @@ private:
 
 [[nodiscard]] MegaNodePtr requireNode(
     mega::MegaApi& api,
-    std::string_view encodedHandle)
+    mega::MegaHandle handle)
 {
-    if (encodedHandle.empty() || encodedHandle.size() > 128)
-    {
-        throw BridgeError{400, "INVALID_HANDLE", "Invalid MEGA node handle"};
-    }
-    const std::string handleValue{encodedHandle};
-    const auto handle = mega::MegaApi::base64ToHandle(handleValue.c_str());
     if (handle == mega::INVALID_HANDLE)
     {
         throw BridgeError{400, "INVALID_HANDLE", "Invalid MEGA node handle"};
@@ -291,6 +285,18 @@ private:
         throw BridgeError{404, "NOT_FOUND", "The MEGA node was not found"};
     }
     return node;
+}
+
+[[nodiscard]] MegaNodePtr requireNode(
+    mega::MegaApi& api,
+    std::string_view encodedHandle)
+{
+    if (encodedHandle.empty() || encodedHandle.size() > 128)
+    {
+        throw BridgeError{400, "INVALID_HANDLE", "Invalid MEGA node handle"};
+    }
+    const std::string handleValue{encodedHandle};
+    return requireNode(api, mega::MegaApi::base64ToHandle(handleValue.c_str()));
 }
 
 [[nodiscard]] MegaNodePtr requireWritableRoot(

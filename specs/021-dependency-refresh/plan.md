@@ -338,3 +338,16 @@ and bridge pins separately, rebuild the actual SDK-linked executable and run
 container smoke when available. Scope SBOM/scanning to exact identified packaged
 bytes; never mark unavailable signing or promotion gates passed. Record decisions
 in separate sprint evidence files and reconcile canonical tasks after delivery.
+
+### SDK compilation regression (#96)
+
+The full Release target failed at mega_client.cpp:941. During empty-parent
+cleanup after removing a file, the SDK already supplies a numeric handle.
+Separate decoding of external handles from validated numeric lookup. Keep
+the invalid/missing node errors, ownership checks and cleanup boundaries.
+Use the same pinned SDK service build as the regression gate, then CTest
+and the loopback smoke. Live file removal requires separate private fixtures.
+
+Automate this regression for bridge changes in a path-filtered workflow.
+Use the repository Dockerfile, read-only checkout and existing credential-free
+smoke. Keep the independent fast core tests in Verify.

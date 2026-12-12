@@ -1,0 +1,37 @@
+name: MEGA SDK bridge
+
+on:
+  pull_request:
+    paths:
+      - 'tools/mega-sdk-bridge/**'
+      - '.github/workflows/mega-sdk-bridge.yml'
+  push:
+    paths:
+      - 'tools/mega-sdk-bridge/**'
+      - '.github/workflows/mega-sdk-bridge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linked-service:
+    name: Build pinned SDK and smoke test the bridge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compile the linked service and run core tests
+        run: |
+          docker build --iidfile "$RUNNER_TEMP/bridge.id" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --file tools/mega-sdk-bridge/Dockerfile tools/mega-sdk-bridge
+
+      - name: Verify the exact image with synthetic credentials
+        run: |
+          OMNIA_MEGA_BRIDGE_IMAGE="$(cat "$RUNNER_TEMP/bridge.id")" \
+            sh tools/mega-sdk-bridge/scripts/smoke-container.sh
