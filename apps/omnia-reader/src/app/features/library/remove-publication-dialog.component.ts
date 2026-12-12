@@ -9,6 +9,7 @@ import type {
 export interface RemovePublicationDialogData {
   book: BookRecord;
   remainingFormat: PublicationFormat | null;
+  remoteSyncEnabled: boolean;
 }
 
 @Component({

@@ -3,6 +3,7 @@
 </h2>
 
 <mat-dialog-content class="!text-stone-900">
+  <h3 class="mt-0 text-sm font-semibold">On this device</h3>
   <p class="mt-0 text-stone-900">
     This permanently removes “{{ book.fileName }}” and its reading progress,
     bookmarks, highlights, and notes from this device.
@@ -15,11 +16,20 @@
       This is the last format, so the book will leave your library.
     }
   </p>
-  <p class="mb-0 text-sm text-stone-600">
-    If this edition is synchronized, its remote publication file is deleted
-    during the next synchronization. Importing the same EPUB or PDF again adds
-    the edition back to the library and synchronization.
-  </p>
+  @if (data.remoteSyncEnabled) {
+    <h3 class="text-sm font-semibold">At the next successful sync</h3>
+    <p class="mb-0 text-sm text-stone-600">
+      If this edition is synchronized, its remote publication file is deleted
+      during the next synchronization. Other devices apply the removal when they
+      sync. Importing the same file again adds the edition back to the library
+      and synchronization.
+    </p>
+  } @else {
+    <p class="mb-0 text-sm text-stone-600">
+      This removal only affects this device. Remote synchronization is
+      unavailable in this build.
+    </p>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

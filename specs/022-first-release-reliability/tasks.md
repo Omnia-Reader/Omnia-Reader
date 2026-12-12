@@ -525,7 +525,7 @@ Verification: [Removal scope](../001-multi-format-books/remove-format-verificati
 
 ## T032 — Backlog
 
-- [ ] T032 Clarify the consequences of device-only removal and remote deletion at their respective confirmation steps
+- [x] T032 Clarify the consequences of device-only removal and remote deletion at their respective confirmation steps
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -538,6 +538,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+Verification: [Removal and synchronization disclosure](../001-multi-format-books/remove-sync-disclosure-verification.md).
 
 ## T033 — Backlog
 

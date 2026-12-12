@@ -664,3 +664,11 @@ format is part of the same book, name that edition and explain that its local
 reading state stays. If the selected edition is the last format, explain that
 the book leaves the library. Recheck membership after confirmation so a change
 while the dialog was open requires a fresh decision.
+
+## Explain device and synchronization removal (sprint #32)
+
+In the local-only build, the confirmation and result say that removal affects
+this device. In sync-enabled builds, the confirmation separates immediate
+local removal from the remote deletion applied when synchronization succeeds.
+The explanation follows the existing build capability. It does not introduce
+an additional removal mode or change the deletion transaction.

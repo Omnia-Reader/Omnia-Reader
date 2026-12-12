@@ -885,6 +885,9 @@ test('deletes a synchronized publication locally and remotely', async ({
     )
   ).click();
   const confirmation = page.getByRole('dialog');
+  await expect(
+    confirmation.getByRole('heading', { name: 'At the next successful sync' }),
+  ).toBeVisible();
   await expect(confirmation).toContainText(
     'its remote publication file is deleted during the next synchronization',
   );

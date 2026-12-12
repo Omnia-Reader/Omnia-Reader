@@ -26,6 +26,7 @@ import {
   VariantAvailability,
 } from '@omnia-reader/reader/domain';
 import { firstValueFrom } from 'rxjs';
+import { REMOTE_SYNC_ENABLED } from '../../app-capabilities';
 import {
   createLogicalLibraryCards,
   isLibraryReadingStatus,
@@ -332,7 +333,11 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           RemovePublicationDialogData,
           boolean
         >(RemovePublicationDialogComponent, {
-          data: { book, remainingFormat },
+          data: {
+            book,
+            remainingFormat,
+            remoteSyncEnabled: REMOTE_SYNC_ENABLED,
+          },
           autoFocus: 'first-tabbable',
           restoreFocus: !focusTarget,
           width: 'min(32rem, calc(100vw - 2rem))',
@@ -949,11 +954,13 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       );
       await this.reload();
       if (!this.loadErrorMessage) {
-        this.statusMessage = `“${book.title}” removed${
-          result.syncPending
+        let removalScope = ' from this device.';
+        if (REMOTE_SYNC_ENABLED) {
+          removalScope = result.syncPending
             ? '; synchronization remains pending.'
-            : ' and queued for synchronization.'
-        }`;
+            : ' and queued for synchronization.';
+        }
+        this.statusMessage = `“${book.title}” removed${removalScope}`;
       }
     } catch (error) {
       const detail =

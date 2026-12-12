@@ -514,3 +514,8 @@ For sprint #31, put the selected edition and remaining format into the existing
 removal confirmation. Check the owning book's membership again before invoking
 its existing removal operation. Verify the non-last deletion with an offline
 restart and use the standalone backup journey to cover the last-format message.
+
+For sprint #32, use the existing remote-sync build flag to describe immediate
+local removal and any later synchronized effect. Validate the local-only
+build in a browser and the sync-enabled confirmation with the simulated remote
+delete scenario. Keep authentication, journal, and deletion APIs intact.
