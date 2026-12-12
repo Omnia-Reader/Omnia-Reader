@@ -47,3 +47,9 @@ the Firefox project for that child process and propagate launch/test failures.
 Do not download binaries or silently skip an installed but broken Firefox.
 Verify missing-binary and failure-propagation branches and exercise the real
 default command with the installed browser.
+
+Retain failed-attempt trace ZIPs and error contexts with an always-evaluated,
+selective artifact upload independent of job failure. Keep the existing full
+failure report upload and omit empty trace artifacts. Verify a temporary
+controlled first-failure/successful-retry probe, inspect the retained ZIP and
+JSON attempt statuses, and remove that deliberate fixture before publication.

@@ -36,3 +36,9 @@ Evidence: [Default contributor Firefox verification](sprint-022-default-firefox.
 - [x] Validate the recipe against a retained real hosted failure and record the local outcome without claiming an intermittent failure fixed.
 
 Evidence: [Hosted failure reproduction recipe](sprint-022-hosted-reproduction.md).
+
+## Sprint T084/T086: failed-attempt trace retention
+
+- [x] Reproduce the green-job/failed-attempt retention gap with an isolated temporary retry fixture and inspect its trace.
+- [x] Retain only failed-attempt trace/error-context files regardless of final job status, preserving attempt identity and avoiding empty-artifact warnings.
+- [ ] Verify the updated hosted artifact path on the published candidate.

@@ -33,3 +33,9 @@ installed. Missing binaries produce explicit installation guidance without
 downloading or blocking browser-free verification. If installed Firefox cannot
 launch or a test fails, the command fails; availability detection must not mask
 a broken host or failed assertions. Existing dedicated Chromium smoke remains.
+
+For sprint T084/T086, retain a first failed browser attempt's trace and error
+context even when a later retry makes the job successful. Successful jobs with
+no failed attempts should produce no empty failure artifact or warning. Artifact
+names distinguish browser, shard job and run attempt, and the guide must explain
+where to retrieve failed-attempt evidence from an otherwise green run.

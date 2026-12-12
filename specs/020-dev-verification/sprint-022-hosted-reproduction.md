@@ -78,3 +78,23 @@ Guide commit `2e3e6f7` is included unchanged in main candidate
 `d6ba563431073cff9a3ed592112a87b4040b6edd` after [hosted Verify](https://github.com/Omnia-Reader/Omnia-Reader/actions/runs/49003225576) passed.
 The historical-source replay scope and its intermittent-pass limitation above
 remain unchanged.
+
+## Failed-attempt retention after a successful retry
+
+The new timing reports exposed a retention gap: the existing full browser
+report upload used `if: failure()`, so trace files left by a failed attempt were
+not uploaded when a later retry made the job green. The follow-up carrying
+`Refs #84, #86` always evaluates a selective upload of trace ZIPs and error
+contexts, ignores an empty match, and uses per-browser/job/run-attempt names.
+The existing full failed-job report remains available.
+
+A temporary local fixture deliberately failed attempt zero and passed retry
+one, using the same `--retries=1 --trace=retain-on-failure` policy and an owned
+loopback preview. The CLI exited zero with one flaky case; native JSON retained
+failed/passed results and the failed attempt's trace ZIP passed integrity checks.
+Trace: 257,520 bytes, SHA-256
+`a14a8a5f148c5185b455512c09d10e18ce608bfc2ddd39eac6248b36cc7d284d`.
+Log: `/tmp/omnia-retry-trace-probe.log`; JSON: `dist/retry-trace-probe.json`.
+The deliberately flaky file was removed and is never part of the committed
+browser suite. This validates local trace generation/retention, not a clean
+application test or a completed hosted upload of the new artifact.

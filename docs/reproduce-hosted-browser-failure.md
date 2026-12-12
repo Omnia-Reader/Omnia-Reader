@@ -25,7 +25,11 @@ gh api "repos/$failed_repo/actions/runs/$failed_run/artifacts" \
 
 Choose the artifact for that failed job, browser and attempt. For this retained
 example it is `sync-convergence-rc-firefox-failure`; broader compatibility
-artifacts use `browser-<browser>-<job-index>-failure`. New timing artifacts also
+artifacts use `browser-<browser>-<job-index>-failure`. A job that
+passed after retries retains failed-attempt traces/error contexts separately as
+`browser-attempt-failures-<browser>-<job-index>-attempt-<run-attempt>`. Use that
+artifact for the original failed attempt, not only the final successful retry.
+New timing artifacts also
 include the exact allocation plan and native JSON results. An expired artifact
 cannot be recovered by checking out source; record that boundary and retain a
 new trace on local replay.

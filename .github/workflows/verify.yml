@@ -194,6 +194,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Retain traces from every failed browser attempt
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: browser-attempt-failures-${{ matrix.browser }}-${{ strategy.job-index }}-attempt-${{ github.run_attempt }}
+          path: |
+            dist/browser-results/**/trace.zip
+            dist/browser-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 14
+
   browser-critical:
     name: Critical browser journeys (${{ matrix.project }})
     needs: web
