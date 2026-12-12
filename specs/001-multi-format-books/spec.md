@@ -680,3 +680,10 @@ The edition's Actions menu opens with a focused action and exports the selected
 edition's original file. If that edition becomes unavailable, the user can
 select its exact-file replacement from the keyboard, return to its badge, and
 reopen it while the other edition remains available.
+
+## Exact-file repair after a constrained browser restart (sprint #40)
+
+After a browser restart with limited origin storage quota, re-importing the
+affected edition repairs the missing file and preserves the existing library
+entry and reading position. A second copy in the same selection is a duplicate.
+The repaired edition has the original size and content hash.

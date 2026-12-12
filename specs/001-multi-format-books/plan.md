@@ -524,3 +524,12 @@ For sprint #39, use a real two-format card and focus assertions at the PDF
 badge and its menu. Verify the exported filename and bytes. Make only the PDF
 locally unavailable in the test fixture, and exercise an exact replacement
 without affecting the EPUB.
+
+For sprint #40, reuse the persistent Chromium profile and controlled
+service-worker setup. Persist PDF progress and an unavailable binary state
+before closing the browser. After restarting, apply a browser-enforced storage
+quota, re-import the exact file twice in one selection, and compare the stored
+hash, size, membership, and saved location.
+Refresh the availability of imported editions that lack a healthy cached
+status. Use the existing import listener so picker, drop, retry, and native
+intake invalidate the same cached state.

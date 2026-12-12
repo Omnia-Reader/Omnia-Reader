@@ -168,8 +168,11 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.searchQuery = snapshot.searchQuery;
       this.readingStatus = snapshot.readingStatus;
     }
-    this.removeImportListener = this.publicationImports.onImported(() => {
-      void this.reload();
+    this.removeImportListener = this.publicationImports.onImported((books) => {
+      const refreshIds = books
+        .filter((book) => this.availability.get(book.id)?.status !== 'healthy')
+        .map((book) => book.id);
+      void this.reload(new Set(refreshIds));
     });
     await this.reload();
     if (snapshot && !this.destroyed) {

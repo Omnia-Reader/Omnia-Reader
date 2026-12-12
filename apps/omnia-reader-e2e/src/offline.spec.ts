@@ -18,6 +18,7 @@ import {
 import {
   canonicalRecoveryInventory,
   clearStoredPublicationBinaries,
+  publicationBinaryEvidence,
 } from './canonical-recovery-inventory';
 
 interface OfflineScenario {
@@ -99,6 +100,95 @@ test('cold-starts stored PDF and EPUB positions while fully offline', async ({
 
   for (const scenario of scenarios) {
     await verifyColdOfflineRestore(testInfo, resolvedBaseURL, scenario);
+  }
+});
+
+test('repairs and deduplicates an exact import after a storage-constrained restart', async ({
+  baseURL,
+}, testInfo) => {
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(
+    process.env['PWA_E2E'] !== '1' || testInfo.project.name !== 'chromium',
+    'Requires the production service worker and the Chromium storage protocol',
+  );
+  test.setTimeout(90_000);
+  const previewURL = requireBaseURL(baseURL);
+  const directory = testInfo.outputPath('quota-repair-profile');
+  const scenario = scenarios[0];
+  const pdf = await scenario.publication();
+  let context = await launchPersistentContext(directory, previewURL);
+
+  try {
+    let page = await existingOrNewPage(context);
+    await prepareControlledPwa(page);
+    await importFile(page, {
+      name: scenario.fileName,
+      mimeType: scenario.mimeType,
+      buffer: pdf,
+      title: scenario.title,
+    });
+    await openScenarioFormat(page, scenario);
+    await scenario.navigateAndAwaitDurableProgress(page);
+    const original = await canonicalRecoveryInventory(page);
+    const binary = await publicationBinaryEvidence(page);
+    expect(binary).toHaveLength(1);
+    await clearStoredPublicationBinaries(page);
+    await context.close();
+
+    context = await launchPersistentContext(directory, previewURL);
+    await context.setOffline(true);
+    page = await existingOrNewPage(context);
+    await page.goto('/library');
+    await expect(
+      page.getByRole('button', { name: 'PDF (Unavailable: missing)' }),
+    ).toBeVisible();
+
+    const origin = new URL(previewURL).origin;
+    const cdp = await context.newCDPSession(page);
+    const originalQuota = await cdp.send('Storage.getUsageAndQuota', {
+      origin,
+    });
+    const quotaSize = originalQuota.usage + 1024 * 1024;
+    expect(quotaSize).toBeLessThan(originalQuota.quota);
+    await cdp.send('Storage.overrideQuotaForOrigin', { origin, quotaSize });
+    const constrainedQuota = await cdp.send('Storage.getUsageAndQuota', {
+      origin,
+    });
+    expect(constrainedQuota.quota).toBe(quotaSize);
+    expect(constrainedQuota.overrideActive).toBe(true);
+    await testInfo.attach('chromium-origin-quota', {
+      contentType: 'application/json',
+      body: JSON.stringify({ originalQuota, constrainedQuota }),
+    });
+
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Import books' }).click();
+    await (
+      await chooser
+    ).setFiles([
+      { name: 'recover.pdf', mimeType: scenario.mimeType, buffer: pdf },
+      { name: 'duplicate.pdf', mimeType: scenario.mimeType, buffer: pdf },
+    ]);
+    const result = page.getByRole('region', { name: 'Import results' });
+    const rows = result.getByRole('listitem');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText(/recover\.pdf.*Repaired/s);
+    await expect(rows.nth(1)).toContainText(
+      /duplicate\.pdf.*Already in library/s,
+    );
+    await expect(page.getByTestId('library-book')).toHaveCount(1);
+
+    const restored = await canonicalRecoveryInventory(page);
+    expect(restored['membership']).toEqual(original['membership']);
+    expect(restored['progress']).toEqual(original['progress']);
+    expect(await publicationBinaryEvidence(page)).toEqual(binary);
+    await expect(
+      page.getByRole('button', { name: 'Resume PDF' }),
+    ).toBeVisible();
+    await openScenarioFormat(page, scenario);
+    await scenario.expectRestoredPosition(page);
+  } finally {
+    await context.close();
   }
 });
 

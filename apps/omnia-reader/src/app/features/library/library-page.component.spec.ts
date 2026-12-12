@@ -344,6 +344,35 @@ describe('LibraryPageComponent', () => {
     expect(repository.listBooks).not.toHaveBeenCalled();
   });
 
+  it('checks availability again for an edition imported after its copy was missing', async () => {
+    repository.resolveVariantAvailability.mockResolvedValueOnce(
+      new Map([[book.id, { status: 'unavailable', cause: 'missing' }]]),
+    );
+    const fixture = TestBed.createComponent(LibraryPageComponent);
+    const library = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(
+        library.querySelector(
+          'button[aria-label="EPUB (Unavailable: missing)"]',
+        ),
+      ).not.toBeNull();
+    });
+
+    const [notifyImported] = publicationImports.onImported.mock.calls[0];
+    notifyImported([book]);
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(
+        library.querySelector('button[aria-label="Read EPUB"]'),
+      ).not.toBeNull();
+    });
+    expect(repository.resolveVariantAvailability).toHaveBeenLastCalledWith([
+      book.id,
+    ]);
+  });
+
   it('keeps the newer library snapshot when an earlier read finishes late', async () => {
     let resolve!: (value: BookRecord[]) => void;
     const oldBooks = new Promise<BookRecord[]>((settle) => {

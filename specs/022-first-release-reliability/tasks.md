@@ -669,7 +669,7 @@ Verification: [Multi-format keyboard workflow](../001-multi-format-books/keyboar
 
 ## T040 — Backlog
 
-- [ ] T040 Test re-import, duplicate repair, and exact-byte recovery after a browser restart with storage constrained
+- [x] T040 Test re-import, duplicate repair, and exact-byte recovery after a browser restart with storage constrained
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -682,6 +682,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+Verification: [Exact-file repair with limited origin storage](../001-multi-format-books/quota-repair-verification.md).
 
 ## T041 — Backlog
 

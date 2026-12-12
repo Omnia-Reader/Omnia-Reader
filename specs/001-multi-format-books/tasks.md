@@ -904,3 +904,7 @@ every logical mutation.
 ## Sprint #39 keyboard regression
 
 - [x] Verify keyboard open, exact export, and exact recovery of one edition on a two-format card. See [the verification record](keyboard-format-verification.md).
+
+## Sprint #40 constrained browser restart
+
+- [x] Verify repaired and duplicate import outcomes, exact bytes, and saved reading position after restarting with constrained origin storage. See [the verification record](quota-repair-verification.md).
