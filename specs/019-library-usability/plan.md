@@ -62,3 +62,9 @@ For sprint #34, build the report by selecting the allowed fields from the
 current failed-format state. Keep the dialog preview and save operation on the
 same serialized snapshot. Reuse the platform's file-save flow. Exercise the
 menu on a synthetic missing copy and verify the saved bytes against the preview.
+
+For sprint #35, add an explicit retry through the existing metadata extractor.
+Bypass the automatic cover shortcuts only for this action and verify the source
+before reading it. Keep the existing logical-book catalog policy. Verify a
+stale fallback title is replaced from the stored file, with the same card and
+focus return.

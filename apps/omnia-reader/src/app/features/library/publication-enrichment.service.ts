@@ -39,6 +39,19 @@ export class PublicationEnrichmentService {
     }
   }
 
+  async refreshMetadata(book: BookRecord): Promise<BookRecord> {
+    try {
+      return await this.extract(book, true);
+    } catch (error) {
+      if (error instanceof PublicationPasswordRequiredError) {
+        throw new Error(
+          'This edition needs a password. Open it in the reader to unlock it.',
+        );
+      }
+      throw error;
+    }
+  }
+
   async validateAndEnrich(book: BookRecord): Promise<BookRecord> {
     try {
       return await this.extract(book);
@@ -100,20 +113,33 @@ export class PublicationEnrichmentService {
     }
   }
 
-  private async extract(book: BookRecord): Promise<BookRecord> {
-    if (book.coverState === 'unavailable') {
+  private async extract(
+    book: BookRecord,
+    refreshing = false,
+  ): Promise<BookRecord> {
+    if (!refreshing && book.coverState === 'unavailable') {
       return book;
     }
     if (
+      !refreshing &&
       book.coverState === 'available' &&
       (await this.repository.getBookCover(book.id))
     ) {
       return book;
     }
 
-    const source = await this.repository.getBookSource(book.id);
-    if (!source) {
-      return book;
+    let source: BookSource | null;
+    if (refreshing) {
+      const opened = await this.repository.openHealthyVariant(book.id);
+      if (!('source' in opened)) {
+        throw new Error(
+          'This edition is unavailable. Restore its file before refreshing metadata.',
+        );
+      }
+      source = opened.source;
+    } else {
+      source = await this.repository.getBookSource(book.id);
+      if (!source) return book;
     }
 
     let engine: ReaderEngine | null = null;
@@ -138,7 +164,10 @@ export class PublicationEnrichmentService {
           ...metadata,
           cover,
         },
-        { markCoverUnavailable: !cover },
+        {
+          markCoverUnavailable:
+            !cover && !(refreshing && book.coverState === 'available'),
+        },
       );
     } finally {
       void engine?.close().catch(() => undefined);

@@ -36,6 +36,10 @@ describe('PublicationEnrichmentService', () => {
   const repository = {
     getBookCover: vi.fn().mockResolvedValue(null),
     getBookSource: vi.fn().mockResolvedValue(source),
+    openHealthyVariant: vi.fn().mockResolvedValue({
+      availability: { status: 'healthy' },
+      source,
+    }),
     getBook: vi.fn().mockResolvedValue(book),
     updateMetadata: vi.fn().mockResolvedValue(enriched),
   };
@@ -104,6 +108,20 @@ describe('PublicationEnrichmentService', () => {
 
     expect(repository.updateMetadata).not.toHaveBeenCalled();
     expect(engine.close).toHaveBeenCalled();
+  });
+
+  it('retries an earlier failure on explicit refresh without replacing existing metadata on failure', async () => {
+    const stored = { ...book, coverState: 'unavailable' } as const;
+    const service = TestBed.inject(PublicationEnrichmentService);
+    const failure = new Error('Metadata could not be decoded');
+    engine.open.mockRejectedValueOnce(failure);
+
+    await expect(service.refreshMetadata(stored)).rejects.toBe(failure);
+    expect(repository.updateMetadata).not.toHaveBeenCalled();
+    await expect(service.refreshMetadata(stored)).resolves.toEqual(enriched);
+    expect(repository.openHealthyVariant).toHaveBeenCalledWith(stored.id);
+    expect(repository.updateMetadata).toHaveBeenCalledOnce();
+    expect(engine.close).toHaveBeenCalledTimes(2);
   });
 
   it('surfaces parser failures when validating a new import', async () => {

@@ -24,3 +24,5 @@
 - [x] T022 Verify distinct guidance, accessible descriptions, and existing recovery behavior. See [the verification record](recovery-guidance-verification.md).
 - [x] T023 Reproduce the missing diagnostics action on a failed format (sprint #34).
 - [x] T024 Provide a limited preview, matching saved report, and focus return. See [the verification record](recovery-diagnostics-verification.md).
+- [x] T025 Reproduce the missing action for a readable edition with fallback metadata (sprint #35).
+- [x] T026 Add explicit extraction retry and verify success, failure, and focus. See [the verification record](metadata-refresh-verification.md).

@@ -146,6 +146,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     if (this.publicationImports.cancelActiveBatch()) focusTarget.focus();
   }
   exportingBookId: string | null = null;
+  refreshingMetadataId: string | null = null;
   removingBookId: string | null = null;
   addingLogicalBookId: string | null = null;
   recoveringVariantId: string | null = null;
@@ -686,8 +687,48 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     return (
       this.exportingBookId !== null ||
       this.removingBookId !== null ||
+      this.refreshingMetadataId !== null ||
       this.recoveringVariantId !== null
     );
+  }
+
+  async refreshFormatMetadata(
+    book: BookRecord,
+    focusTarget: MatMenuTrigger,
+  ): Promise<void> {
+    if (this.isFormatActionDisabled()) return;
+    if (this.enrichmentInFlight.has(book.id)) {
+      this.statusMessage = `Metadata is already being read for “${book.title}”.`;
+      this.changeDetector.markForCheck();
+      return;
+    }
+    this.enrichmentInFlight.add(book.id);
+    this.refreshingMetadataId = book.id;
+    this.errorMessage = null;
+    this.statusMessage = `Refreshing metadata for “${book.title}”…`;
+    this.changeDetector.markForCheck();
+    try {
+      const updated = await this.enrichment.refreshMetadata(book);
+      await this.reload();
+      this.statusMessage = this.loadErrorMessage
+        ? null
+        : `Metadata refreshed for “${updated.title}”.`;
+    } catch (error) {
+      this.statusMessage = null;
+      const detail =
+        error instanceof Error ? error.message : 'Unknown metadata error';
+      this.errorMessage = `Could not refresh metadata for “${book.title}”. ${detail}`;
+    } finally {
+      this.enrichmentInFlight.delete(book.id);
+      this.refreshingMetadataId = null;
+      if (!this.destroyed) {
+        this.changeDetector.markForCheck();
+        afterNextRender(
+          { write: () => focusTarget.focus() },
+          { injector: this.injector },
+        );
+      }
+    }
   }
 
   async replaceVariantLocally(book: BookRecord): Promise<void> {

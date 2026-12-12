@@ -579,7 +579,7 @@ Verification: [Recovery diagnostics](../019-library-usability/recovery-diagnosti
 
 ## T035 — Backlog
 
-- [ ] T035 Offer an explicit metadata refresh for a book whose metadata extraction failed
+- [x] T035 Offer an explicit metadata refresh for a book whose metadata extraction failed
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -592,6 +592,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [Metadata refresh](../019-library-usability/metadata-refresh-verification.md).
 
 ## T036 — Backlog
 

@@ -91,3 +91,11 @@ verified synchronized copy is available. The preview and saved file contain
 the same data. The report excludes book titles, filenames, identifiers, files,
 reading state, and sync credentials. Readers decide whether to save the report,
 and closing it restores focus to the format's Actions button.
+
+## Refresh metadata from the existing edition (sprint #35)
+
+The Actions menu for a readable format offers an explicit metadata refresh.
+It retries extraction from the existing verified file even if an earlier cover
+or metadata attempt failed. Success updates the available catalog metadata
+and preserves the edition's identity and reading state. A failed refresh
+explains the problem while keeping the existing entry available.
