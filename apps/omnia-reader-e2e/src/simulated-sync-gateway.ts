@@ -46,6 +46,10 @@ interface SimulatedSyncGatewayOptions {
   holdFirstObjectUpload?: boolean;
   expectedPublication?: Buffer;
   expectedPublications?: readonly Buffer[];
+  onCommit?: (commit: {
+    kind: 'object' | 'document';
+    path: string;
+  }) => Promise<boolean>;
   selectedGitRepository?: boolean;
   existingGitRepository?: boolean;
 }
@@ -70,6 +74,7 @@ export class SimulatedSyncGateway {
   private rateLimitGitHubRepositories: boolean;
   private readonly forbidRepositoryCreation: boolean;
   private readonly expectedPublications: readonly Buffer[];
+  private readonly onCommit: SimulatedSyncGatewayOptions['onCommit'];
   private resolveObjectUploadStarted: () => void = () => undefined;
   private readonly objectUploadStarted = new Promise<void>((resolve) => {
     this.resolveObjectUploadStarted = resolve;
@@ -96,6 +101,7 @@ export class SimulatedSyncGateway {
     options: SimulatedSyncGatewayOptions = {},
   ) {
     this.provider = provider;
+    this.onCommit = options.onCommit;
     this.avatarUrl = options.avatarUrl ?? '';
     this.authenticated = options.authenticated ?? true;
     this.expireGitHubAuthorizationOnRepositories =
@@ -641,6 +647,8 @@ export class SimulatedSyncGateway {
       revision: this.nextRevision(),
     };
     this.documents.set(path, document);
+    if (this.onCommit && !(await this.onCommit({ kind: 'document', path })))
+      return;
     await this.fulfillJson(route, document);
   }
 
@@ -721,6 +729,8 @@ export class SimulatedSyncGateway {
       content,
     };
     this.objects.set(path, object);
+    if (this.onCommit && !(await this.onCommit({ kind: 'object', path })))
+      return;
     await this.fulfillJson(route, objectMetadata(object));
   }
 

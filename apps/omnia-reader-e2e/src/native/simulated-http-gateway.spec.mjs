@@ -163,3 +163,49 @@ test('route fixture accepts only exact registered publications when WebKit hides
   );
   assert.equal(gateway.objectPaths().length, 2);
 });
+
+async function assertPostCommitBoundary(kind) {
+  const bytes = Buffer.from('committed crash fixture');
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const path =
+    kind === 'object'
+      ? `.omnia-reader/objects/sha256/${sha256}`
+      : '.omnia-reader/crash-boundary.json';
+  const commits = [];
+  const gateway = new SimulatedSyncGateway('git', {
+    onCommit: async (commit) => {
+      commits.push(commit);
+      if (kind === 'object') assert.ok(gateway.objectPaths().includes(path));
+      else assert.equal(gateway.documentContent(path), '{"committed":true}');
+      return false;
+    },
+  });
+  let response;
+  await gateway.handle({
+    request: () => ({
+      url: () =>
+        kind === 'object'
+          ? `https://fixture.test/api/sync/github/lfs/object?path=${encodeURIComponent(path)}`
+          : 'https://fixture.test/api/sync/github/file',
+      method: () => 'PUT',
+      headers: () => ({
+        'x-omnia-size': String(bytes.length),
+        'x-omnia-sha256': sha256,
+        'content-type': 'application/pdf',
+      }),
+      postDataBuffer: () => bytes,
+      postDataJSON: () => ({ path, content: '{"committed":true}' }),
+    }),
+    fulfill: async (value) => {
+      response = value;
+    },
+  });
+  assert.deepEqual(commits, [{ kind, path }]);
+  assert.equal(response, undefined);
+}
+
+for (const kind of ['object', 'document']) {
+  test(`remote ${kind} boundary is observed after commit and can discard its response`, async () => {
+    await assertPostCommitBoundary(kind);
+  });
+}

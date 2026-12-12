@@ -1101,7 +1101,7 @@ Verification: [Transfer cancellation](../015-sync-stability/sprint-022-transfer-
 
 ## T064 — Backlog
 
-- [ ] T064 Test abrupt termination at transfer, manifest publication, and acknowledgement boundaries with simulated providers
+- [x] T064 Test abrupt termination at transfer, manifest publication, and acknowledgement boundaries with simulated providers
 
 User outcome: Readers retain their data and can recover synchronization and offline access.
 
@@ -1114,6 +1114,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-sync-stability/tasks.md), [specs/015-sync-stability/spec.md](../../specs/015-sync-stability/spec.md).
+
+Verification: [Actual process termination and recovery](../015-sync-stability/sprint-022-termination-boundaries.md).
 
 ## T065 — Backlog
 

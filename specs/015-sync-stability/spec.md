@@ -774,3 +774,21 @@ regardless of lexical ordering between device change IDs.
 Reconciliation must leave unrelated logical books unchanged and include only
 changed groupings in its bounded mutation and outbox record. The number of
 unrelated library books must not make a valid resolution unsynchronizable.
+
+## Sprint T064: actual browser-process termination
+
+Complement service failure injections with Linux Chromium process termination
+through both deterministic providers. Stop the test-owned browser after remote
+object commit, after remote book-manifest commit, and immediately before local
+journal acknowledgement. Retain the same persistent profile and remote fixture
+state, restart in a new browser process, and verify exact publication bytes,
+resume progress, journal recovery, and absence of duplicate object/manifest
+publication. Record the observed boundary and actual signal/process identities.
+
+Use the browser-scoped CDP process inventory to identify only the Chromium
+instance launched by the test. Verify through a PID-scoped process-group query
+that its process group equals its own positive PID before sending SIGKILL to
+that isolated group. Refuse termination if ownership/isolation cannot be
+established. Never search for or signal arbitrary browser/user processes.
+Service-worker upgrade, whole-host power loss, native packages, and other
+platforms remain separate acceptance boundaries.

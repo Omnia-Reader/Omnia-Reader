@@ -318,3 +318,12 @@ weakening existing synchronization semantics.
 - [x] Preserve already-published missing-edition metadata without weakening new-upload integrity guards.
 - [x] Keep format resolutions causal and their mutation records bounded to affected groupings.
 - [x] Verify clean-profile recovery, exclusions, unavailable editions, both readable formats, repeat sync, and file repair through both deterministic providers in all three browser engines. See [commands and artifact identity](sprint-022-composite-replacement.md).
+
+## Sprint T064: actual process termination
+
+- [x] Add independently verified post-commit response-control hooks to the shared simulated provider fixture.
+- [x] Verify isolated Chromium ownership, process group, and session before signalling.
+- [x] Terminate at object commit, manifest commit, and before local acknowledgement for both simulated providers.
+- [x] Restart the same persistent profile and verify retained bytes, membership, reading position, empty recovered pending work, and no duplicate remote publication.
+
+Evidence: [Actual process termination and recovery](sprint-022-termination-boundaries.md). Refs #64.
