@@ -49,7 +49,7 @@
     "
     (focusin)="showImmersiveToolbar()"
     (focusout)="onReaderToolbarFocusOut($event)"
-    (mouseleave)="hideImmersiveToolbar()"
+    (mouseleave)="onImmersivePointerLeave(readerToolbar)"
   >
     @if (annotationEditorOpen && pendingSelection) {
       <ng-container [ngTemplateOutlet]="annotationDashboard"></ng-container>
@@ -289,7 +289,7 @@
           matTooltip="Hide reader controls"
           type="button"
           aria-label="Hide reader controls"
-          (click)="hideImmersiveToolbar()"
+          (click)="dismissImmersiveToolbar()"
         >
           <mat-icon>keyboard_arrow_up</mat-icon>
         </button>
@@ -1320,7 +1320,7 @@
 
   <section
     class="relative min-h-0 min-w-0 overflow-hidden"
-    (mouseenter)="hideImmersiveToolbar()"
+    (mouseenter)="onImmersivePointerLeave(readerToolbar)"
     (pointerdown)="hideImmersiveToolbar()"
   >
     @if (loading && !passwordChallenge && !openFailure) {

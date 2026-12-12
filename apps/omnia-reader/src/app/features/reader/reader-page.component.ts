@@ -845,6 +845,19 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     this.changeDetector.markForCheck();
   }
 
+  onImmersivePointerLeave(toolbar: HTMLElement): void {
+    // The toolbar can slide out from under a stationary pointer when the
+    // shortcut dialog closes. Keep the restored keyboard target accessible.
+    if (!toolbar.contains(toolbar.ownerDocument.activeElement)) {
+      this.hideImmersiveToolbar();
+    }
+  }
+
+  dismissImmersiveToolbar(): void {
+    this.readerRoot.nativeElement.focus({ preventScroll: true });
+    this.hideImmersiveToolbar();
+  }
+
   hideImmersiveToolbar(): void {
     if (!this.immersiveToolbarRevealed) {
       return;

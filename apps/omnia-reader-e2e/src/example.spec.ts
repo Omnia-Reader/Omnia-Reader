@@ -2351,6 +2351,12 @@ test('imports an EPUB, navigates chapters, and blocks publication scripts', asyn
   await page.keyboard.press('Escape');
   await expect(immersiveShortcuts).toBeHidden();
   await expect(tocButton).toBeFocused();
+  await readerToolbar.hover();
+  await page.mouse.move(
+    visibleReaderRootBox.x + visibleReaderRootBox.width / 2,
+    visibleReaderRootBox.y + visibleReaderRootBox.height / 2,
+  );
+  await expect(tocButton).toBeFocused();
   await expect(readerToolbar).not.toHaveAttribute('aria-hidden');
   await page
     .getByRole('button', { name: 'Exit immersive reading mode' })

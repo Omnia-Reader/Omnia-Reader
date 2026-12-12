@@ -1055,11 +1055,25 @@ describe('ReaderPageComponent annotations', () => {
     expect(fixture.componentInstance.immersiveToolbarRevealed).toBe(true);
     expect(readerToolbar.hasAttribute('aria-hidden')).toBe(false);
     expect(readerToolbar.classList.contains('translate-y-0')).toBe(true);
-    (
-      fixture.nativeElement.querySelector(
-        '[aria-label="Hide reader controls"]',
-      ) as HTMLButtonElement
-    ).click();
+    const tocTrigger = readerToolbar.querySelector<HTMLButtonElement>(
+      '[aria-label="Toggle table of contents"]',
+    ) as HTMLButtonElement;
+    tocTrigger.focus();
+    expect(document.activeElement).toBe(tocTrigger);
+    readerToolbar.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(readerToolbar.hasAttribute('aria-hidden')).toBe(false);
+    readerRoot
+      .querySelector('section')
+      ?.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(readerToolbar.hasAttribute('aria-hidden')).toBe(false);
+    const hideControls = readerToolbar.querySelector<HTMLButtonElement>(
+      '[aria-label="Hide reader controls"]',
+    ) as HTMLButtonElement;
+    hideControls.focus();
+    hideControls.click();
+    expect(document.activeElement).toBe(readerRoot);
     fixture.detectChanges();
     expect(fixture.componentInstance.immersiveToolbarRevealed).toBe(false);
     expect(readerToolbar.getAttribute('aria-hidden')).toBe('true');
