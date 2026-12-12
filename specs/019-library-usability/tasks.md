@@ -22,3 +22,5 @@
 - [x] T020 Adjust the card reflow and verify readable labels and focus in both views. See [the verification record](long-card-verification.md).
 - [x] T021 Reproduce identical recovery guidance for missing, inaccessible, and quarantined editions (sprint #33).
 - [x] T022 Verify distinct guidance, accessible descriptions, and existing recovery behavior. See [the verification record](recovery-guidance-verification.md).
+- [x] T023 Reproduce the missing diagnostics action on a failed format (sprint #34).
+- [x] T024 Provide a limited preview, matching saved report, and focus return. See [the verification record](recovery-diagnostics-verification.md).

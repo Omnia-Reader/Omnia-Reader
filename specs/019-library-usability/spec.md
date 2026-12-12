@@ -82,3 +82,12 @@ storage access is blocked, or an integrity check has quarantined it. Show the
 next step next to the affected format and associate the guidance with its
 keyboard-focusable control. Preserve the existing exact-edition and verified
 synchronized recovery actions.
+
+## Preview recovery diagnostics (sprint #34)
+
+A failed format's Actions menu opens a diagnostics preview for that edition.
+The report includes the format, canonical status and cause, and whether a
+verified synchronized copy is available. The preview and saved file contain
+the same data. The report excludes book titles, filenames, identifiers, files,
+reading state, and sync credentials. Readers decide whether to save the report,
+and closing it restores focus to the format's Actions button.

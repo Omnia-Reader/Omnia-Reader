@@ -561,7 +561,7 @@ Verification: [Recovery guidance](../019-library-usability/recovery-guidance-ver
 
 ## T034 — Backlog
 
-- [ ] T034 Make recovery diagnostics available from a failed card with a preview of included data
+- [x] T034 Make recovery diagnostics available from a failed card with a preview of included data
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -574,6 +574,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/019-library-usability/spec.md](../../specs/019-library-usability/spec.md).
+
+Verification: [Recovery diagnostics](../019-library-usability/recovery-diagnostics-verification.md).
 
 ## T035 — Backlog
 

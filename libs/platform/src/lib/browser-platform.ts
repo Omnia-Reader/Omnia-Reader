@@ -115,7 +115,10 @@ export class BrowserPlatform implements PlatformPort {
               suggestedName: request.suggestedName,
               types: [
                 {
-                  description: 'Omnia Reader backup',
+                  description:
+                    request.mediaType === 'application/json'
+                      ? 'JSON document'
+                      : 'Omnia Reader backup',
                   accept: {
                     [request.mediaType]: extensions,
                   },

@@ -61,6 +61,10 @@ import { AssociatePublicationDialogComponent } from './associate-publication-dia
 import { DetachPublicationDialogComponent } from './detach-publication-dialog.component';
 import { PublicationRecoveryService } from './publication-recovery.service';
 import { publicationRecoveryGuidance } from './publication-recovery-guidance';
+import {
+  RecoveryDiagnosticsData,
+  RecoveryDiagnosticsDialogComponent,
+} from './recovery-diagnostics-dialog.component';
 import { ReconcileMembershipDialogComponent } from './reconcile-membership-dialog.component';
 
 type FormatAction =
@@ -423,6 +427,37 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   canRecoverFromSynchronization(book: BookRecord): boolean {
     return this.synchronizedRecoveryVariantIds.has(book.id);
+  }
+
+  async showRecoveryDiagnostics(
+    book: BookRecord,
+    focusTarget: MatMenuTrigger,
+  ): Promise<void> {
+    const availability = this.availability.get(book.id);
+    if (
+      availability?.status !== 'unavailable' &&
+      availability?.status !== 'quarantined'
+    ) {
+      return;
+    }
+    await firstValueFrom(
+      this.dialog
+        .open<RecoveryDiagnosticsDialogComponent, RecoveryDiagnosticsData>(
+          RecoveryDiagnosticsDialogComponent,
+          {
+            data: {
+              format: book.format,
+              availability,
+              synchronizedCopyAvailable:
+                this.canRecoverFromSynchronization(book),
+            },
+            restoreFocus: false,
+            width: 'min(36rem, calc(100vw - 2rem))',
+          },
+        )
+        .afterClosed(),
+    );
+    if (!this.destroyed) focusTarget.focus();
   }
 
   recoveryProgress(book: BookRecord): number | null {

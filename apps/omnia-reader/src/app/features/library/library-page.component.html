@@ -545,6 +545,26 @@
                           "
                         >
                           <ng-template matMenuContent>
+                            @if (guidance) {
+                              <button
+                                mat-menu-item
+                                type="button"
+                                [attr.aria-label]="
+                                  'Recovery diagnostics for ' +
+                                  format.toUpperCase() +
+                                  ' of ' +
+                                  book.title
+                                "
+                                (click)="
+                                  showRecoveryDiagnostics(
+                                    variant,
+                                    formatActions
+                                  )
+                                "
+                              >
+                                Recovery diagnostics
+                              </button>
+                            }
                             @if (formatBadgeDisabled(book, format)) {
                               <button
                                 mat-menu-item

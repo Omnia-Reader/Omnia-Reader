@@ -57,3 +57,8 @@ For sprint #33, translate canonical availability causes into reader-facing
 next steps without changing their classification. Use one description per
 unavailable format on the card, expose it to assistive technology, and reuse
 the explanation in the reader when opening that edition fails.
+
+For sprint #34, build the report by selecting the allowed fields from the
+current failed-format state. Keep the dialog preview and save operation on the
+same serialized snapshot. Reuse the platform's file-save flow. Exercise the
+menu on a synthetic missing copy and verify the saved bytes against the preview.

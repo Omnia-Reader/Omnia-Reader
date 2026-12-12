@@ -311,6 +311,21 @@ describe('TauriPlatform', () => {
     });
   });
 
+  it('requests a JSON destination for the recovery diagnostics report', async () => {
+    invoke.mockResolvedValue(null);
+    await expect(
+      new TauriPlatform(invoke as NativeInvoke).createFileSave({
+        suggestedName: 'omnia-recovery-diagnostics.json',
+        mediaType: 'application/json',
+        extensions: ['json'],
+      }),
+    ).resolves.toBeNull();
+    expect(invoke).toHaveBeenCalledWith('begin_backup_export', {
+      suggestedName: 'omnia-recovery-diagnostics.json',
+      recoveryDiagnostics: true,
+    });
+  });
+
   it('cancels an unfinished opaque native backup export', async () => {
     invoke.mockImplementation(async (command: string) => {
       if (command === 'begin_backup_export') {

@@ -68,10 +68,14 @@ export class TauriPlatform implements PlatformPort {
   async createFileSave(
     request: FileSaveRequest,
   ): Promise<PlatformFileSave | null> {
+    const recoveryDiagnostics =
+      request.mediaType === 'application/json' &&
+      request.suggestedName === 'omnia-recovery-diagnostics.json';
     const exportId = await this.invokeNative<string | null>(
       'begin_backup_export',
       {
         suggestedName: request.suggestedName,
+        ...(recoveryDiagnostics ? { recoveryDiagnostics } : {}),
       },
     );
     if (!exportId) {

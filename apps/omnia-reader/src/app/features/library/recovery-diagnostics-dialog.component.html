@@ -1,0 +1,30 @@
+<h2 mat-dialog-title>Recovery diagnostics</h2>
+<mat-dialog-content>
+  <p>
+    This report describes the failed format and its recovery status. It excludes
+    book titles, files, reading data, and connection details.
+  </p>
+  <pre
+    tabindex="0"
+    aria-label="Included diagnostic data"
+    data-testid="recovery-diagnostics-preview"
+    class="overflow-auto rounded-lg bg-stone-100 p-3 text-sm text-stone-900"
+    >{{ preview }}</pre
+  >
+  @if (saveStatus() === 'saved') {
+    <p role="status">Diagnostics saved.</p>
+  } @else if (saveStatus() === 'error') {
+    <p role="alert">Could not save diagnostics. Try saving again.</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button">Close</button>
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="saveStatus() === 'saving'"
+    (click)="save()"
+  >
+    {{ saveStatus() === 'saving' ? 'Saving…' : 'Save diagnostics' }}
+  </button>
+</mat-dialog-actions>

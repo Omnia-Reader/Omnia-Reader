@@ -163,12 +163,25 @@ async fn begin_backup_export(
     app: AppHandle,
     exports: State<'_, BackupExports>,
     suggested_name: String,
+    recovery_diagnostics: Option<bool>,
 ) -> Result<Option<String>, String> {
-    let file_name = safe_backup_file_name(&suggested_name)?;
+    let (file_name, filter, extension) = if recovery_diagnostics == Some(true) {
+        (
+            "omnia-recovery-diagnostics.json".to_owned(),
+            "Omnia Reader recovery diagnostics",
+            "json",
+        )
+    } else {
+        (
+            safe_backup_file_name(&suggested_name)?,
+            "Omnia Reader backup",
+            "omnia-backup",
+        )
+    };
     let Some(target) = app
         .dialog()
         .file()
-        .add_filter("Omnia Reader backup", &["omnia-backup"])
+        .add_filter(filter, &[extension])
         .set_file_name(file_name)
         .blocking_save_file()
     else {
