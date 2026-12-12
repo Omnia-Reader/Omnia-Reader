@@ -10,6 +10,6 @@
 - [ ] T092 Evaluate EPUB and PDF updates separately against locators, accessibility and offline behavior.
 - [x] T093 Evaluate archive updates against old backups, malformed inputs, cancellation and observed memory use. [Archive compatibility and memory observations](sprint-022-archive-review.md).
 - [ ] T094 Evaluate ESLint, Vitest, jsdom and SWC separately against actual workspace gates.
-- [ ] T095 Recheck stable Tauri/WebDriver resolver compatibility; preserve compatible pins if blocked.
+- [x] T095 Recheck stable Tauri/WebDriver resolver compatibility; preserve compatible pins if blocked. [Stable Tauri and WebDriver resolution](sprint-022-tauri-webdriver-review.md).
 - [ ] T096 Review SDK/bridge pins separately and rebuild the linked bridge and container smoke.
 - [ ] T097 Generate/review SBOMs and scan exact native/bridge artifacts before signing; retain unavailable gates.

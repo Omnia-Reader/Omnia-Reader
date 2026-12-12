@@ -1618,7 +1618,7 @@ Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-
 
 ## T095 — Backlog
 
-- [ ] T095 Recheck Tauri and WebDriver stable compatibility together. Upgrade the tuple only when the Linux lifecycle gate can run on stable components
+- [x] T095 Recheck Tauri and WebDriver stable compatibility together. Upgrade the tuple only when the Linux lifecycle gate can run on stable components
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1630,6 +1630,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+Verification: [Stable Tauri and WebDriver resolution](../021-dependency-refresh/sprint-022-tauri-webdriver-review.md).
 
 ## T096 — Backlog
 
