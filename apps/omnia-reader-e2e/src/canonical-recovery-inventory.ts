@@ -3,8 +3,9 @@ import { canonicalInventoryFields } from './recovery-compatibility-matrix';
 
 export async function clearStoredPublicationBinaries(
   page: Page,
+  bookId?: string,
 ): Promise<void> {
-  await page.evaluate(async () => {
+  await page.evaluate(async (id) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('omnia-reader');
       request.addEventListener('success', () => resolve(request.result));
@@ -12,12 +13,14 @@ export async function clearStoredPublicationBinaries(
     });
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction('binaries', 'readwrite');
-      transaction.objectStore('binaries').clear();
+      const binaries = transaction.objectStore('binaries');
+      if (id) binaries.delete(id);
+      else binaries.clear();
       transaction.addEventListener('complete', () => resolve());
       transaction.addEventListener('error', () => reject(transaction.error));
     });
     database.close();
-  });
+  }, bookId);
 }
 
 export function inventoryWithoutAvailability(

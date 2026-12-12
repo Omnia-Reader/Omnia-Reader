@@ -672,3 +672,11 @@ this device. In sync-enabled builds, the confirmation separates immediate
 local removal from the remote deletion applied when synchronization succeeds.
 The explanation follows the existing build capability. It does not introduce
 an additional removal mode or change the deletion transaction.
+
+## Keyboard operation on a multi-format card (sprint #39)
+
+A keyboard user can open a specific edition from its badge and return to it.
+The edition's Actions menu opens with a focused action and exports the selected
+edition's original file. If that edition becomes unavailable, the user can
+select its exact-file replacement from the keyboard, return to its badge, and
+reopen it while the other edition remains available.

@@ -519,3 +519,8 @@ For sprint #32, use the existing remote-sync build flag to describe immediate
 local removal and any later synchronized effect. Validate the local-only
 build in a browser and the sync-enabled confirmation with the simulated remote
 delete scenario. Keep authentication, journal, and deletion APIs intact.
+
+For sprint #39, use a real two-format card and focus assertions at the PDF
+badge and its menu. Verify the exported filename and bytes. Make only the PDF
+locally unavailable in the test fixture, and exercise an exact replacement
+without affecting the EPUB.

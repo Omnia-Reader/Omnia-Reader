@@ -651,7 +651,7 @@ Verification: [File-picker cancellation and focus](../019-library-usability/pick
 
 ## T039 — Backlog
 
-- [ ] T039 Add keyboard regression coverage for opening, exporting, and recovering a specific format from a multi-format card
+- [x] T039 Add keyboard regression coverage for opening, exporting, and recovering a specific format from a multi-format card
 
 User outcome: Readers can manage their library and recover from import or storage problems with clear feedback.
 
@@ -664,6 +664,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/001-multi-format-books/spec.md](../../specs/001-multi-format-books/spec.md).
+
+Verification: [Multi-format keyboard workflow](../001-multi-format-books/keyboard-format-verification.md).
 
 ## T040 — Backlog
 

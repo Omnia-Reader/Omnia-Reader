@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { libraryFormatAction } from './library-format-menu';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -140,6 +142,72 @@ test('REC-associate-post-commit-pre-journal keeps durable outbox work across rel
   await dialog.getByRole('button', { name: 'Associate books' }).click();
   await expect(page.getByTestId('library-book')).toHaveCount(1);
   await expectDurableOutboxChange(page, 'associate');
+});
+
+test('uses the keyboard to open, export, and recover the PDF on a two-format card', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, 'showSaveFilePicker', {
+      value: undefined,
+      configurable: true,
+    });
+  });
+  const pdf = createPdfFixture();
+  const pdfId = `sha256:${createHash('sha256').update(pdf).digest('hex')}`;
+  const card = await prepareTwoFormatBook(page);
+  const pdfBadge = card.getByRole('button', { name: /^(Read|Resume) PDF/ });
+  const epubBadge = card.getByRole('button', { name: /^(Read|Resume) EPUB/ });
+  const actionsName = 'Actions for PDF of Omnia EPUB Fixture';
+  const actions = card.getByRole('button', { name: actionsName });
+  const menu = page.getByRole('menu', { name: actionsName });
+
+  await pdfBadge.press('Enter');
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+  await page.goBack();
+  await expect(pdfBadge).toBeFocused();
+  await expect(epubBadge).toBeVisible();
+
+  await actions.press('Enter');
+  await expect(
+    menu.getByRole('menuitem', { name: 'Export PDF for Omnia EPUB Fixture' }),
+  ).toBeFocused();
+  const downloading = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe('cancellation.pdf');
+  expect(await readFile(await download.path())).toEqual(pdf);
+
+  await clearStoredPublicationBinaries(page, pdfId);
+  await page.reload();
+  await expect(
+    card.getByRole('button', { name: 'PDF (Unavailable: missing)' }),
+  ).toBeVisible();
+  await expect(epubBadge).toBeVisible();
+  await actions.press('Enter');
+  await expect(
+    menu.getByRole('menuitem', {
+      name: 'Replace PDF for Omnia EPUB Fixture from this device',
+    }),
+  ).toBeFocused();
+  const picking = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  await (
+    await picking
+  ).setFiles({
+    name: 'recovered.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  });
+  await expect(pdfBadge).toBeFocused();
+  await expect(epubBadge).toBeVisible();
+  await expect(page.getByTestId('library-book')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
 });
 
 test('REC-detach-post-commit-pre-journal keeps durable outbox work across reload', async ({

@@ -900,3 +900,7 @@ every logical mutation.
   storage journey 19/19. External usability, credentialed-provider,
   packaged-native, Android/device, and manual assistive-technology gates remain
   explicitly `UNVERIFIED` under T135.
+
+## Sprint #39 keyboard regression
+
+- [x] Verify keyboard open, exact export, and exact recovery of one edition on a two-format card. See [the verification record](keyboard-format-verification.md).
