@@ -1586,7 +1586,7 @@ Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-
 
 ## T093 — Backlog
 
-- [ ] T093 Evaluate archive-library updates against old backups, malformed inputs, cancellation, and memory use
+- [x] T093 Evaluate archive-library updates against old backups, malformed inputs, cancellation, and memory use
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1598,6 +1598,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+Verification: [Archive compatibility and memory observations](../021-dependency-refresh/sprint-022-archive-review.md).
 
 ## T094 — Backlog
 

@@ -1,0 +1,176 @@
+{
+  "baseline": {
+    "schemaVersion": 1,
+    "recordedAt": "2026-12-12T18:52:54.742Z",
+    "scriptSha256": "3babe9addcb67ac3a2d8180f97aadaf7758b24c6d9800997af066f5d4757a0df",
+    "kind": "supplemental-node-archive-stream-profile",
+    "primaryPerformanceAcceptance": false,
+    "version": "2.8.34",
+    "moduleSha256": "3c3c1475406363942c33b91dea8e21045e96ebba757890f4bcbe5d944097ce5c",
+    "runtime": {
+      "node": "v26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-48-generic",
+      "workerApiAvailable": false
+    },
+    "input": {
+      "bytes": 67108864,
+      "sha256": "5c8a41a9b8d7fc418ba77b0312efc461de86740ef476f4b53adab9313c4d1562",
+      "preallocatedBeforeBaseline": true
+    },
+    "options": {
+      "publicationLevel": 0,
+      "manifestLevel": 6,
+      "useWebWorkers": true,
+      "preventClose": true
+    },
+    "output": {
+      "writeCount": 1031,
+      "totalOutputBytes": 67109364,
+      "maxChunkBytes": 65536,
+      "closed": true,
+      "retainedOutputChunks": 0
+    },
+    "memory": {
+      "baseline": {
+        "rss": 126386176,
+        "heapTotal": 9834496,
+        "heapUsed": 6636600,
+        "external": 3828552,
+        "arrayBuffers": 68301775
+      },
+      "peakObservedAtWrites": {
+        "rss": 216129536,
+        "heapTotal": 15802368,
+        "heapUsed": 11565832,
+        "external": 80947207,
+        "arrayBuffers": 143737011
+      },
+      "afterGc": {
+        "rss": 216281088,
+        "heapTotal": 14553088,
+        "heapUsed": 7989952,
+        "external": 59648925,
+        "arrayBuffers": 75972805
+      },
+      "peakDelta": {
+        "rss": 89743360,
+        "heapTotal": 5967872,
+        "heapUsed": 4929232,
+        "external": 77118655,
+        "arrayBuffers": 75435236
+      },
+      "afterGcDelta": {
+        "rss": 89894912,
+        "heapTotal": 4718592,
+        "heapUsed": 1353352,
+        "external": 55820373,
+        "arrayBuffers": 7671030
+      }
+    },
+    "scope": "One process/run. Node main-thread fallback, no browser/worker/CSP/OPFS/native memory claim. Output chunks discarded, source Blob allocated before baseline. Memory sampled only at writes; transient peaks between writes can be missed. Source Blob remains live at final GC. No comparative speed or universal bounded-memory claim."
+  },
+  "candidate": {
+    "schemaVersion": 1,
+    "recordedAt": "2026-12-12T18:52:55.487Z",
+    "scriptSha256": "3babe9addcb67ac3a2d8180f97aadaf7758b24c6d9800997af066f5d4757a0df",
+    "kind": "supplemental-node-archive-stream-profile",
+    "primaryPerformanceAcceptance": false,
+    "version": "2.25.1",
+    "moduleSha256": "3c3c1475406363942c33b91dea8e21045e96ebba757890f4bcbe5d944097ce5c",
+    "runtime": {
+      "node": "v26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "7.0.0-48-generic",
+      "workerApiAvailable": false
+    },
+    "input": {
+      "bytes": 67108864,
+      "sha256": "5c8a41a9b8d7fc418ba77b0312efc461de86740ef476f4b53adab9313c4d1562",
+      "preallocatedBeforeBaseline": true
+    },
+    "options": {
+      "publicationLevel": 0,
+      "manifestLevel": 6,
+      "useWebWorkers": true,
+      "preventClose": true
+    },
+    "output": {
+      "writeCount": 263,
+      "totalOutputBytes": 67109220,
+      "maxChunkBytes": 262144,
+      "closed": true,
+      "retainedOutputChunks": 0
+    },
+    "memory": {
+      "baseline": {
+        "rss": 127172608,
+        "heapTotal": 10883072,
+        "heapUsed": 6845912,
+        "external": 3836646,
+        "arrayBuffers": 68306127
+      },
+      "peakObservedAtWrites": {
+        "rss": 203763712,
+        "heapTotal": 11669504,
+        "heapUsed": 8796224,
+        "external": 76427699,
+        "arrayBuffers": 140660127
+      },
+      "afterGc": {
+        "rss": 201388032,
+        "heapTotal": 11669504,
+        "heapUsed": 7963624,
+        "external": 20591355,
+        "arrayBuffers": 68308309
+      },
+      "peakDelta": {
+        "rss": 76591104,
+        "heapTotal": 786432,
+        "heapUsed": 1950312,
+        "external": 72591053,
+        "arrayBuffers": 72354000
+      },
+      "afterGcDelta": {
+        "rss": 74215424,
+        "heapTotal": 786432,
+        "heapUsed": 1117712,
+        "external": 16754709,
+        "arrayBuffers": 2182
+      }
+    },
+    "scope": "One process/run. Node main-thread fallback, no browser/worker/CSP/OPFS/native memory claim. Output chunks discarded, source Blob allocated before baseline. Memory sampled only at writes; transient peaks between writes can be missed. Source Blob remains live at final GC. No comparative speed or universal bounded-memory claim."
+  },
+  "registryCandidates": [
+    {
+      "name": "@zip.js/zip.js",
+      "version": "2.25.1",
+      "published": "2026-11-29T02:31:13.982Z",
+      "tarball": "https://registry.npmjs.org/@zip.js/zip.js/-/zip.js-2.25.1.tgz",
+      "integrity": "sha512-/ZRBU5LNmnmj/4SGnvSmYe5UMavqeOg4MvfoMhAr0CRQGpRITwOJ8QD+9ppCIEkuzXJVDz0pIc8ZHCXoKCio1Q==",
+      "file": "/tmp/omnia-archive93/packages/zipjs-2.25.1.tgz"
+    },
+    {
+      "name": "jszip",
+      "version": "3.10.2",
+      "published": "2026-09-08T22:31:16.671Z",
+      "tarball": "https://registry.npmjs.org/jszip/-/jszip-3.10.2.tgz",
+      "integrity": "sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ==",
+      "file": "/tmp/omnia-archive93/packages/jszip-3.10.2.tgz"
+    }
+  ],
+  "lockedArchivePackages": {
+    "@zip.js/zip.js": {
+      "version": "2.8.34",
+      "resolved": "https://registry.npmjs.org/@zip.js/zip.js/-/zip.js-2.8.34.tgz",
+      "integrity": "sha512-+6a3lyqq69rpseLbvDPiVIWsZ/HdTGAAD6afFtug6ECPDGttb2dHnPC6cJgdPofYkzL9OvXizegq+DQVfL2rnA=="
+    },
+    "jszip": {
+      "version": "3.10.1",
+      "resolved": "https://registry.npmjs.org/jszip/-/jszip-3.10.1.tgz",
+      "integrity": "sha512-xXDvecyTpGLrqFrvkrUSoxxfJI5AH7U8zxxtVclpsUtMCq4JQ290LY8AW5c7Ggnr/Y/oK+bQMbqK2qmtk3pN4g=="
+    }
+  }
+}

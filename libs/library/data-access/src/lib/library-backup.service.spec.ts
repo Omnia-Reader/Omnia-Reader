@@ -652,6 +652,40 @@ describe('LibraryBackupService', () => {
     ]);
   });
 
+  it.each([
+    'not-a-zip',
+    'truncated-directory',
+    'corrupted-publication-crc',
+    'undeclared-entry',
+    'parent-traversal-entry',
+    'absolute-entry',
+    'duplicate-manifest-entry',
+    'oversized-manifest-declaration',
+  ] as const)('rejects %s before invoking restore writes', async (kind) => {
+    const source = new MemoryLibraryRepository();
+    source.books.set(BOOK.id, BOOK);
+    source.sources.set(BOOK.id, BOOK_BLOB);
+    const exported = await new LibraryBackupService(
+      source,
+      async () => BOOK_ID,
+    ).exportArchive();
+    const invalid = await malformedBackupArchive(exported.blob, kind);
+    const destination = new MemoryLibraryRepository();
+    const store = vi.spyOn(destination, 'storeSyncedBook');
+    const membership = vi.spyOn(destination, 'replaceLogicalBookState');
+    const progress = vi.spyOn(destination, 'saveProgress');
+    await expect(
+      new LibraryBackupService(destination, async () => BOOK_ID).importArchive(
+        invalid,
+      ),
+    ).rejects.toThrow();
+    expect(store).not.toHaveBeenCalled();
+    expect(membership).not.toHaveBeenCalled();
+    expect(progress).not.toHaveBeenCalled();
+    expect(await destination.listBooks()).toEqual([]);
+    expect(destination.sources.size).toBe(0);
+  });
+
   it('rejects duplicate per-device progress records before mutating the library', async () => {
     const source = new MemoryLibraryRepository();
     source.books.set(BOOK.id, BOOK);
@@ -1009,6 +1043,7 @@ async function asVersionOneArchive(archive: Blob): Promise<Blob> {
 async function rewriteManifestArchive(
   archive: Blob,
   transform: (manifest: Record<string, unknown>) => void,
+  extraPath?: string,
 ): Promise<Blob> {
   const {
     BlobReader,
@@ -1045,6 +1080,7 @@ async function rewriteManifestArchive(
         });
       }
     }
+    if (extraPath) await writer.add(extraPath, new TextReader('unexpected'));
     return await writer.close();
   } finally {
     await reader.close();
@@ -1053,4 +1089,59 @@ async function rewriteManifestArchive(
 
 function progressDocumentKey(progress: ReadingProgress): string {
   return `${progress.bookId}\u0000${progress.deviceId}`;
+}
+
+async function malformedBackupArchive(
+  archive: Blob,
+  kind: string,
+): Promise<Blob> {
+  if (kind === 'not-a-zip') return new Blob(['not a backup']);
+  if (kind === 'undeclared-entry')
+    return rewriteManifestArchive(archive, () => undefined, 'undeclared.bin');
+  if (kind === 'parent-traversal-entry')
+    return rewriteManifestArchive(archive, () => undefined, '../outside.bin');
+  if (kind === 'absolute-entry')
+    return rewriteManifestArchive(archive, () => undefined, '/outside.bin');
+  if (kind === 'duplicate-manifest-entry') {
+    archive = await rewriteManifestArchive(
+      archive,
+      () => undefined,
+      'manifest.jsox',
+    );
+  }
+  const bytes = new Uint8Array(await archive.arrayBuffer());
+  if (kind === 'truncated-directory') return new Blob([bytes.slice(0, -10)]);
+  if (kind === 'corrupted-publication-crc') {
+    const publication = new TextEncoder().encode('%PDF-1.7 backup');
+    const offset = bytes.findIndex((_, index) =>
+      publication.every((value, part) => bytes[index + part] === value),
+    );
+    expect(offset).toBeGreaterThanOrEqual(0);
+    bytes[offset] ^= 1;
+  } else if (kind === 'duplicate-manifest-entry') {
+    const from = new TextEncoder().encode('manifest.jsox');
+    const to = new TextEncoder().encode('manifest.json');
+    let replacements = 0;
+    for (let index = 0; index <= bytes.length - from.length; index++) {
+      if (from.every((value, part) => bytes[index + part] === value)) {
+        bytes.set(to, index);
+        replacements++;
+      }
+    }
+    expect(replacements).toBe(2); // local header and central directory
+  } else if (kind === 'oversized-manifest-declaration') {
+    const view = new DataView(bytes.buffer);
+    let central = -1;
+    for (let index = 0; index <= bytes.length - 46; index++) {
+      if (view.getUint32(index, true) === 0x02014b50) {
+        central = index;
+        break;
+      }
+    }
+    expect(central).toBeGreaterThanOrEqual(0);
+    view.setUint32(central + 24, 3 * 1024 * 1024, true);
+  } else {
+    throw new Error(`Unknown malformed backup case: ${kind}`);
+  }
+  return new Blob([bytes]);
 }
