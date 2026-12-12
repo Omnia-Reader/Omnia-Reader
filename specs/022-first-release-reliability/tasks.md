@@ -795,7 +795,7 @@ Verification: [Reader search position](../027-reader-search-position/verificatio
 
 ## T047 — Backlog
 
-- [ ] T047 Preserve a same-book search query when toggling the search panel
+- [x] T047 Preserve a same-book search query when toggling the search panel
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -808,6 +808,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Search query retention](../027-reader-search-position/query-retention-verification.md).
 
 ## T048 — Backlog
 

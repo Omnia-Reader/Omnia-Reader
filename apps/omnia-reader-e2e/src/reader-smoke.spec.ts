@@ -145,6 +145,51 @@ test('dismisses reader panels with Escape and returns to their opener', async ({
   await expect(page.getByTestId('reader-root')).toBeVisible();
 });
 
+test('retains the same-book search query and draft when search is reopened', async ({
+  page,
+}, testInfo) => {
+  await importAndOpen(
+    page,
+    'Omnia PDF Fixture',
+    'search-query.pdf',
+    'application/pdf',
+    createPdfFixture(),
+  );
+  await expect(page.getByTestId('reader-page-status')).toHaveText(
+    'Page 1 of 2',
+  );
+  const field = page.getByRole('searchbox', { name: 'Search publication' });
+  const options = {
+    toolbar: 'Open publication search',
+    action: 'Search publication',
+    mobile: testInfo.project.use.isMobile,
+  };
+  const opener = await openPanel(page, options);
+  await field.fill('Page Two');
+  await field.press('Enter');
+  const panel = page.getByRole('complementary', { name: 'Publication search' });
+  const result = panel.getByRole('button', { name: /Page 2.*Page Two/ });
+  await expect(result).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await openPanel(page, options);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('Page Two');
+  await expect(result).toBeVisible();
+
+  await field.fill('Reader name');
+  await page.keyboard.press('Escape');
+  await openPanel(page, options);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('Reader name');
+  await expect(result).toBeVisible();
+  await field.press('Enter');
+  await expect(
+    panel.getByRole('button', { name: /Page 1.*Reader name/ }),
+  ).toBeVisible();
+});
+
 async function openPanel(
   page: Page,
   {
