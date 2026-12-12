@@ -375,6 +375,28 @@ describe('ReaderPageComponent annotations', () => {
     const annotationsTrigger = fixture.nativeElement.querySelector(
       '[aria-label="Toggle highlights and notes"]',
     ) as HTMLButtonElement;
+    fixture.componentInstance.toggleToc();
+    const tocEntry = fixture.componentInstance.tableOfContents[0];
+    let finishChapter!: () => void;
+    engine.goTo.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishChapter = resolve;
+        }),
+    );
+    const chapter = fixture.componentInstance.goTo(tocEntry);
+    fixture.componentInstance.toggleBookmarks();
+    const bookmarksPanel = fixture.nativeElement.querySelector(
+      '#reader-bookmarks-panel',
+    );
+    await vi.waitFor(() => expect(document.activeElement).toBe(bookmarksPanel));
+    finishChapter();
+    await chapter;
+    expect(fixture.componentInstance.bookmarksOpen).toBe(true);
+    expect(document.activeElement).toBe(bookmarksPanel);
+    fixture.componentInstance.toggleBookmarks();
+    engine.goTo.mockClear();
+
     expect(annotationsTrigger.querySelector('mat-icon')?.textContent).toBe(
       'highlight',
     );

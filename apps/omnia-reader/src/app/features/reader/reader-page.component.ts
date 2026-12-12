@@ -380,6 +380,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   private annotationStatusTimeout: ReturnType<typeof setTimeout> | null = null;
   private annotationAutosaveTimeout: ReturnType<typeof setTimeout> | null =
     null;
+  private focusRequest = 0;
   private readerPanelReturnFocus: HTMLElement | null = null;
   private shortcutsReturnFocus: HTMLElement | null = null;
   private clearSelectionInProgress = false;
@@ -1574,8 +1575,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     this.navigationError = null;
     this.changeDetector.markForCheck();
     try {
-      await this.engine.goTo(entry.locator);
-      this.closeReaderPanelsForReading();
+      await this.goToAndFocusReader(entry.locator);
     } catch (error) {
       this.navigationError =
         error instanceof Error
@@ -1977,8 +1977,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   async goToBookmark(bookmark: PublicationBookmark): Promise<void> {
     this.clearProgressMilestonePin();
-    await this.engine?.goTo(bookmark.locator);
-    this.closeReaderPanelsForReading();
+    await this.goToAndFocusReader(bookmark.locator);
   }
 
   get annotationColor(): PublicationAnnotationColor {
@@ -2573,8 +2572,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   async goToAnnotation(annotation: PublicationAnnotation): Promise<void> {
     this.clearProgressMilestonePin();
-    await this.engine?.goTo(annotation.locator);
-    this.closeReaderPanelsForReading();
+    await this.goToAndFocusReader(annotation.locator);
   }
 
   get filteredAnnotations(): readonly PublicationAnnotation[] {
@@ -2773,7 +2771,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   async goToPdfPage(pageNumber: number): Promise<void> {
     this.clearProgressMilestonePin();
-    await this.engine?.goTo({
+    await this.goToAndFocusReader({
       href: '',
       type: 'application/pdf',
       title: `Page ${pageNumber}`,
@@ -2782,7 +2780,6 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
         position: pageNumber,
       },
     });
-    this.closeReaderPanelsForReading();
   }
 
   submitPdfPassword(event: Event): void {
@@ -2953,8 +2950,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   }
 
   async goToSearchResult(result: SearchResult): Promise<void> {
-    await this.engine?.goTo(result.locator);
-    this.closeReaderPanelsForReading();
+    await this.goToAndFocusReader(result.locator);
   }
 
   ngOnDestroy(): void {
@@ -3075,7 +3071,10 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     return true;
   }
 
-  private closeReaderPanelsForReading(): void {
+  private async goToAndFocusReader(locator: PublicationLocator): Promise<void> {
+    const focusRequest = this.focusRequest;
+    await this.engine?.goTo(locator);
+    if (this.destroyed || focusRequest !== this.focusRequest) return;
     this.readerPanelReturnFocus = null;
     this.closeReaderPanels();
     this.changeDetector.detectChanges();
@@ -3148,11 +3147,14 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   }
 
   private queueFocus(element: HTMLElement | undefined): void {
-    if (!element) {
-      return;
-    }
+    const focusRequest = ++this.focusRequest;
+    if (!element) return;
     setTimeout(() => {
-      if (element.isConnected) {
+      if (
+        !this.destroyed &&
+        focusRequest === this.focusRequest &&
+        element.isConnected
+      ) {
         element.focus({ preventScroll: true });
       }
     }, 0);

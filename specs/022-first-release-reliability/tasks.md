@@ -741,7 +741,7 @@ Verification: [Cancel a slow reader open](../025-cancel-reader-open/verification
 
 ## T044 — Backlog
 
-- [ ] T044 Keep focus predictable when a chapter transition and a panel action overlap
+- [x] T044 Keep focus predictable when a chapter transition and a panel action overlap
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -754,6 +754,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Reader panel focus during navigation](../026-reader-panel-focus/verification.md).
 
 ## T045 — Backlog
 
