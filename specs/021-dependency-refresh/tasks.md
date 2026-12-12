@@ -7,7 +7,7 @@
 
 ## Sprint independent dependency and artifact reviews
 
-- [ ] T092 Evaluate EPUB and PDF updates separately against locators, accessibility and offline behavior.
+- [x] T092 Evaluate EPUB and PDF updates separately against locators, accessibility and offline behavior. [Saved positions, shell accessibility and offline behavior](sprint-022-renderer-review.md).
 - [x] T093 Evaluate archive updates against old backups, malformed inputs, cancellation and observed memory use. [Archive compatibility and memory observations](sprint-022-archive-review.md).
 - [ ] T094 Evaluate ESLint, Vitest, jsdom and SWC separately against actual workspace gates.
 - [x] T095 Recheck stable Tauri/WebDriver resolver compatibility; preserve compatible pins if blocked. [Stable Tauri and WebDriver resolution](sprint-022-tauri-webdriver-review.md).

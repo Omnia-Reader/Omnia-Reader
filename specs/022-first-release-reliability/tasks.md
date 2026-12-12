@@ -1575,7 +1575,7 @@ Existing scope/evidence: [specs/012-performance-evidence-core/spec.md](../../spe
 
 ## T092 — Backlog
 
-- [ ] T092 Evaluate EPUB and PDF renderer updates independently against saved locators, accessibility, and offline behavior
+- [x] T092 Evaluate EPUB and PDF renderer updates independently against saved locators, accessibility, and offline behavior
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 
@@ -1587,6 +1587,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+Verification: [Saved positions, shell accessibility and offline behavior](../021-dependency-refresh/sprint-022-renderer-review.md).
 
 ## T093 — Backlog
 
