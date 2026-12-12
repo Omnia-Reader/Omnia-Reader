@@ -813,7 +813,7 @@ Verification: [Search query retention](../027-reader-search-position/query-reten
 
 ## T048 — Backlog
 
-- [ ] T048 Add distinct search feedback for indexing, no matches, and a failed search
+- [x] T048 Add distinct search feedback for indexing, no matches, and a failed search
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -826,6 +826,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Reader search feedback](../027-reader-search-position/search-feedback-verification.md).
 
 ## T049 — Backlog
 

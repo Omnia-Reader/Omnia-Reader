@@ -7,3 +7,8 @@
 ## Sprint #47
 
 - [x] Verify submitted search state, unsubmitted edits, and input focus after toggling the panel. See [the verification record](query-retention-verification.md).
+
+## Sprint #48
+
+- [x] Reproduce premature no-matches feedback before submission.
+- [x] Verify scanning, empty results, failure, and retry with retained focus. See [the verification record](search-feedback-verification.md).

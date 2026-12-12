@@ -15,6 +15,7 @@ import {
   ReaderCommand,
   ReaderEngine,
   ReaderPageStatus,
+  SearchResult,
   ReaderPreferences,
   SyncOperationJournal,
 } from '@omnia-reader/reader/domain';
@@ -225,7 +226,7 @@ describe('ReaderPageComponent annotations', () => {
       goToProgression,
       next: vi.fn().mockResolvedValue(undefined),
       previous: vi.fn().mockResolvedValue(undefined),
-      async *search() {
+      async *search(): AsyncIterable<SearchResult> {
         yield* [];
       },
       pageNavigation: () => null,
@@ -416,6 +417,60 @@ describe('ReaderPageComponent annotations', () => {
     expect(fixture.componentInstance.activeSearchResultIndex).toBeNull();
     expect(fixture.componentInstance.searchResultPosition).toBe('');
     engine.goTo.mockClear();
+
+    fixture.componentInstance.toggleSearch();
+    let finishScan!: () => void;
+    const pendingScan = new Promise<void>((resolve) => {
+      finishScan = resolve;
+    });
+    const search = vi.spyOn(engine, 'search');
+    search.mockImplementationOnce(async function* () {
+      await pendingScan;
+      yield* [];
+    });
+    fixture.componentInstance.searchQuery = 'orchard';
+    const scan = fixture.componentInstance.runSearch(new Event('submit'));
+    fixture.detectChanges();
+    const searchPanel = fixture.nativeElement.querySelector(
+      '#reader-search-panel',
+    ) as HTMLElement;
+    expect(
+      searchPanel.querySelector('[role="status"]')?.textContent?.trim(),
+    ).toBe('Scanning publication for matches…');
+    finishScan();
+    await scan;
+    fixture.detectChanges();
+    expect(
+      searchPanel.querySelector('[role="status"]')?.textContent?.trim(),
+    ).toBe('No matches for “orchard”.');
+
+    search.mockImplementationOnce(async function* () {
+      await Promise.reject(new Error('Cannot read publication text'));
+      yield* [];
+    });
+    await fixture.componentInstance.runSearch(new Event('submit'));
+    fixture.detectChanges();
+    expect(
+      searchPanel.querySelector('[role="alert"]')?.textContent?.trim(),
+    ).toBe('Could not search this publication. Cannot read publication text');
+    expect(
+      searchPanel.querySelector('[role="status"]')?.textContent?.trim(),
+    ).toBe('');
+    expect(
+      searchPanel
+        .querySelector('button[type="submit"]')
+        ?.hasAttribute('disabled'),
+    ).toBe(false);
+    search.mockImplementationOnce(async function* () {
+      yield searchResult;
+    });
+    await fixture.componentInstance.runSearch(new Event('submit'));
+    expect(fixture.componentInstance.searchError).toBeNull();
+    expect(fixture.componentInstance.searchResults).toEqual([searchResult]);
+    fixture.componentInstance.searchQuery = '';
+    await fixture.componentInstance.runSearch(new Event('submit'));
+    fixture.componentInstance.toggleSearch();
+    search.mockRestore();
 
     expect(annotationsTrigger.querySelector('mat-icon')?.textContent).toBe(
       'highlight',

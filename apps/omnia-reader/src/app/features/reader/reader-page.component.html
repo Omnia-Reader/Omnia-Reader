@@ -1025,16 +1025,17 @@
         <button
           mat-flat-button
           type="submit"
-          [disabled]="searching || navigationBusy"
+          [disabled]="loading || searching || navigationBusy || !!openFailure"
         >
           {{ searching ? 'Searching…' : 'Search' }}
         </button>
       </form>
       @if (searchError) {
         <p class="text-red-700" role="alert">{{ searchError }}</p>
-      } @else if (!searching && searchQuery && searchResults.length === 0) {
-        <p class="text-stone-600">No matches found.</p>
       }
+      <p class="text-stone-600" role="status" [class.sr-only]="!searchFeedback">
+        {{ searchFeedback }}
+      </p>
       <div class="mt-4 min-h-0 overflow-y-auto">
         @for (result of searchResults; track result; let index = $index) {
           <button

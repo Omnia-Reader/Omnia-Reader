@@ -381,6 +381,7 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
   private annotationStatusTimeout: ReturnType<typeof setTimeout> | null = null;
   private annotationAutosaveTimeout: ReturnType<typeof setTimeout> | null =
     null;
+  private submittedSearchQuery: string | null = null;
   private searchResultLocation: string | null = null;
   private focusRequest = 0;
   private readerPanelReturnFocus: HTMLElement | null = null;
@@ -2924,11 +2925,18 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   async runSearch(event: Event): Promise<void> {
     event.preventDefault();
-    if (this.searching || this.navigationBusy) return;
+    if (
+      this.loading ||
+      this.searching ||
+      this.navigationBusy ||
+      this.openFailure
+    )
+      return;
     this.searchError = null;
     this.activeSearchResultIndex = null;
     this.searchResultLocation = null;
     const query = this.searchQuery.trim();
+    this.submittedSearchQuery = query || null;
     if (!query || !this.engine) {
       this.searchResults = [];
       return;
@@ -2941,19 +2949,35 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     try {
       const results: SearchResult[] = [];
       for await (const result of this.engine.search(query)) {
+        if (this.destroyed) return;
         results.push(result);
         if (results.length >= 100) {
           break;
         }
       }
-      this.searchResults = results;
+      if (!this.destroyed) this.searchResults = results;
     } catch (error) {
-      this.searchError =
-        error instanceof Error ? error.message : 'Search failed';
+      if (!this.destroyed) {
+        this.searchError =
+          error instanceof Error
+            ? `Could not search this publication. ${error.message}`
+            : 'Could not search this publication.';
+      }
     } finally {
       this.searching = false;
-      this.changeDetector.markForCheck();
+      if (!this.destroyed) this.changeDetector.markForCheck();
     }
+  }
+
+  get searchFeedback(): string {
+    if (this.searching) return 'Scanning publication for matches…';
+    if (
+      this.searchError ||
+      !this.submittedSearchQuery ||
+      this.searchResults.length > 0
+    )
+      return '';
+    return `No matches for “${this.submittedSearchQuery}”.`;
   }
 
   get searchResultPosition(): string {
