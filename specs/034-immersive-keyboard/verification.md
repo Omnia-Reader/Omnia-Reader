@@ -59,3 +59,14 @@ node tools/serve-built-app.mjs dist/apps/omnia-60-focus/browser 4497
 # In another terminal, with the locked browsers available
 TMPDIR=/dev/shm FIREFOX_E2E=1 BASE_URL=http://localhost:4497 PLAYWRIGHT_JSON_OUTPUT_NAME=$PWD/dist/omnia60-repeat.json PLAYWRIGHT_BROWSERS_PATH=/tmp/omnia-playwright-166 PLAYWRIGHT_HTML_OPEN=never node node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts example.spec.ts --grep "imports an EPUB, navigates chapters, and blocks publication scripts" --project=chromium --project=firefox --project=webkit --workers=1 --retries=0 --trace=retain-on-failure --output=dist/omnia60-repeat-results --reporter=line,json
 ```
+
+### WebKit follow-up
+
+The complete WebKit EPUB journey subsequently passed in 1.2 minutes with
+zero retries and the original 120-second deadline on the [isolated production
+preview](../001-multi-format-books/sprint-022-real-quota.md#committed-production-build-confirmation)
+of 433999eb918a711c06deb82f67dbe45649ddd224. No assertion was relaxed.
+
+```bash
+BASE_URL=http://127.0.0.1:4502 PLAYWRIGHT_BROWSERS_PATH=/tmp/omnia-playwright-166 node node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts example.spec.ts --grep "imports an EPUB, navigates chapters, and blocks publication scripts" --project=webkit --workers=1 --retries=0 --trace=off --output=dist/issue71/433-webkit --reporter=line
+```
