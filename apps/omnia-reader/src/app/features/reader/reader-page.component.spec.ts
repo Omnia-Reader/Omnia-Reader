@@ -399,6 +399,30 @@ describe('ReaderPageComponent annotations', () => {
       fixture.nativeElement.querySelector('[data-testid="reader-page-status"]')
         ?.textContent,
     ).toContain('Page 1 of 2');
+    const previousPage = fixture.nativeElement.querySelector(
+      'button[aria-label="Previous page"]',
+    ) as HTMLButtonElement;
+    const nextPage = fixture.nativeElement.querySelector(
+      'button[aria-label="Next page"]',
+    ) as HTMLButtonElement;
+    expect(previousPage.getAttribute('aria-disabled')).toBe('true');
+    previousPage.click();
+    expect(engine.previous).not.toHaveBeenCalled();
+    engine.next.mockRejectedValueOnce(new Error('Page turn failed'));
+    nextPage.click();
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.navigationError).toBe(
+        'Page turn failed',
+      ),
+    );
+    nextPage.click();
+    await vi.waitFor(() => expect(engine.next).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.navigationBusy).toBe(false),
+    );
+    expect(fixture.componentInstance.navigationError).toBeNull();
+    engine.next.mockClear();
+
     expect(
       fixture.nativeElement.querySelector(
         '[data-testid="reader-overall-progress"]',
@@ -826,8 +850,8 @@ describe('ReaderPageComponent annotations', () => {
     const visibleButtonLabels = [
       ...(fixture.nativeElement as HTMLElement).querySelectorAll('button'),
     ].map((button) => button.textContent?.trim());
-    expect(visibleButtonLabels).not.toContain('Previous');
-    expect(visibleButtonLabels).not.toContain('Next');
+    expect(visibleButtonLabels).toContain('Previous');
+    expect(visibleButtonLabels).toContain('Next');
     expect(
       (
         fixture.nativeElement.querySelector(

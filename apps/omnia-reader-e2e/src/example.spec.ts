@@ -1351,8 +1351,12 @@ test('imports, reads, and resumes a PDF', async ({ page }) => {
   await expectReaderPage(page, 2, 2);
   await page.keyboard.press('ArrowUp');
   await expectReaderPage(page, 1, 2);
-  await expect(page.getByRole('button', { name: 'Previous' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Next' })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Previous page', exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Next page', exact: true }),
+  ).toBeEnabled();
 
   await installMockReaderFullscreen(page);
   const pdfReaderRoot = page.getByTestId('reader-root');

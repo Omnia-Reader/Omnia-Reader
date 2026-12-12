@@ -44,6 +44,61 @@ test('imports, bookmarks and resumes a local EPUB', async ({ page }) => {
   await expectBookmarkOnReopen(page);
 });
 
+test('shows PDF location and the available page action on open', async ({
+  page,
+}) => {
+  await importAndOpen(
+    page,
+    'Omnia PDF Fixture',
+    'navigation.pdf',
+    'application/pdf',
+    createPdfFixture(),
+  );
+
+  const footer = page.getByTestId('reader-footer');
+  const current = footer.getByTestId('reader-page-status');
+  const next = footer.getByRole('button', { name: 'Next page' });
+  const previous = footer.getByRole('button', { name: 'Previous page' });
+  await expect(current).toHaveText('Page 1 of 2');
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+  await expect(next).toHaveAccessibleDescription('Page 1 of 2');
+
+  await next.press('Enter');
+  await expect(current).toHaveText('Page 2 of 2');
+  await expect(next).toBeFocused();
+  await expect(next).toBeDisabled();
+  await expect(previous).toBeEnabled();
+  await page.keyboard.press('Shift+Tab');
+  await expect(previous).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(current).toHaveText('Page 1 of 2');
+});
+
+test('exposes page navigation next to the EPUB section position', async ({
+  page,
+}) => {
+  await importAndOpen(
+    page,
+    'Omnia EPUB Fixture',
+    'navigation.epub',
+    'application/epub+zip',
+    await createEpubFixture(),
+  );
+
+  const footer = page.getByTestId('reader-footer');
+  const current = footer.getByTestId('reader-page-status');
+  const next = footer.getByRole('button', { name: 'Next page' });
+  await expect(current).toHaveText(/Page 1 of \d+\s+in this section/);
+  await expect(next).toBeEnabled();
+  await expect(next).toHaveAccessibleDescription(
+    /Page 1 of \d+\s+in this section/,
+  );
+  await next.press('Enter');
+  await expect(current).toHaveText(/Page [2-9]\d* of \d+\s+in this section/);
+  await expect(next).toBeFocused();
+});
+
 async function importAndOpen(
   page: Page,
   title: string,

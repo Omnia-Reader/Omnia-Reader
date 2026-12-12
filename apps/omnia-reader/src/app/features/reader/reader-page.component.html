@@ -2019,18 +2019,58 @@
           {{ externalLinkError }}
         </span>
       }
-      @if (pageStatus) {
-        <span
-          id="reader-page-status"
-          data-testid="reader-page-status"
-          class="text-center text-xs whitespace-nowrap text-stone-600"
-          aria-live="polite"
+      @if (!loading && book && !passwordChallenge) {
+        <div
+          class="inline-flex max-w-full items-center gap-x-1"
+          role="group"
+          aria-label="Page navigation"
         >
-          Page {{ pageStatus.current }} of {{ pageStatus.total }}
-          @if (pageStatus.scope === 'section') {
-            in this section
+          <button
+            class="min-h-7 min-w-11 cursor-pointer rounded border-0 bg-transparent px-1 text-xs font-medium text-violet-800 hover:bg-violet-50 aria-disabled:cursor-default aria-disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+            type="button"
+            aria-label="Previous page"
+            [attr.aria-describedby]="
+              pageStatus
+                ? 'reader-page-status'
+                : overallProgressPercent !== null
+                  ? 'reader-overall-progress'
+                  : null
+            "
+            [attr.aria-disabled]="pageTurnUnavailable('previous')"
+            (click)="turnPage('previous')"
+          >
+            Previous
+          </button>
+          @if (pageStatus) {
+            <span
+              id="reader-page-status"
+              data-testid="reader-page-status"
+              class="text-center text-xs whitespace-nowrap text-stone-600"
+              aria-live="polite"
+            >
+              Page {{ pageStatus.current }} of {{ pageStatus.total }}
+              @if (pageStatus.scope === 'section') {
+                in this section
+              }
+            </span>
           }
-        </span>
+          <button
+            class="min-h-7 min-w-11 cursor-pointer rounded border-0 bg-transparent px-1 text-xs font-medium text-violet-800 hover:bg-violet-50 aria-disabled:cursor-default aria-disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+            type="button"
+            aria-label="Next page"
+            [attr.aria-describedby]="
+              pageStatus
+                ? 'reader-page-status'
+                : overallProgressPercent !== null
+                  ? 'reader-overall-progress'
+                  : null
+            "
+            [attr.aria-disabled]="pageTurnUnavailable('next')"
+            (click)="turnPage('next')"
+          >
+            Next
+          </button>
+        </div>
       }
       @if (progressSeekingAvailable) {
         <div class="flex min-w-10 max-w-3xl flex-1 items-center">
@@ -2114,6 +2154,7 @@
       }
       @if (overallProgressPercent !== null) {
         <span
+          id="reader-overall-progress"
           data-testid="reader-overall-progress"
           class="text-center text-xs whitespace-nowrap text-stone-500"
         >

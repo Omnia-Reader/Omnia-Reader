@@ -687,7 +687,7 @@ Verification: [Exact-file repair with limited origin storage](../001-multi-forma
 
 ## T041 — Backlog
 
-- [ ] T041 Make the current location and the next available navigation action clear after a book opens
+- [x] T041 Make the current location and the next available navigation action clear after a book opens
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -700,6 +700,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [Reader page navigation](../023-reader-page-navigation/verification.md).
 
 ## T042 — Backlog
 

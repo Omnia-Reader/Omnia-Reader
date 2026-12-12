@@ -722,6 +722,21 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
     void this.navigate(direction);
   }
 
+  pageTurnUnavailable(direction: ReaderNavigationDirection): boolean {
+    if (this.navigationBusy || this.readerPanelOpen || this.pendingSelection) {
+      return true;
+    }
+    const position = this.pageStatus;
+    if (position?.scope !== 'publication') return false;
+    return direction === 'previous'
+      ? position.current <= 1
+      : position.current >= position.total;
+  }
+
+  turnPage(direction: ReaderNavigationDirection): void {
+    if (!this.pageTurnUnavailable(direction)) void this.navigate(direction);
+  }
+
   async toggleImmersiveMode(): Promise<void> {
     const readerRoot = this.readerRoot.nativeElement;
     const document = readerRoot.ownerDocument;
