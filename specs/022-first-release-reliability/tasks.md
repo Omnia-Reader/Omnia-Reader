@@ -1680,7 +1680,9 @@ Existing scope/evidence: [specs/015-sync-stability/tasks.md](../../specs/015-syn
 
 ## T099 — Backlog
 
-- [ ] T099 Reconcile open Spec Kit tasks with exact-commit evidence and close only the tasks whose recorded gates passed
+- [x] T099 Reconcile open Spec Kit tasks with exact-commit evidence and close only the tasks whose recorded gates passed
+
+Verification: [Task reconciliation and exact evidence](sprint-022-task-reconciliation.md).
 
 User outcome: Contributors and release owners can reproduce failures and assess the exact candidate from retained evidence.
 

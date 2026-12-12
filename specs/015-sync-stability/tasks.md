@@ -271,7 +271,10 @@ weakening existing synchronization semantics.
 - [x] T084 Integrate preference relay and incoming persistence with synchronization orchestration while deferring renderer application until next open or reload in `apps/omnia-reader/src/app/`
 - [x] T085 Extend simulated and protected live GitHub evidence to prove progress plus preferences converge across two isolated clients and restore to a clean replacement profile
 - [x] T086 Repair the remaining Chromium and WebKit annotation/navigation acceptance failures with no retries, flakes, skips, or relaxed assertions
-- [ ] T087 Repair Linux packaged native startup and prove the fixture opens through the packaged synchronization journey
+- [x] T087 Repair Linux packaged native startup and prove the fixture opens through the packaged synchronization journey
+
+Verification: [Task reconciliation and exact evidence](../022-first-release-reliability/sprint-022-task-reconciliation.md).
+
 - [ ] T088 Provision the Android SDK deterministically in CI and make the Android-emulator packaged synchronization gate executable
 - [x] T089 Complete T053 deterministic container CI and current-image security/readiness/shutdown evidence
 - [ ] T090 Complete T038 packaged Linux, Windows, macOS, and Android-emulator synchronization targets
