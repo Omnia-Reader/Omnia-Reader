@@ -831,7 +831,7 @@ Verification: [Reader search feedback](../027-reader-search-position/search-feed
 
 ## T049 — Backlog
 
-- [ ] T049 Verify progress dragging, keyboard adjustment, and cancellation in LTR and RTL books
+- [x] T049 Verify progress dragging, keyboard adjustment, and cancellation in LTR and RTL books
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -844,6 +844,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/009-draggable-book-progress/spec.md](../../specs/009-draggable-book-progress/spec.md).
+
+Verification: [Progress gestures in LTR and RTL books](../009-draggable-book-progress/direction-cancellation-verification.md).
 
 ## T050 — Backlog
 

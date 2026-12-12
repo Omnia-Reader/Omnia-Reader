@@ -74,3 +74,7 @@
 - Deliver P1 first so live scrubbing is independently usable.
 - Add the structural milestone model without changing engine or durable contracts.
 - Finish with focused browser evidence, affected quality gates, and a repository-specific risk review.
+
+## Sprint #49
+
+- [x] Verify drag, keyboard focus, and pointer cancellation in both reading directions. See [the verification record](direction-cancellation-verification.md).

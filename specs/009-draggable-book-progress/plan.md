@@ -104,3 +104,8 @@ specs/009-draggable-book-progress/
 ## Complexity and Exceptions
 
 No constitution exceptions.
+
+For sprint #49, exercise the native range with real mouse input and Home/End
+in the reflowable LTR and fixed-layout RTL EPUB fixtures. Deliver a synthetic
+touch pointer cancellation on the milestone path and verify late events
+cannot start another seek.

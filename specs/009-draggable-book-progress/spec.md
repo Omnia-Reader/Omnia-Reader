@@ -129,3 +129,11 @@ A reader sees the true start of the publication and every top-level section on t
 
 - Native range `input` events represent pointer, touch, and keyboard value changes across supported browsers.
 - A TOC milestone without reliable position metadata may use an ordered visual fallback while navigation still uses its exact locator.
+
+## Progress controls in both reading directions (sprint #49)
+
+Verify pointer dragging and Home/End keyboard controls on both left-to-right
+and right-to-left EPUBs. Cancelling a milestone drag allows the seek already
+issued to settle. Later pointer events from that gesture leave the settled
+position intact, and the range remains keyboard-operable. Fixed-layout
+positions can snap to a page boundary.
