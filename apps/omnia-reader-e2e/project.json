@@ -23,7 +23,9 @@
     "smoke": {
       "executor": "nx:run-commands",
       "options": {
-        "env": { "OMNIA_PLAYWRIGHT_SMOKE": "1" },
+        "env": {
+          "OMNIA_PLAYWRIGHT_SMOKE": "1"
+        },
         "command": "node node_modules/@playwright/test/cli.js test --config apps/omnia-reader-e2e/playwright.config.ts --project=chromium --workers=1 --trace=retain-on-failure reader-smoke.spec.ts library-navigation.spec.ts"
       }
     },
@@ -63,7 +65,12 @@
     "reader-lifecycle-benchmark": {
       "executor": "nx:run-commands",
       "parallelism": false,
-      "dependsOn": [{ "projects": ["omnia-reader"], "target": "build" }],
+      "dependsOn": [
+        {
+          "projects": ["omnia-reader"],
+          "target": "build"
+        }
+      ],
       "options": {
         "env": {
           "READER_LIFECYCLE_BENCHMARK": "1",
@@ -75,7 +82,12 @@
     "reader-lifecycle-benchmark-smoke": {
       "executor": "nx:run-commands",
       "parallelism": false,
-      "dependsOn": [{ "projects": ["omnia-reader"], "target": "build" }],
+      "dependsOn": [
+        {
+          "projects": ["omnia-reader"],
+          "target": "build"
+        }
+      ],
       "options": {
         "env": {
           "READER_LIFECYCLE_BENCHMARK": "1",
@@ -205,6 +217,23 @@
           "node apps/omnia-reader-e2e/src/native/run-linux-package-e2e.mjs"
         ],
         "parallel": false
+      }
+    },
+    "reader-resource-profile": {
+      "executor": "nx:run-commands",
+      "parallelism": false,
+      "dependsOn": [
+        {
+          "projects": ["omnia-reader"],
+          "target": "build"
+        }
+      ],
+      "options": {
+        "env": {
+          "READER_RESOURCE_PROFILE": "1",
+          "PLAYWRIGHT_HTML_OPEN": "never"
+        },
+        "command": "node node_modules/@playwright/test/cli.js test --config apps/omnia-reader-e2e/playwright.config.ts --project=chromium --workers=1 --retries=0 --trace=retain-on-failure reader-resource-profile.spec.ts"
       }
     }
   }

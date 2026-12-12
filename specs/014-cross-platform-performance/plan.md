@@ -218,3 +218,19 @@ Share the unchanged distribution-statistics implementation through a pure
 module, preserving the old public export and evaluator behavior. This avoids
 loading the CLI module's import.meta guard through Playwright's CommonJS test
 transform; verify both the new helper and existing evidence-core tests.
+
+## Sprint T089: resource lifecycle profiling
+
+Add an opt-in E2E profiler using the existing deterministic reference fixtures
+and normal import/open/Library navigation. Instrument URL creation/revocation
+before app startup without retaining Blob objects or reader nodes. Sample
+Chromium CDP DOM counters and post-GC heap, attached frame/canvas counts and
+Playwright dedicated-worker URLs at every open and close. Record raw snapshots
+and baseline deltas, preserve failures in JSON, and close the isolated context.
+Verify renderer readiness and stored publication bytes independently. Keep
+service workers blocked and document top-document URL and renderer-process
+counter scope. Run actual cycles and E2E lint, then retain clean-commit evidence.
+
+Regression: use a deferred location generator to assert book destruction waits
+for its active task. Re-run the failing repeated-close browser probe after a
+fresh production build, plus EPUB unit tests and affected lint.

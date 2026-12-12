@@ -69,6 +69,7 @@ class InvalidEpubError extends Error {
 
 export class EpubReaderEngine implements ReaderEngine {
   private book: Book | null = null;
+  private locationGeneration: Promise<void> | null = null;
   private rendition: Rendition | null = null;
   private viewport: HTMLElement | null = null;
   private toc: readonly TocEntry[] = [];
@@ -733,12 +734,25 @@ export class EpubReaderEngine implements ReaderEngine {
     }, 200);
     await this.refreshRenditionLocation(rendition, false);
     signal?.throwIfAborted();
-    await this.generateBookLocations(book);
+    if (this.book !== book) return;
+    const generation = this.generateBookLocations(book);
+    this.locationGeneration = generation;
+    try {
+      await generation;
+    } finally {
+      if (this.locationGeneration === generation)
+        this.locationGeneration = null;
+    }
     signal?.throwIfAborted();
     this.applyAnnotationsToRendition();
   }
 
   async close(): Promise<void> {
+    // epub.ts location generation owns section loads and their content hooks.
+    // Destroying the book first clears those hooks while an awaited load can
+    // still resume. Drain the started task before destroying its resources.
+    if (this.locationGeneration)
+      await this.locationGeneration.catch(() => undefined);
     const view = this.viewport?.ownerDocument.defaultView;
     if (this.sectionPresentationFrame !== null && view) {
       view.cancelAnimationFrame(this.sectionPresentationFrame);

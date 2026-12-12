@@ -158,3 +158,9 @@ Each story lands as an independently testable driver whose live state is either 
 - [x] Run a functional smoke and all six full distributions, retain raw evidence, and state supplemental-only scope and unavailable gates.
 
 Evidence: [Supplemental reference reader timings](sprint-022-reader-lifecycle.md). The full clean-commit benchmark passed; the record retains raw supplemental observations.
+
+## Sprint T089: retained reader resources
+
+- [x] Add an opt-in reference EPUB/PDF repeated-cycle profiler with raw active/closed samples and source/artifact identity.
+- [ ] Run two warmups and ten measured cycles per format, inspect baseline deltas, preserve exact commands and unavailable boundaries.
+- [ ] Review probe side effects and lifecycle cleanup; run E2E lint and retain clean-commit observations.

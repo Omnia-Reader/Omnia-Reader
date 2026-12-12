@@ -1555,3 +1555,85 @@ function touchList(...touches: Touch[]): TouchList {
     item: (index: number) => touches[index] ?? null,
   }) as unknown as TouchList;
 }
+
+describe('EpubReaderEngine closing during location generation', () => {
+  it.each([false, true])(
+    'keeps section resources alive until generation settles (location refresh rejects: %s)',
+    async (refreshRejects) => {
+      let finishGeneration!: () => void;
+      const generation = new Promise<void>((done) => {
+        finishGeneration = done;
+      });
+      const generate = vi.fn(() => generation);
+      const rendition = {
+        on: vi.fn(),
+        off: vi.fn(),
+        display: vi.fn().mockResolvedValue(undefined),
+        currentLocation: vi.fn(() => undefined),
+        reportLocation: vi.fn().mockResolvedValue(undefined),
+        getContents: vi.fn(() => []),
+        hooks: { content: { register: vi.fn() } },
+        themes: { registerCss: vi.fn(), select: vi.fn() },
+        flow: vi.fn(),
+        spread: vi.fn(),
+        direction: vi.fn(),
+        _disconnectContainerObserver: vi.fn(),
+        destroy: vi.fn(),
+      } as unknown as Rendition;
+      const destroy = vi.fn();
+      const book = {
+        loaded: {
+          metadata: Promise.resolve({ title: 'Closing fixture' }),
+          navigation: Promise.resolve({ toc: [] }),
+        },
+        ready: Promise.resolve(),
+        locations: { generate },
+        spine: {
+          hooks: { content: { register: vi.fn(), deregister: vi.fn() } },
+        },
+        renderTo: vi.fn(() => rendition),
+        coverUrl: vi.fn().mockResolvedValue(null),
+        destroy,
+      } as unknown as Book;
+      const engine = new EpubReaderEngine(
+        async () =>
+          ({
+            default: () => book,
+          }) as unknown as typeof import('@likecoin/epub-ts'),
+      );
+      await engine.open(source());
+      const viewport = document.createElement('div');
+      document.body.append(viewport);
+      const controller = new AbortController();
+      const mounting = engine.mount(viewport, controller.signal);
+      const cancelled = expect(mounting).rejects.toMatchObject(
+        refreshRejects
+          ? { message: 'location refresh failed' }
+          : { name: 'AbortError' },
+      );
+      try {
+        await vi.waitFor(() => expect(generate).toHaveBeenCalledOnce());
+        controller.abort();
+        if (refreshRejects)
+          vi.mocked(rendition.reportLocation).mockRejectedValueOnce(
+            new Error('location refresh failed'),
+          );
+        const closing = engine.close();
+        await Promise.resolve();
+        expect(destroy).not.toHaveBeenCalled();
+        expect(rendition.destroy).not.toHaveBeenCalled();
+        finishGeneration();
+        await cancelled;
+        await closing;
+        expect(destroy).toHaveBeenCalledOnce();
+        expect(rendition.destroy).toHaveBeenCalledOnce();
+        expect(viewport.childNodes).toHaveLength(0);
+      } finally {
+        finishGeneration();
+        await mounting.catch(() => undefined);
+        await engine.close();
+        viewport.remove();
+      }
+    },
+  );
+});

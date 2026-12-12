@@ -326,3 +326,19 @@ performance acceptance follows from collecting these observations.
 Full benchmark completion also requires the same clean Git HEAD at the start
 and end, and the pinned reference hashes. Dirty, changed-source and altered-
 corpus observations remain diagnostic even when all samples were collected.
+
+## Sprint T089: retained reader resources
+
+Profile two warmup and ten measured open/close cycles for each reference format
+in an isolated Chromium page. Retain active and closed observations of attached
+frames/canvases, dedicated workers, top-document object URL balances, post-GC
+heap and renderer DOM counters. Compare closed samples with a warmed baseline;
+report growth without converting observations into primary performance acceptance.
+Record source, served artifact, runtime and fixture identities, partial failures
+and observer limitations. Do not infer native/GPU allocation or cross-browser
+absence of leaks from this diagnostic.
+
+The first real profile exposed EPUB location generation continuing while close
+destroys section hooks. Close must retain the book until any started location
+generation settles; an aborted/stale mount must not start new generation. Keep
+this lifecycle fix in the EPUB engine and preserve cancellation and error handling.
