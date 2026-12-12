@@ -517,6 +517,16 @@ BT /F1 12 Tf 72 565 Td (Continue to page two) Tj ET`,
   return buildPdfFixture(pages, title, true);
 }
 
+export function createPdfRepaintFixture(): Buffer {
+  return buildPdfFixture(
+    [
+      '1 0 0 rg 72 350 450 250 re f BT /F1 18 Tf 72 720 Td (Red fixture page) Tj ET',
+      '0 0 1 rg 72 350 450 250 re f BT /F1 18 Tf 72 720 Td (Blue fixture page) Tj ET',
+    ],
+    'PDF Repaint Fixture',
+  );
+}
+
 export function createMalformedPdfFixture(): Buffer {
   return Buffer.from('%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n');
 }

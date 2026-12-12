@@ -921,7 +921,7 @@ Verification: [Expanded EPUB browser corpus](../031-epub-corpus/verification.md)
 
 ## T054 — Backlog
 
-- [ ] T054 Add regression coverage for blank or stale PDF pages after zoom, rotate, resize, and reopen
+- [x] T054 Add regression coverage for blank or stale PDF pages after zoom, rotate, resize, and reopen
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -934,6 +934,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [docs/universal-reader-plan.md](../../docs/universal-reader-plan.md), [.specify/memory/constitution.md](../../.specify/memory/constitution.md).
+
+Verification: [PDF repaint and reopen](../032-pdf-repaint-regression/verification.md).
 
 ## T055 — Backlog
 
