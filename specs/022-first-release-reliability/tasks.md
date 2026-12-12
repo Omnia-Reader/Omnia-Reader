@@ -885,7 +885,7 @@ Verification: [Fixed-layout EPUB settings](../029-fixed-layout-settings/verifica
 
 ## T052 — Backlog
 
-- [ ] T052 Verify representative legacy EPUB locators and annotations reopen after moving chapters into sandboxed inline frames
+- [x] T052 Verify representative legacy EPUB locators and annotations reopen after moving chapters into sandboxed inline frames
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -898,6 +898,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/021-dependency-refresh/plan.md](../../specs/021-dependency-refresh/plan.md).
+
+Verification: [Legacy EPUB locator replay](../030-legacy-epub-locators/verification.md).
 
 ## T053 — Backlog
 

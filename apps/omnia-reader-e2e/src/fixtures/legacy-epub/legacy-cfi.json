@@ -1,0 +1,82 @@
+{
+  "sourceCommit": "ffbc856f5b464a7d1ffd0b06820409f1cbbcb78c",
+  "sha256": "246c2e948815e8e146029147a900e69a5088697f5feef0d3d0e46c8160a66f9b",
+  "progress": [
+    {
+      "schemaVersion": 1,
+      "bookId": "sha256:246c2e948815e8e146029147a900e69a5088697f5feef0d3d0e46c8160a66f9b",
+      "format": "epub",
+      "deviceId": "8db5dc90-43f1-4bfa-b2d7-f17eed412b80",
+      "locator": {
+        "href": "chapter-2.xhtml",
+        "type": "application/xhtml+xml",
+        "locations": {
+          "fragments": ["epubcfi(/6/4!/4/2/1:0)"],
+          "progression": 0.5,
+          "position": 122,
+          "totalProgression": 1
+        }
+      },
+      "furthestTotalProgression": 1,
+      "updatedAt": "2026-12-12T02:51:37.245Z",
+      "appVersion": "0.0.0"
+    }
+  ],
+  "bookmarks": [
+    {
+      "schemaVersion": 1,
+      "id": "2a78822e-bdcb-4c4f-9e2d-005e58dcb9c8",
+      "bookId": "sha256:246c2e948815e8e146029147a900e69a5088697f5feef0d3d0e46c8160a66f9b",
+      "format": "epub",
+      "deviceId": "8db5dc90-43f1-4bfa-b2d7-f17eed412b80",
+      "locator": {
+        "href": "chapter-2.xhtml",
+        "type": "application/xhtml+xml",
+        "locations": {
+          "fragments": ["epubcfi(/6/4!/4/2/1:0)"],
+          "progression": 0.5,
+          "position": 122,
+          "totalProgression": 1
+        }
+      },
+      "label": "Page 122",
+      "createdAt": "2026-12-12T02:51:37.371Z",
+      "updatedAt": "2026-12-12T02:51:37.371Z"
+    }
+  ],
+  "annotations": [
+    {
+      "schemaVersion": 1,
+      "id": "81f6debf-035c-476d-8291-39bc237ab87f",
+      "bookId": "sha256:246c2e948815e8e146029147a900e69a5088697f5feef0d3d0e46c8160a66f9b",
+      "format": "epub",
+      "deviceId": "8db5dc90-43f1-4bfa-b2d7-f17eed412b80",
+      "locator": {
+        "href": "chapter-2.xhtml",
+        "type": "application/xhtml+xml",
+        "locations": {
+          "fragments": ["epubcfi(/6/4!/4/4,/1:12,/1:39)"],
+          "progression": 0.5,
+          "position": 122,
+          "totalProgression": 1
+        },
+        "text": {
+          "before": "\n    Chapter Two\n    This is the ",
+          "highlight": "second EPUB fixture chapter",
+          "after": ".\n  "
+        }
+      },
+      "color": "bluish-green",
+      "style": "underline",
+      "decorations": [
+        {
+          "style": "underline",
+          "color": "bluish-green"
+        }
+      ],
+      "note": "Legacy EPUB note",
+      "createdAt": "2026-12-12T02:51:37.821Z",
+      "updatedAt": "2026-12-12T02:51:37.850Z"
+    }
+  ]
+}
