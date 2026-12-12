@@ -32,3 +32,27 @@ Chromium and Firefox passed with zero retries. WebKit was skipped after an
 actual writable OPFS probe returned UnknownError in this environment.
 WebKit migration acceptance remains pending. Its IndexedDB fallback is
 covered separately by T072. E2E lint passed.
+
+## Desktop WebKit verification plan
+
+Use Playwright's temporary persistent WebKit context for the desktop
+migration scenario. Close it in fixture teardown. Keep other projects on
+their configured pages. Require the desktop run to reach the interrupted
+close, cleanup and retry assertions. A skipped probe is insufficient.
+
+### Result on the pinned desktop browsers
+
+All three desktop projects passed (3 passed in 2.4 minutes, 0 skipped,
+0 retries) with the temporary persistent WebKit fixture. This supersedes
+the private-session limitation above for desktop migration. The unchanged
+production app was built at d11b397da33614369e9b0663e22f272374c53704,
+ngsw.json SHA-256
+`e0f44f763bf97c7e4cc41146ee347895bc53da8cc8b2edd0253a79fde09de1c5`.
+Linux x64, Node 26.15.0, Playwright 1.66. App and E2E lint passed.
+
+```bash
+node node_modules/.bin/nx run-many -t lint -p omnia-reader omnia-reader-e2e --parallel=1 --outputStyle=static
+node tools/serve-built-app.mjs dist/apps/omnia-reader-resource-candidate/browser 4498
+# In another terminal
+TMPDIR=/dev/shm FIREFOX_E2E=1 BASE_URL=http://localhost:4498 PLAYWRIGHT_JSON_OUTPUT_NAME=$PWD/dist/omnia73.json PLAYWRIGHT_BROWSERS_PATH=/tmp/omnia-playwright-166 PLAYWRIGHT_HTML_OPEN=never node node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts binary-migration.spec.ts --project=chromium --project=firefox --project=webkit --workers=1 --retries=0 --trace=retain-on-failure --output=dist/omnia73-results --reporter=line,json
+```

@@ -1,8 +1,25 @@
 import { createHash } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, webkit, type Page } from '@playwright/test';
 import { publicationBinaryEvidence } from './canonical-recovery-inventory';
 import { createPdfFixture } from './publication-fixtures';
 import { openLibraryPublication } from './reader-state-helpers';
+
+// Ephemeral WebKit sessions can reject OPFS writes. A blank user data
+// directory asks Playwright to create and dispose a fresh persistent profile.
+const test = base.extend({
+  page: async ({ page, baseURL }, use, testInfo) => {
+    if (testInfo.project.name !== 'webkit') {
+      await use(page);
+      return;
+    }
+    const context = await webkit.launchPersistentContext('', { baseURL });
+    try {
+      await use(await context.newPage());
+    } finally {
+      await context.close();
+    }
+  },
+});
 
 test('retries lazy binary migration after an interrupted OPFS close', async ({
   page,
