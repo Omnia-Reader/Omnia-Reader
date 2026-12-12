@@ -216,9 +216,10 @@ repository permission failures. The gateway converts both to an application-
 owned `429`, derives a bounded delay from `Retry-After` or
 `X-RateLimit-Reset`, and returns only that delay in a standard `Retry-After`
 header. Provider-controlled messages and the remaining-account quota are not
-forwarded. The Angular client persists the retry deadline and delays queued
-automatic work across restarts; manual retry and all local reading remain
-available.
+forwarded. The Angular client persists a separate retry deadline per
+provider after a manual or automatic request. Automatic work waits across
+restarts and reconnects. Manual sync and repository refresh are disabled
+until the deadline expires. Local reading and sign-out remain available.
 
 Octokit retries a safely replayable transient REST request once and follows one
 short primary or secondary rate-limit delay when it fits the configured gateway

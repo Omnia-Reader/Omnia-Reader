@@ -17,7 +17,11 @@ import {
   GitHubGatewayError,
   SYNC_OPERATION_JOURNAL,
 } from '@omnia-reader/sync/git';
-import { MEGA_GATEWAY, MegaGateway } from '@omnia-reader/sync/mega';
+import {
+  MEGA_GATEWAY,
+  MegaGateway,
+  MegaGatewayError,
+} from '@omnia-reader/sync/mega';
 import { vi } from 'vitest';
 import { SyncSettingsPageComponent } from './sync-settings-page.component';
 import { SyncConnectionStatusService } from '../../sync-connection-status.service';
@@ -40,6 +44,8 @@ describe('SyncSettingsPageComponent', () => {
     subscribe: vi.fn(),
     requestImmediate: vi.fn(),
     cancelActive: vi.fn(),
+    recordRateLimit: vi.fn(),
+    isRateLimited: vi.fn(),
     recordManualSuccess: vi.fn(),
     clearHistory: vi.fn(),
   };
@@ -56,6 +62,8 @@ describe('SyncSettingsPageComponent', () => {
       rejected: 0,
     });
     autoSyncListener = null;
+    autoSync.isRateLimited.mockReset().mockReturnValue(false);
+    autoSync.recordRateLimit.mockReset();
     autoSync.status.mockReset().mockReturnValue({ phase: 'idle' });
     autoSync.subscribe
       .mockReset()
@@ -506,6 +514,40 @@ describe('SyncSettingsPageComponent', () => {
     expect(autoSync.requestImmediate).not.toHaveBeenCalled();
   });
 
+  it('allows the folder list to be refreshed after a delayed startup', async () => {
+    autoSync.isRateLimited.mockReturnValue(true);
+    const fixture = TestBed.createComponent(SyncSettingsPageComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.loading).toBe(false),
+    );
+    await fixture.componentInstance.refreshFolders();
+    expect(mega.folders).not.toHaveBeenCalled();
+    autoSync.isRateLimited.mockReturnValue(false);
+    await fixture.componentInstance.refreshFolders();
+    expect(mega.folders).toHaveBeenCalledOnce();
+    expect(fixture.componentInstance.folders).toHaveLength(1);
+  });
+
+  it('shares manual throttling with automatic work and prevents early retries', async () => {
+    const fixture = TestBed.createComponent(SyncSettingsPageComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.loading).toBe(false),
+    );
+    const error = new MegaGatewayError(429, 'untrusted');
+    synchronize.mockRejectedValueOnce(error);
+    await fixture.componentInstance.syncNow();
+    expect(autoSync.recordRateLimit).toHaveBeenCalledWith('mega', error);
+    autoSync.isRateLimited.mockReturnValue(true);
+    fixture.detectChanges();
+    await fixture.componentInstance.syncNow();
+    expect(synchronize).toHaveBeenCalledTimes(1);
+    autoSync.isRateLimited.mockReturnValue(false);
+    await fixture.componentInstance.syncNow();
+    expect(synchronize).toHaveBeenCalledTimes(2);
+  });
+
   it('shows a safe retry delay when GitHub rate limits repository access', async () => {
     selected = 'git';
     vi.mocked(git.session).mockResolvedValue({
@@ -538,7 +580,20 @@ describe('SyncSettingsPageComponent', () => {
     expect(
       fixture.componentInstance.repositoryInstallationSettingsUrl,
     ).toBeNull();
+    expect(autoSync.recordRateLimit).toHaveBeenCalledWith(
+      'git',
+      expect.objectContaining({ status: 429, retryAfterSeconds: 120 }),
+    );
+    autoSync.isRateLimited.mockReturnValue(true);
+    await fixture.componentInstance.refreshRepositories();
+    expect(git.repositories).toHaveBeenCalledTimes(1);
     expect(autoSync.requestImmediate).not.toHaveBeenCalled();
+    autoSync.isRateLimited.mockReturnValue(false);
+    autoSyncListener?.({ phase: 'syncing', reason: 'online' });
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sync-error"]'),
+    ).toBeNull();
   });
 
   it.each([

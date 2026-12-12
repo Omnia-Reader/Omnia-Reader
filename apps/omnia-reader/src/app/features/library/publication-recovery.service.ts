@@ -3,6 +3,7 @@ import { LIBRARY_REPOSITORY } from '@omnia-reader/library/data-access';
 import { PLATFORM_PORT } from '@omnia-reader/platform';
 import { BookRecord } from '@omnia-reader/reader/domain';
 import {
+  AUTO_SYNC_SCHEDULER,
   ObjectTransferOptions,
   REMOTE_VARIANT_RECOVERY,
   RemoteVariantRecoveryDescriptor,
@@ -17,12 +18,13 @@ export type PublicationRecoveryResult =
 export class PublicationRecoveryService {
   private readonly repository = inject(LIBRARY_REPOSITORY);
   private readonly platform = inject(PLATFORM_PORT);
+  private readonly scheduler = inject(AUTO_SYNC_SCHEDULER, { optional: true });
   private readonly remote = inject(REMOTE_VARIANT_RECOVERY, { optional: true });
 
   async synchronizedReplacement(
     book: BookRecord,
   ): Promise<RemoteVariantRecoveryDescriptor | null> {
-    if (!this.remote) return null;
+    if (!this.remote || this.scheduler?.isRateLimited()) return null;
     try {
       return await this.remote.probe(book);
     } catch {
@@ -36,6 +38,11 @@ export class PublicationRecoveryService {
   ): Promise<void> {
     if (!this.remote) {
       throw new Error('Synchronized recovery is not available in this build');
+    }
+    if (this.scheduler?.isRateLimited()) {
+      throw new Error(
+        'The provider is rate limiting downloads. Try again after the scheduled retry or choose a local file.',
+      );
     }
     await this.remote.recover(book, options);
   }

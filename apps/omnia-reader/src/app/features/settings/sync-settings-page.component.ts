@@ -82,6 +82,7 @@ export class SyncSettingsPageComponent implements OnInit {
   folders: readonly MegaFolder[] = [];
   openReconciliations: readonly MembershipReconciliation[] = [];
   errorMessage: string | null = null;
+  rateLimitMessage: string | null = null;
   statusMessage: string | null = null;
   transferProgress: ObjectTransferProgress | null = null;
   manualSyncController: AbortController | null = null;
@@ -95,6 +96,9 @@ export class SyncSettingsPageComponent implements OnInit {
     let observedSuccess = this.automaticSyncStatus.lastSuccessAt ?? null;
     const unsubscribe = this.autoSync.subscribe((status) => {
       this.automaticSyncStatus = status;
+      if (this.rateLimitMessage && !this.providerRateLimited) {
+        this.rateLimitMessage = null;
+      }
       const nextSuccess = status.lastSuccessAt ?? null;
       if (nextSuccess !== observedSuccess) {
         observedSuccess = nextSuccess;
@@ -128,6 +132,13 @@ export class SyncSettingsPageComponent implements OnInit {
 
   get transferProgressLabel(): string | null {
     return transferProgressLabel(this.transferProgress);
+  }
+
+  get providerRateLimited(): boolean {
+    return (
+      !!this.selectedProvider &&
+      this.autoSync.isRateLimited(this.selectedProvider)
+    );
   }
 
   get automaticSyncBusy(): boolean {
@@ -348,12 +359,21 @@ export class SyncSettingsPageComponent implements OnInit {
   }
 
   async refreshRepositories(): Promise<void> {
+    if (this.autoSync.isRateLimited('git')) return;
     await this.runBusy(async () => {
       this.repositories = await this.gitGateway.repositories();
       this.gitSession = await this.gitGateway.session();
       this.repositoryInstallationSettingsUrl = null;
       this.statusMessage = 'GitHub repositories refreshed.';
       await this.syncConnection.refresh(true);
+    });
+  }
+
+  async refreshFolders(): Promise<void> {
+    if (this.selectedProvider !== 'mega' || this.providerRateLimited) return;
+    await this.runBusy(async () => {
+      this.folders = await this.megaGateway.folders();
+      this.statusMessage = 'MEGA folders refreshed.';
     });
   }
 
@@ -384,6 +404,7 @@ export class SyncSettingsPageComponent implements OnInit {
 
   async syncNow(): Promise<void> {
     if (
+      this.providerRateLimited ||
       !this.hasConfiguredDestination() ||
       this.busy ||
       this.automaticSyncBusy
@@ -502,6 +523,7 @@ export class SyncSettingsPageComponent implements OnInit {
 
   private async runBusy(action: () => Promise<void>): Promise<void> {
     this.busy = true;
+    this.rateLimitMessage = null;
     this.errorMessage = null;
     this.statusMessage = null;
     this.changeDetector.markForCheck();
@@ -523,9 +545,10 @@ export class SyncSettingsPageComponent implements OnInit {
     if (this.selectedProvider === 'git') {
       this.gitSession = await this.gitGateway.session();
       this.gatewayAvailable.git = true;
-      this.repositories = this.gitSession.authenticated
-        ? await this.gitGateway.repositories()
-        : [];
+      this.repositories =
+        this.gitSession.authenticated && !this.autoSync.isRateLimited('git')
+          ? await this.gitGateway.repositories()
+          : [];
       if (this.gitSession.authenticated && !this.gitSession.repository) {
         const writable = this.repositories.filter(
           (repository) => repository.canPush,
@@ -544,9 +567,10 @@ export class SyncSettingsPageComponent implements OnInit {
       }
     } else if (this.selectedProvider === 'mega') {
       this.megaSession = await this.megaGateway.session();
-      this.folders = this.megaSession.authenticated
-        ? await this.megaGateway.folders()
-        : [];
+      this.folders =
+        this.megaSession.authenticated && !this.autoSync.isRateLimited('mega')
+          ? await this.megaGateway.folders()
+          : [];
     }
     void this.syncConnection.refresh(true);
   }
@@ -613,13 +637,10 @@ export class SyncSettingsPageComponent implements OnInit {
       error.status === 429
     ) {
       this.repositoryInstallationSettingsUrl = null;
-      const providerName =
-        this.selectedProvider === 'git'
-          ? 'GitHub'
-          : this.selectedProvider === 'mega'
-            ? 'MEGA'
-            : 'The synchronization provider';
-      this.errorMessage =
+      const provider = error instanceof GitHubGatewayError ? 'git' : 'mega';
+      this.autoSync.recordRateLimit(provider, error);
+      const providerName = provider === 'git' ? 'GitHub' : 'MEGA';
+      this.rateLimitMessage =
         `${providerName} is temporarily rate limiting synchronization. ` +
         `${retryAfterMessage(error)} ` +
         'Your local library is unchanged and pending changes remain safe.';

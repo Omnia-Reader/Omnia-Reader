@@ -818,3 +818,14 @@ When a user cancels or resumes a transfer, keep focus on the automatic
 sync status as the corresponding button disappears. A single Tab after
 cancellation should reach Resume sync. Background updates must not take
 focus from another control.
+
+## Manual provider backoff (#70)
+
+A provider rate limit returned during a manual sync or repository refresh
+must protect queued changes across restart and reconnect. Respect the same
+provider-specific retry deadline used by automatic sync. Another provider
+must remain usable. A shorter concurrent response cannot shorten a deadline.
+
+Apply the active provider's deadline to remote availability checks when
+opening the library. Keep local recovery available. Honor a longer deadline
+already recorded by a different open tab.

@@ -363,3 +363,37 @@ node node_modules/.bin/nx run-many -t lint -p omnia-reader omnia-reader-e2e --sk
 node tools/serve-built-app.mjs dist/apps/omnia-9-sync/browser 4513
 FIREFOX_E2E=1 BASE_URL=http://localhost:4513 node node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts sync.spec.ts --grep "cancels an automatic publication upload|offers reconnection when GitHub authorization" --project=chromium --project=firefox --project=webkit --workers=1 --retries=0 --trace=retain-on-failure --output=dist/omnia9sync-results --reporter=line,json
 ```
+
+## Manual provider backoff (#70)
+
+- [x] Verify manual 429 persistence, provider isolation and expiry.
+- [x] Verify manual controls and simulated recovery after reload and reconnect.
+- [ ] Qualify the live GitHub path on disposable staging when available.
+
+The original Chromium repository 429 displayed an alert but left no stored
+deadline. The original component tests also showed manual errors bypassed
+the scheduler. A second test reproduced an earlier tab ignoring an extended
+deadline. On the first fix, opening the library during a manual 429 still
+issued a metadata probe. The final change checks the selected provider
+before synchronized recovery and leaves local file selection available.
+
+The production manifest SHA-256 for the local verification was
+`1ca5ee176a48aa745a7d8ffc47fdbeb846ba6e5f355283abb3a9c4c505f639e6`.
+The build passed with a 633.89 kB initial bundle against a 500 kB warning
+threshold. All 266 sync-core and 229 app tests passed. All three lint
+targets passed.
+
+```bash
+node node_modules/.bin/nx build omnia-reader --outputPath=dist/apps/omnia-70-guard --skip-nx-cache --outputStyle=static
+node node_modules/.bin/nx test sync-core --skip-nx-cache --outputStyle=static
+node node_modules/.bin/nx test omnia-reader --skip-nx-cache --outputStyle=static
+node node_modules/.bin/nx run-many -t lint -p omnia-reader omnia-reader-e2e sync-core --skip-nx-cache --outputStyle=static
+# Serve in a separate terminal.
+node tools/serve-built-app.mjs dist/apps/omnia-70-guard/browser 4527
+FIREFOX_E2E=1 BASE_URL=http://localhost:4527 node node_modules/.bin/playwright test -c apps/omnia-reader-e2e/playwright.config.ts sync.spec.ts sync-convergence.spec.ts --grep "persisted retry time|backs off safely when GitHub rate limits|offers reconnection when GitHub authorization|cancels an automatic publication upload" --project=chromium --project=firefox --project=webkit --workers=1 --retries=0 --trace=retain-on-failure --output=dist/omnia70final-results --reporter=line,json
+```
+
+All 12 browser cases passed without retries. The simulated GitHub case
+kept the same deadline through reload and offline/online events, issued
+no premature uploads and cleared the queue after the delay. The simulated
+service and clock do not establish live GitHub acceptance.

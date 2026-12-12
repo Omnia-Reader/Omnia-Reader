@@ -96,7 +96,6 @@ export class AutoSyncScheduler {
   private readonly providerRetryAfterAt: Partial<
     Record<SyncProviderKind, number>
   > = {};
-  private readonly loadedProviderRetryAfter = new Set<SyncProviderKind>();
   private historyProvider: SyncProviderKind | null = null;
 
   private statusValue: AutoSyncStatus = { phase: 'idle' };
@@ -271,6 +270,31 @@ export class AutoSyncScheduler {
     return true;
   }
 
+  isRateLimited(
+    provider: SyncProviderKind | null = this.selection.current(),
+  ): boolean {
+    return provider !== null && this.readProviderRetryDelay(provider) > 0;
+  }
+
+  recordRateLimit(provider: SyncProviderKind, error: unknown): void {
+    const seconds = providerRetryAfterSeconds(error);
+    if (seconds === null) return;
+    this.extendProviderDeadline(provider, seconds);
+    if (this.selection.current() === provider) this.requestImmediate('online');
+  }
+
+  private extendProviderDeadline(
+    provider: SyncProviderKind,
+    seconds: number,
+  ): number {
+    const delay = Math.max(
+      this.readProviderRetryDelay(provider),
+      seconds * 1000,
+    );
+    this.persistProviderRetryAfter(provider, this.environment.now() + delay);
+    return delay;
+  }
+
   recordManualSuccess(
     result: SyncWorkerResult,
     completedAt = this.environment.now(),
@@ -280,9 +304,13 @@ export class AutoSyncScheduler {
       return;
     }
     this.activateHistory(provider);
-    this.clearScheduledTimer();
-    this.queuedReason = null;
+    const limited = this.isRateLimited(provider);
+    if (!limited) {
+      this.clearScheduledTimer();
+      this.queuedReason = null;
+    }
     this.recordSuccess(provider, result, completedAt, 'manual');
+    if (limited) this.requestImmediate('online');
   }
 
   clearHistory(provider: SyncProviderKind): void {
@@ -410,6 +438,12 @@ export class AutoSyncScheduler {
       return;
     }
 
+    // A provider switch or a concurrent manual request can supersede the timer.
+    const remaining = this.readProviderRetryDelay(provider);
+    if (remaining > 0) {
+      this.schedule(reason, remaining, PROVIDER_RATE_LIMIT_MESSAGE);
+      return;
+    }
     const attemptAt = this.environment.now();
     this.updateStatus({
       phase: 'syncing',
@@ -447,7 +481,6 @@ export class AutoSyncScheduler {
         return;
       }
       const completedAt = this.environment.now();
-      this.clearProviderRetryAfter(provider);
       this.recordSuccess(provider, result, completedAt, reason);
     } catch (error) {
       if (!this.started) {
@@ -464,10 +497,9 @@ export class AutoSyncScheduler {
       } else {
         const retryAfterSeconds = providerRetryAfterSeconds(error);
         if (retryAfterSeconds !== null) {
-          providerRetryDelayMs = retryAfterSeconds * 1000;
-          this.persistProviderRetryAfter(
+          providerRetryDelayMs = this.extendProviderDeadline(
             provider,
-            this.environment.now() + providerRetryDelayMs,
+            retryAfterSeconds,
           );
         } else {
           this.updateStatus({
@@ -583,17 +615,17 @@ export class AutoSyncScheduler {
   }
 
   private readProviderRetryDelay(provider: SyncProviderKind): number {
-    if (!this.loadedProviderRetryAfter.has(provider)) {
-      this.loadedProviderRetryAfter.add(provider);
-      let stored: number | null = null;
-      try {
-        stored = this.rateLimitStore.readRetryAfter(provider);
-      } catch {
-        // Missing storage support falls back to the in-memory deadline.
-      }
-      if (stored !== null) {
+    // A different tab can extend the deadline while this scheduler is running.
+    try {
+      const stored = this.rateLimitStore.readRetryAfter(provider);
+      if (
+        stored !== null &&
+        stored > (this.providerRetryAfterAt[provider] ?? 0)
+      ) {
         this.providerRetryAfterAt[provider] = stored;
       }
+    } catch {
+      // Keep using the in-memory deadline if browser storage is unavailable.
     }
 
     const retryAfterAt = this.providerRetryAfterAt[provider];
@@ -612,7 +644,6 @@ export class AutoSyncScheduler {
     provider: SyncProviderKind,
     retryAfterAt: number,
   ): void {
-    this.loadedProviderRetryAfter.add(provider);
     this.providerRetryAfterAt[provider] = retryAfterAt;
     try {
       this.rateLimitStore.writeRetryAfter(provider, retryAfterAt);
@@ -622,7 +653,6 @@ export class AutoSyncScheduler {
   }
 
   private clearProviderRetryAfter(provider: SyncProviderKind): void {
-    this.loadedProviderRetryAfter.add(provider);
     delete this.providerRetryAfterAt[provider];
     try {
       this.rateLimitStore.writeRetryAfter(provider, null);

@@ -562,6 +562,82 @@ describe('AutoSyncScheduler', () => {
     });
   });
 
+  it('keeps the longest manual deadline across reconnect and restart for just the affected provider', async () => {
+    const store = new MemoryRateLimitStore();
+    const env = new FakeEnvironment();
+    const sync = vi.fn().mockResolvedValue(EMPTY_RESULT);
+    const scheduler = createScheduler(
+      env,
+      new SyncActivityNotifier(),
+      sync,
+      store,
+    );
+    scheduler.start();
+    scheduler.recordRateLimit('git', { status: 429, retryAfterSeconds: 90 });
+    scheduler.recordRateLimit('git', { status: 429, retryAfterSeconds: 10 });
+    expect(store.readRetryAfter('git')).toBe(90000);
+    expect(scheduler.isRateLimited('mega')).toBe(false);
+    expect(scheduler.status().scheduledFor).toBe(new Date(90000).toISOString());
+    scheduler.stop();
+    const restarted = createScheduler(
+      env,
+      new SyncActivityNotifier(),
+      sync,
+      store,
+    );
+    restarted.start();
+    env.goOnline();
+    env.advance(89999);
+    expect(restarted.isRateLimited('git')).toBe(true);
+    await flushPromises();
+    expect(sync).not.toHaveBeenCalled();
+    env.advance(1);
+    await flushPromises();
+    expect(sync).toHaveBeenCalledTimes(1);
+    expect(restarted.isRateLimited('git')).toBe(false);
+    expect(store.readRetryAfter('git')).toBeNull();
+    restarted.stop();
+  });
+
+  it('keeps a manual deadline when an earlier automatic request completes', async () => {
+    const env = new FakeEnvironment();
+    const sync = vi.fn().mockResolvedValue(EMPTY_RESULT);
+    const scheduler = createScheduler(env, new SyncActivityNotifier(), sync);
+    scheduler.start();
+    env.advance(0);
+    scheduler.recordRateLimit('git', { status: 429 });
+    await flushPromises();
+    env.advance(59999);
+    await flushPromises();
+    expect(sync).toHaveBeenCalledTimes(1);
+    expect(scheduler.isRateLimited('git')).toBe(true);
+    env.advance(1);
+    await flushPromises();
+    expect(sync).toHaveBeenCalledTimes(2);
+    scheduler.stop();
+  });
+
+  it('observes a longer deadline written by another active tab', async () => {
+    const store = new MemoryRateLimitStore();
+    const env = new FakeEnvironment();
+    const sync = vi.fn().mockResolvedValue(EMPTY_RESULT);
+    const scheduler = createScheduler(
+      env,
+      new SyncActivityNotifier(),
+      sync,
+      store,
+    );
+    scheduler.start();
+    expect(scheduler.isRateLimited('git')).toBe(false);
+    store.writeRetryAfter('git', 90000);
+    env.advance(0);
+    await flushPromises();
+    expect(sync).not.toHaveBeenCalled();
+    scheduler.recordRateLimit('git', { status: 429, retryAfterSeconds: 10 });
+    expect(store.readRetryAfter('git')).toBe(90000);
+    scheduler.stop();
+  });
+
   it('persists provider backoff across scheduler restarts', async () => {
     const rateLimitStore = new MemoryRateLimitStore();
     const firstEnvironment = new FakeEnvironment();

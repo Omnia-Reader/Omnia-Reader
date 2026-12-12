@@ -32,7 +32,7 @@
       <button
         mat-stroked-button
         type="button"
-        [disabled]="busy || automaticSyncBusy"
+        [disabled]="providerRateLimited || busy || automaticSyncBusy"
         (click)="syncNow()"
       >
         {{
@@ -296,13 +296,13 @@
   @if (loading) {
     <p class="text-stone-600" role="status">Checking sync connection…</p>
   } @else {
-    @if (errorMessage) {
+    @if (errorMessage || rateLimitMessage; as message) {
       <section
         class="my-4 rounded-xl bg-red-50 p-4 text-red-900"
         role="alert"
         data-testid="sync-error"
       >
-        <p class="m-0">{{ errorMessage }}</p>
+        <p class="m-0">{{ message }}</p>
         @if (selectedProvider === 'git' && repositoryInstallationSettingsUrl) {
           <a
             class="mt-3"
@@ -735,7 +735,7 @@
               <button
                 mat-button
                 type="button"
-                [disabled]="busy || automaticSyncBusy"
+                [disabled]="providerRateLimited || busy || automaticSyncBusy"
                 (click)="refreshRepositories()"
               >
                 Refresh repositories
@@ -780,7 +780,7 @@
               </span>
               <select
                 class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
-                [disabled]="busy || automaticSyncBusy"
+                [disabled]="providerRateLimited || busy || automaticSyncBusy"
                 (change)="selectFolder($event)"
               >
                 <option value="" [selected]="!megaSession.folder">
@@ -799,6 +799,14 @@
             </label>
 
             <div class="flex flex-wrap gap-3">
+              <button
+                mat-button
+                type="button"
+                [disabled]="providerRateLimited || busy || automaticSyncBusy"
+                (click)="refreshFolders()"
+              >
+                Refresh folders
+              </button>
               <button
                 mat-button
                 type="button"

@@ -2,7 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { LIBRARY_REPOSITORY } from '@omnia-reader/library/data-access';
 import { PLATFORM_PORT } from '@omnia-reader/platform';
 import { BookRecord, BookSource } from '@omnia-reader/reader/domain';
-import { REMOTE_VARIANT_RECOVERY } from '@omnia-reader/sync/core';
+import {
+  AUTO_SYNC_SCHEDULER,
+  REMOTE_VARIANT_RECOVERY,
+} from '@omnia-reader/sync/core';
 import { PublicationRecoveryService } from './publication-recovery.service';
 
 describe('PublicationRecoveryService', () => {
@@ -63,6 +66,26 @@ describe('PublicationRecoveryService', () => {
       status: 'replaced',
     });
     expect(replaceVariantSource).toHaveBeenCalledWith(record.id, source);
+  });
+
+  it('defers remote metadata and recovery during backoff without blocking the picker', async () => {
+    const isRateLimited = vi.fn().mockReturnValue(true);
+    TestBed.overrideProvider(AUTO_SYNC_SCHEDULER, {
+      useValue: { isRateLimited },
+    });
+    pickPublications.mockResolvedValue([]);
+    await expect(service().synchronizedReplacement(book())).resolves.toBeNull();
+    await expect(service().replaceFromSynchronization(book())).rejects.toThrow(
+      'rate limiting',
+    );
+    expect(probe).not.toHaveBeenCalled();
+    expect(recover).not.toHaveBeenCalled();
+    await expect(service().replaceFromPicker(book())).resolves.toEqual({
+      status: 'cancelled',
+    });
+    isRateLimited.mockReturnValue(false);
+    await service().synchronizedReplacement(book());
+    expect(probe).toHaveBeenCalledTimes(1);
   });
 
   it('exposes synchronized recovery only when the exact object is advertised', async () => {

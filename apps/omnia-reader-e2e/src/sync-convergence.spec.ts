@@ -259,22 +259,40 @@ test('keeps an active transfer and success history scoped to its selected destin
   ).toEqual({ git: expect.any(String), mega: null });
 });
 
-test('shows the persisted retry time and refreshes it after connectivity changes', async ({
+test('shows the persisted retry time after a GitHub 429 and resumes queued work after reconnect', async ({
   context,
   page,
 }) => {
-  const git = new SimulatedSyncGateway('git');
-  await git.install(context);
-  await page.goto('/settings/sync');
-  const deadline = await page.evaluate(() => {
-    const deadline = Date.now() + 120_000;
-    localStorage.setItem('omnia-reader.sync-provider', 'git');
-    localStorage.setItem(
-      'omnia-reader.auto-sync.v1.retry-after.git',
-      String(deadline),
-    );
-    return deadline;
+  const publication = createPdfFixture();
+  const git = new SimulatedSyncGateway('git', {
+    expectedPublication: publication,
+    rateLimitGitHubRepositories: true,
   });
+  await git.install(context);
+  await page.clock.install();
+  await page.goto('/library');
+  await importSyncPublication(
+    page,
+    'retry-after.pdf',
+    'application/pdf',
+    publication,
+    'Omnia PDF Fixture',
+  );
+  await page.goto('/settings/sync');
+  const requested = await page.evaluate(() => Date.now());
+  await page.getByRole('button', { name: /^Git \+ LFS/ }).press('Enter');
+  await expect(page.getByRole('alert')).toContainText(
+    'Try again in about 2 minutes',
+  );
+  const readDeadline = () =>
+    page.evaluate(() =>
+      Number(localStorage.getItem('omnia-reader.auto-sync.v1.retry-after.git')),
+    );
+  const deadline = await readDeadline();
+  expect(deadline).toBeGreaterThanOrEqual(requested + 120_000);
+  expect(deadline).toBeLessThanOrEqual(
+    await page.evaluate(() => Date.now() + 120_000),
+  );
   await page.reload();
   const automatic = page.getByTestId('automatic-sync-status');
   await expect(automatic).toContainText('Next attempt');
@@ -301,12 +319,22 @@ test('shows the persisted retry time and refreshes it after connectivity changes
     window.dispatchEvent(new Event('online'));
   });
   await expect(automatic).toHaveText(firstMessage ?? '');
+  expect(await readDeadline()).toBe(deadline);
+  const pending = page.getByText(/\d+ changes? waiting to sync\./);
+  await expect(pending).toBeVisible();
+  const syncNow = page.getByRole('button', { name: 'Sync books and progress' });
+  await expect(syncNow).toBeDisabled();
   expect(
-    await page.evaluate(() =>
-      Number(localStorage.getItem('omnia-reader.auto-sync.v1.retry-after.git')),
-    ),
-  ).toBe(deadline);
+    git.requestHistory().filter((request) => request === 'GET /repositories'),
+  ).toHaveLength(1);
+  expect(git.objectPaths()).toEqual([]);
   expect(git.documentPaths()).toEqual([]);
+  await page.clock.fastForward(120_000);
+  await expect(automatic).toContainText('Last synced');
+  await expect(pending).toHaveCount(0);
+  await expect(syncNow).toBeEnabled();
+  expect(git.objectPaths()).toHaveLength(1);
+  expect(await readDeadline()).toBe(0);
 });
 
 test('switches providers with queued reading changes and preserves separate success histories', async ({

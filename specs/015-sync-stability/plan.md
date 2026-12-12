@@ -383,3 +383,16 @@ Reproduce lost focus with the simulated MEGA transfer hold. Name the
 persistent status group, show a keyboard focus indicator and focus it
 synchronously only when an explicit cancel or retry action is accepted.
 Verify the next Tab, queued work and successful resume in browser tests.
+
+## Manual provider backoff (#70)
+
+Feed structured rate-limit errors into the existing scheduler. Reuse its
+deadline storage and timers. Guard manual synchronization and repeated
+repository requests until expiry without blocking local reading or sign-out.
+Exercise a simulated 429 before and after reload, then reconnect and recover.
+Keep disposable HTTPS staging acceptance pending.
+
+Check the shared deadline again before requests and before writing a
+replacement delay. Keep the memory fallback if storage is unavailable.
+Check synchronized recovery at the application boundary and test that
+the picker still works. Offer folder refresh after a delayed MEGA listing.
