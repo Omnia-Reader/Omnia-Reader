@@ -103,6 +103,8 @@ changes. No desktop screen reader is configured here (`command -v orca`
 returned no executable), so the required manual assistive-technology pass is
 not claimed. Android/TalkBack is deferred by request.
 
+[Desktop keyboard and screen-reader procedure](desktop-accessibility.md) covers the four required journeys and the immersive focus regression.
+
 ## T010 — contributor verification guide
 
 Implemented in `e886a7b`: README links to
