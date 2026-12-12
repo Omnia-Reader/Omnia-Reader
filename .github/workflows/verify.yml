@@ -149,7 +149,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: browser-timings-${{ matrix.browser }}-${{ strategy.job-index }}
+          name: browser-timings-${{ matrix.browser }}-${{ strategy.job-index }}-attempt-${{ github.run_attempt }}
           path: |
             dist/browser-timings/
             dist/browser-shards/

@@ -18,7 +18,7 @@
 - [x] Record the green hosted baseline and browser-specific file weights.
 - [x] Test discovery coverage, whole-file balancing, unknown files, malformed inputs, and duration aggregation.
 - [x] Produce native test lists and retain compact timing summaries and built-in JSON reports in CI.
-- [ ] Verify real discovery gives an exact disjoint cover, then run the changed hosted shards and record observed durations.
+- [x] Verify real discovery gives an exact disjoint cover, then run the changed hosted shards and record observed durations.
 
 Evidence: [Browser file timing and shard allocation](sprint-022-browser-shards.md).
 

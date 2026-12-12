@@ -145,12 +145,12 @@ estimated files go first to the least-loaded shard. New files get the median
 known weight and remain included; stale weights do not add deleted tests. File
 hooks, assertions, the single worker, retry policy and traces are preserved.
 
-Every run retains `browser-timings-<browser>-<job-index>` for 14 days, including
+Every run retains `browser-timings-<browser>-<job-index>-attempt-<attempt>` for 14 days, including
 on failure. It contains the native Playwright JSON results, a compact
 `summary.json` with exact commit, shard wall time, file attempt durations,
 retries, failures and skips, discovery, and the complete allocation plan.
 Failed runs may have incomplete results; use their reports for diagnosis and
-prefer a green run for scheduling weights. Whole test-file duration includes
+prefer a green run with no retries for scheduling weights. Whole test-file duration includes
 all attempts; shard wall time also includes runner/setup overhead. These are
 scheduling observations, not renderer or release performance measurements.
 
