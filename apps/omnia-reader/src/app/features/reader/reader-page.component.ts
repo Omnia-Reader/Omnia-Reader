@@ -2618,7 +2618,16 @@ export class ReaderPageComponent implements AfterViewInit, OnDestroy {
 
   async goToAnnotation(annotation: PublicationAnnotation): Promise<void> {
     this.clearProgressMilestonePin();
-    await this.goToAndFocusReader(annotation.locator);
+    this.annotationError = null;
+    const focusRequest = ++this.focusRequest;
+    try {
+      await this.goToAndFocusReader(annotation.locator);
+    } catch {
+      if (this.destroyed || focusRequest !== this.focusRequest) return;
+      this.annotationError =
+        'Could not open the saved annotation location. The saved quote and note remain available.';
+      this.changeDetector.markForCheck();
+    }
   }
 
   get filteredAnnotations(): readonly PublicationAnnotation[] {

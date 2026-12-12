@@ -10,32 +10,18 @@ interface LegacyCapture {
   readonly bookmarks: readonly { label: string }[];
   readonly annotations: readonly {
     note: string;
-    locator: { text: { highlight: string } };
+    locator: {
+      href: string;
+      locations: { fragments: string[] };
+      text: { highlight: string };
+    };
   }[];
 }
 
 test('reopens blob-era EPUB progress, a bookmark, and an annotation in sandboxed inline frames', async ({
   page,
 }) => {
-  const fixtures = join(__dirname, 'fixtures', 'legacy-epub');
-  const [book, capturedJson] = await Promise.all([
-    readFile(join(fixtures, 'legacy-cfi.epub')),
-    readFile(join(fixtures, 'legacy-cfi.json'), 'utf8'),
-  ]);
-  const captured = JSON.parse(capturedJson) as LegacyCapture;
-  expect(createHash('sha256').update(book).digest('hex')).toBe(captured.sha256);
-
-  await page.goto('/library');
-  const picker = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Import books' }).click();
-  await (
-    await picker
-  ).setFiles({
-    name: 'legacy-cfi.epub',
-    mimeType: 'application/epub+zip',
-    buffer: book,
-  });
-  await expect(page.getByRole('button', { name: 'Read EPUB' })).toBeVisible();
+  const captured = await importLegacyBook(page);
   await restoreLegacyRecords(page, captured);
   await page.reload();
   await openLibraryPublication(page, 'Omnia EPUB Fixture', {
@@ -110,7 +96,98 @@ test('reopens blob-era EPUB progress, a bookmark, and an annotation in sandboxed
     .press('Enter');
   await expect(chapterTwo).toBeVisible();
   await expect(marker).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Toggle highlights and notes' })
+    .press('Enter');
+  await annotations
+    .getByRole('button', { name: 'Go to', exact: true })
+    .press('Enter');
+  await expect(annotations).toBeHidden();
+  await expect(page.getByTestId('reader-root')).toBeFocused();
 });
+
+test('keeps the saved quote and note inspectable when an EPUB section is missing', async ({
+  page,
+}) => {
+  const captured = await importLegacyBook(page);
+  const [annotation] = captured.annotations;
+  const { highlight } = annotation.locator.text;
+  await restoreLegacyRecords(page, {
+    ...captured,
+    annotations: [
+      {
+        ...annotation,
+        locator: {
+          ...annotation.locator,
+          href: 'removed-chapter.xhtml',
+          locations: { ...annotation.locator.locations, fragments: [] },
+        },
+      },
+    ],
+  });
+  await page.reload();
+  await openLibraryPublication(page, 'Omnia EPUB Fixture', {
+    navigateToLibrary: false,
+  });
+  const chapter = page
+    .getByTestId('publication-viewport')
+    .frameLocator('iframe');
+  const chapterTwo = chapter
+    .getByRole('heading', { name: 'Chapter Two' })
+    .first();
+  await expect(chapterTwo).toBeVisible();
+  await expect(
+    chapter.getByRole('button', { name: `Open note: ${annotation.note}` }),
+  ).toHaveCount(0);
+
+  await page
+    .getByRole('button', { name: 'Toggle highlights and notes' })
+    .press('Enter');
+  const panel = page.getByRole('complementary', {
+    name: 'Highlights and notes',
+  });
+  const quote = panel.getByText(highlight, { exact: true });
+  const note = panel.getByText(annotation.note, { exact: false });
+  await expect(quote).toBeVisible();
+  await expect(note).toBeVisible();
+  const goTo = panel.getByRole('button', { name: 'Go to', exact: true });
+  await goTo.press('Enter');
+  await expect(panel.getByRole('alert')).toHaveText(
+    'Could not open the saved annotation location. The saved quote and note remain available.',
+  );
+  await expect(goTo).toBeFocused();
+  await expect(chapterTwo).toBeVisible();
+  await expect(quote).toBeVisible();
+  await expect(note).toBeVisible();
+  await panel.getByRole('button', { name: 'Edit annotation' }).press('Enter');
+  await expect(
+    page
+      .getByTestId('annotation-dashboard')
+      .getByRole('textbox', { name: 'Note' }),
+  ).toHaveValue(annotation.note);
+});
+
+async function importLegacyBook(page: Page): Promise<LegacyCapture> {
+  const fixtures = join(__dirname, 'fixtures', 'legacy-epub');
+  const [book, capturedJson] = await Promise.all([
+    readFile(join(fixtures, 'legacy-cfi.epub')),
+    readFile(join(fixtures, 'legacy-cfi.json'), 'utf8'),
+  ]);
+  const captured = JSON.parse(capturedJson) as LegacyCapture;
+  expect(createHash('sha256').update(book).digest('hex')).toBe(captured.sha256);
+  await page.goto('/library');
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import books' }).click();
+  await (
+    await picker
+  ).setFiles({
+    name: 'legacy-cfi.epub',
+    mimeType: 'application/epub+zip',
+    buffer: book,
+  });
+  await expect(page.getByRole('button', { name: 'Read EPUB' })).toBeVisible();
+  return captured;
+}
 
 async function restoreLegacyRecords(page: Page, captured: LegacyCapture) {
   const { progress, bookmarks, annotations } = captured;

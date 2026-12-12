@@ -22,3 +22,9 @@ annotation journeys across Chromium, Firefox, WebKit; passive diagnostics in
 those browsers; application/E2E lint; production build; diff and formatting checks.
 Personal Codex configuration is outside the change scope. The user authorized
 committing the reviewed changes after validation; pushing remains out of scope.
+
+## Unavailable annotation location (T056)
+
+When a saved annotation cannot be opened, show an alert in Highlights and
+notes and keep the list, saved quote, note, and edit action available.
+Keyboard activation stays on the Go to action after a failed attempt.

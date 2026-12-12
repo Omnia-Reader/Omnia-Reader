@@ -957,7 +957,7 @@ Verification: [Protected PDF cancellation](../024-reader-open-states/password-ca
 
 ## T056 — Backlog
 
-- [ ] T056 Keep the saved quote and note inspectable when an annotation’s rendered anchor can no longer be resolved
+- [x] T056 Keep the saved quote and note inspectable when an annotation’s rendered anchor can no longer be resolved
 
 User outcome: Readers can navigate and annotate books with predictable, accessible controls.
 
@@ -970,6 +970,8 @@ Acceptance criteria:
 Prerequisites: No additional sprint dependency; use the linked owning specification and evidence.
 
 Existing scope/evidence: [specs/018-annotation-review-fixes/spec.md](../../specs/018-annotation-review-fixes/spec.md).
+
+Verification: [Unavailable annotation location](../018-annotation-review-fixes/anchor-verification.md).
 
 ## T057 — Backlog
 
